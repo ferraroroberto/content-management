@@ -13,6 +13,11 @@ Most of `tests/` is `unittest.TestCase`-based and picked up by discovery.
 separately with pytest, or run the whole suite through pytest instead, which
 understands both styles.
 
+The suite holds undefined names at zero:
+`tests/ratchets/test_undefined_names.py` runs `ruff check --select F821` over
+the whole tree, with no baseline. Such a name raises only when its line runs,
+so a browser driver no test executes would otherwise ship it.
+
 Both runs sit inside the runtime write probe: `scripts/runtime_write_ratchet.py
 --snapshot <file>` before them records what already sits untracked or ignored
 under the code folders, and `--probe <file>` after them fails on any file the
