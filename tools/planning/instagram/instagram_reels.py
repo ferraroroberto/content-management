@@ -36,6 +36,15 @@ from typing import Optional
 
 from playwright.sync_api import Page
 
+from tools.planning._session_base import (
+    CLICK_SETTLE_MS,
+    COMPOSER_SETTLE_MS,
+    DIALOG_MOUNT_MS,
+    FILL_COMMIT_MS,
+    MENU_OPEN_MS,
+    PANEL_LOAD_MS,
+    POPUP_DISMISS_MS,
+)
 from tools.planning.instagram.instagram_composer import fill_input
 from tools.planning.instagram.instagram_labels import NEXT_MONTH_BTN_RE
 
