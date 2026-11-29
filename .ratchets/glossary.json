@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": ".claude/skills/newsletter-triage/SKILL.md", "counts": {"avoided-word": 1}},
+    {"key": ".claude/skills/schedule-autoheal/SKILL.md", "counts": {"avoided-word": 1}},
+    {"key": ".fleet.toml", "counts": {"avoided-word": 8}},
+    {"key": "CLAUDE.md", "counts": {"avoided-word": 3}},
+    {"key": "README.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/verification-gates.md", "counts": {"avoided-word": 1}},
+    {"key": "scripts/comment_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/dead_code_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/doc_refs_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/docs_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/instruction_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/request_budget_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/runtime_write_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/static_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/structure_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "scripts/usage_track_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_docs_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_instruction_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_request_budget_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_runtime_write_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_static_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_structure_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/ratchets/test_usage_track_ratchet_gate.py", "counts": {"avoided-word": 1}}
+  ]
+}

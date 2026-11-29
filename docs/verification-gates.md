@@ -227,3 +227,7 @@ such loops. A single hit that must stay carries a reasoned
 entry, and it is a reviewed decision.
 See the scaffold's `docs/request-budget-ratchet.md` for the exit codes and keys and its
 polling-budget page for the reasons behind the rules.
+
+## 12. Glossary ratchet (`scripts/glossary_ratchet.py`)
+
+Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.md`) or `GLOSSARY.md` lists under _Avoid_, beyond `.ratchets/glossary.json`, or when a glossary entry is malformed. Called directly: any non-zero exit fails, so exit 3 (could not read what it needed) is NOT CONFIRMED. Shrink the baseline with `--update-baseline`.
