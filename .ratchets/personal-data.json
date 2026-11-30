@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": ".claude/skills/check-ip/SKILL.md", "counts": {"term-name": 1, "term-app": 4}},
+    {"key": ".claude/skills/demo-video/SKILL.md", "counts": {"user-path": 1}},
+    {"key": ".claude/skills/schedule-autoheal/SKILL.md", "counts": {"user-path": 1}},
+    {"key": "README.md", "counts": {"term-name": 1}},
+    {"key": "tests/control_panel/test_restart_panel.py", "counts": {"user-path": 1}},
+    {"key": "tests/ip_checks/test_store_queue.py", "counts": {"handle-default": 2}},
+    {"key": "tests/podcasting/test_podcast_pipeline.py", "counts": {"term-name": 7}},
+    {"key": "tests/triage/test_triage_criteria.py", "counts": {"personal-email": 4}},
+    {"key": "tests/triage/test_triage_db.py", "counts": {"personal-email": 23}},
+    {"key": "tests/triage/test_triage_engine.py", "counts": {"personal-email": 42}},
+    {"key": "tests/triage/test_triage_links.py", "counts": {"personal-email": 4}},
+    {"key": "tests/triage/test_triage_rescore.py", "counts": {"personal-email": 3}},
+    {"key": "tools/app/app.py", "counts": {"term-name": 1}},
+    {"key": "tools/app/tab_check_ip.py", "counts": {"term-app": 1}},
+    {"key": "tools/check_ip/README.md", "counts": {"term-domain": 1, "term-app": 2}},
+    {"key": "tools/newsletter/build_newsletter.py", "counts": {"user-path": 1}},
+    {"key": "tools/newsletter/normalize_names.py", "counts": {"user-path": 1}},
+    {"key": "tools/newsletter/normalize_names_words.json", "counts": {"term-name": 1}},
+    {"key": "tools/newsletter/normalize_url.py", "counts": {"user-path": 1}},
+    {"key": "tools/podcast/clips.py", "counts": {"term-name": 1}},
+    {"key": "tools/podcast/episode.py", "counts": {"term-name": 4}},
+    {"key": "tools/podcast/package.py", "counts": {"term-domain": 2, "term-app": 2}},
+    {"key": "tools/reporting/notion/notion_database_list.json", "counts": {"term-app": 47}},
+    {"key": "tools/reporting/notion/notion_database_list.py", "counts": {"term-app": 1}}
+  ]
+}

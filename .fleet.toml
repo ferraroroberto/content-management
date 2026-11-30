@@ -322,3 +322,15 @@ why        = "a rate-limit or retry wait that watches the keyboard so the owner 
 [glossary_ratchet]
 enabled  = true
 baseline = ".ratchets/glossary.json"
+
+# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file gains an
+# absolute local path, a personal email address, the owner's handle used as a value, or a word from
+# the machine-local term list, beyond .ratchets/personal-data.json. Every rule is on, so a term rule
+# with no list to read is `unknown`, exit 3, never a pass. A finding is reported as file, line and
+# rule, never the matched text. Mechanism: project-scaffolding docs/personal-data-ratchet.md.
+# LICENSE is excluded: a licence file names the copyright holder on purpose, and a team copy is
+# published without it.
+[personal_data_ratchet]
+enabled  = true
+baseline = ".ratchets/personal-data.json"
+exclude  = ["LICENSE"]

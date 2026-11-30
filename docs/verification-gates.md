@@ -228,3 +228,7 @@ polling-budget page for the reasons behind the rules.
 ## 12. Glossary ratchet (`scripts/glossary_ratchet.py`)
 
 Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.md`) or `GLOSSARY.md` lists under _Avoid_, beyond `.ratchets/glossary.json`, or when a glossary entry is malformed. Called directly: any non-zero exit fails, so exit 3 (could not read what it needed) is NOT CONFIRMED. Shrink the baseline with `--update-baseline`.
+
+## 13. Personal-data ratchet (`scripts/personal_data_ratchet.py`)
+
+Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Called directly: any non-zero exit fails, so exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/personal-data-ratchet.md` for the rules and keys.
