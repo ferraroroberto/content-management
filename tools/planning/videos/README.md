@@ -150,6 +150,13 @@ attach helper. See:
   body's `paragraph` / `heading_*` / `quote` / `callout` / list-item / `to_do`
   / `toggle` block types are joined with newlines via
   `reporting.notion.editorial.get_page_body_text`.
+- **A crashed driver fails its own platform only.** An exception that escapes
+  one platform's driver is logged with its traceback, every row handed to that
+  driver is marked `FAIL`, and the remaining platforms still run; the run exits
+  non-zero. A crashed driver returns no results, so no `link <P>(v)` sentinel
+  or ledger entry is written for it, even for a row it may have scheduled
+  before crashing. The summary detail reads `scheduling not confirmed`: check
+  that platform's scheduled queue before re-running it.
 - **`--skip-<P>` does NOT count as success for WIP untick.** The
   orchestrator distinguishes SKIP-via-flag (don't untick) from
   SKIP-via-idempotency (`link <P>(v)` populated → untick OK) and

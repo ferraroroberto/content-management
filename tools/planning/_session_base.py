@@ -27,6 +27,7 @@ single-source here — never re-inline it in a platform module.
 from __future__ import annotations
 
 import logging
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
@@ -221,12 +222,18 @@ class PlatformSession:
                 f"Run `python -m tools.planning.{self.platform_name}.bootstrap_session` first."
             )
         self._playwright = sync_playwright().start()
-        self._context = launch_persistent_context_with_lock_wait(
-            self._playwright, self.user_data_dir, headless=self.headless, logger=self.logger,
-        )
-        self._context.add_init_script(STEALTH_INIT_SCRIPT)
-        # `launch_persistent_context` opens one default page already.
-        self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
+        try:
+            self._context = launch_persistent_context_with_lock_wait(
+                self._playwright, self.user_data_dir, headless=self.headless, logger=self.logger,
+            )
+            self._context.add_init_script(STEALTH_INIT_SCRIPT)
+            # `launch_persistent_context` opens one default page already.
+            self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
+        except BaseException:
+            # ``__exit__`` does not run when ``__enter__`` raises, and a Playwright
+            # left running makes the next platform's ``start()`` fail too.
+            self.__exit__(*sys.exc_info())
+            raise
         self.logger.info(
             "🌐 %s session started (channel=chrome, headless=%s, profile=%s)",
             self._display, self.headless, self.user_data_dir,
