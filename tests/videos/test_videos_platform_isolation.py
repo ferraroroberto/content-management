@@ -21,7 +21,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.planning import _session_base  # noqa: E402
 from tools.planning._failure import classify  # noqa: E402
 from tools.planning.videos import schedule_videos_posts as svp  # noqa: E402
-from tools.planning.videos import videos_instagram, videos_linkedin, videos_threads, videos_twitter  # noqa: E402
+from tools.planning.videos import (  # noqa: E402
+    videos_instagram,
+    videos_linkedin,
+    videos_threads,
+    videos_twitter,
+)
 from tools.planning.videos.videos_ledger import TagAlongLedger  # noqa: E402
 
 _DRIVERS = {
