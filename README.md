@@ -597,6 +597,7 @@ each stage checks, its baseline file, and how to shrink it after a fix:
 & .\.venv\Scripts\python.exe -m scripts.usage_track_ratchet_gate    # recorder controls tracked, usage log wired
 & .\.venv\Scripts\python.exe -m scripts.request_budget_ratchet_gate # fixed-rate polls, fast server loops, default pool, timing middleware
 & .\.venv\Scripts\python.exe scripts/glossary_ratchet.py             # no new word the glossaries avoid
+& .\.venv\Scripts\python.exe scripts/personal_data_ratchet.py        # no new personal data in tracked files
 ```
 
 ## 📝 License and contact
