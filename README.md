@@ -49,6 +49,10 @@ Seven surfaces, one repo:
   caps), stores the run in Supabase and proposes an 8+8+8 shortlist that
   the owner reviews in the control panel's 🧭 triage tab — decisions feed
   sender tiers and owner-accepted criteria notes back into the engine.
+  Gmail is read through the fleet's one Google OAuth client with this
+  app's own read-only token; the control panel's ⚙️ settings section shows
+  that connection and its
+  [consent command](tools/newsletter/README.md#gmail-one-time-setup).
 - **Engagement** (`tools/engagement/`) — defends comment threads against
   AI-generated noise using a layered classifier (rules → local sklearn
   model → LLM fallback via the local hub). Scrapes LinkedIn comments
