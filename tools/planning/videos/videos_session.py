@@ -614,6 +614,20 @@ def load_clip_payload(notion, editorial_row: dict, video_cols: dict, clip_cols: 
     )
 
 
+def screenshot_best_effort(page, path: Path, log: logging.Logger) -> Optional[Path]:
+    """Save the viewport to ``path`` as proof of a schedule; ``None`` when it could not be taken.
+
+    Never raises: the shot sits on the LIVE path, where an error would report a
+    scheduled row as FAIL and schedule it again on the next run.
+    """
+    try:
+        page.screenshot(path=str(path), full_page=False)
+    except Exception as err:
+        log.warning("⚠️ Screenshot %s not captured: %s", path.name, err)
+        return None
+    return path
+
+
 def run_video_driver(
     rows: list[VideoRow],
     video_cfg: dict,
@@ -681,4 +695,5 @@ __all__ = [
     "load_videos_config",
     "probe_duration_seconds",
     "run_video_driver",
+    "screenshot_best_effort",
 ]

@@ -46,7 +46,11 @@ from tools.planning.instagram.instagram_session import (  # noqa: E402
     InstagramSession,
     load_instagram_config,
 )
-from tools.planning.videos.videos_session import VideoRow, run_video_driver  # noqa: E402
+from tools.planning.videos.videos_session import (  # noqa: E402
+    VideoRow,
+    run_video_driver,
+    screenshot_best_effort,
+)
 
 logger = logging.getLogger("videos_instagram")
 
@@ -106,6 +110,7 @@ def schedule_one_video(
     # Footer flips to "Schedule" once the Schedule option is selected; it stays
     # aria-disabled until the date/time are valid and the upload is done.
     wait_reel_footer_enabled(page, "Schedule", timeout_ms=120000)
+    screenshot_best_effort(page, out_dir / f"{label}-ig-pre.png", logger)
     click_reel_footer(page, "Schedule")
     if not wait_reel_composer_closes(page, timeout_ms=30000):
         shot = out_dir / f"{label}-ig-FAIL.png"
@@ -116,7 +121,8 @@ def schedule_one_video(
     # day starts from a clean planner state.
     dismiss_reel_success_dialog(page)
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
-    logger.info("✅ LIVE %s IG video scheduled as reel", label)
+    shot = screenshot_best_effort(page, out_dir / f"{label}-ig-after.png", logger)
+    logger.info("✅ LIVE %s IG video scheduled as reel. Screenshot → %s", label, shot or "not captured")
     return "IG:LIVE"
 
 
