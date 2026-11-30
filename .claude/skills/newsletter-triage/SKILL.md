@@ -24,7 +24,7 @@ This is a **public repo** — never put secrets, tokens or private identifiers i
 ## Step 1 — pre-flight
 
 - `results/newsletter/triage/criteria.json` exists (else `& .\.venv\Scripts\python.exe -m tools.newsletter.triage.criteria`; that needs the history stats from `-m tools.newsletter.triage.history`).
-- `auth/gmail/token.json` exists (else point the owner to `tools/newsletter/README.md` → Gmail one-time setup; do not run the consent flow unattended).
+- A Gmail token exists: `auth/google/gmail_token.json`, or the earlier `auth/gmail/token.json`, which stands in until the consent has run (say so when the run log warns about it). With neither, give the owner the consent command from `tools/newsletter/README.md` → Gmail one-time setup; do not run the consent flow unattended.
 - Store: `& .\.venv\Scripts\python.exe -m tools.newsletter.triage.db ensure-schema` — if it prints the apply recipe, the engine still runs **report-only** (`stats.store = unavailable`); say so explicitly, never call that "stored".
 - Hub up at `http://127.0.0.1:8000` — the engine health-checks and degrades to a rule-only report (`stats.llm_calls = 0`) if not; say so.
 

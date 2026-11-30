@@ -53,12 +53,14 @@ request_budget_ratchet = { src = "scripts/request_budget_ratchet.py", sha = "48d
 request_budget_scan = { src = "scripts/request_budget_scan.py", sha = "5ba99b0a04b1b5d7b3689f8f7a59bd3fe625a9bc", dest = "scripts/request_budget_scan.py" }
 request_timing = { src = "src/request_timing.py", sha = "564864cb95a8b416c16d1a1e1e9f31b9d5b2ec8e", dest = "src/request_timing.py" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "tools/recorder/static/_vendored/poll" }
+fleet_root = { src = "src/fleet_root.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/fleet_root.py" }
+google_oauth = { src = "src/google_oauth", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_oauth" }
+google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
 
 # Comment ratchet (project-scaffolding docs/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above
 # the baseline, never on the baselined debt — a comment states the present-tense
-# why, not the change's history. src/gmail_readonly/ and src/google_oauth_common/
-# are vendored copies, so they are excluded like the static ratchet above.
+# why, not the change's history.
 ratchet_baseline = { src = "scripts/ratchet_baseline.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/ratchet_baseline.py" }
 personal_data_ratchet = { src = "scripts/personal_data_ratchet.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/personal_data_ratchet.py" }
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "docs/fleet-glossary.md" }
@@ -67,21 +69,17 @@ glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d
 [comment_ratchet]
 enabled  = true
 baseline = ".ratchets/comment.json"
-exclude  = ["src/gmail_readonly/**", "src/google_oauth_common/**"]
 history_phrases = true
 docstrings = true
 
 # Static-analysis ratchet (project-scaffolding docs/static-ratchet.md): fails the
 # pre-ship gate on a new duplicate block, unused import/variable or curated ruff bug
-# (B) / security (S) finding, never on the baselined debt. src/gmail_readonly/ and
-# src/google_oauth_common/ are vendored copies (duplicates of their source repo by
-# design), so they cannot be fixed here.
+# (B) / security (S) finding, never on the baselined debt.
 [static_ratchet]
 enabled    = true
 baseline   = ".ratchets/static.json"
 min_lines  = 10
 min_tokens = 100
-exclude    = ["src/gmail_readonly/**", "src/google_oauth_common/**"]
 
 # Docs ratchet (project-scaffolding docs/docs-ratchet.md): fails the pre-ship gate
 # when README.md grows past 40 KiB or its baselined size, or when README.md or an
@@ -118,13 +116,10 @@ include = [
 # Structure ratchet (project-scaffolding docs/structure-ratchet.md): fails the
 # pre-ship gate when a file passes 1,000 lines, a function 100 lines or a
 # directory 40 modules and is new or above its baselined size, or when the root
-# folders stop matching `shape` + `extra_roots`. src/gmail_readonly/ and
-# src/google_oauth_common/ are vendored copies, so they are excluded like the other
-# ratchets above.
+# folders stop matching `shape` + `extra_roots`.
 [structure_ratchet]
 enabled  = true
 baseline = ".ratchets/structure.json"
-exclude  = ["src/gmail_readonly/**", "src/google_oauth_common/**"]
 
 # Instruction ratchet (project-scaffolding docs/instruction-ratchet.md): fails the
 # pre-ship gate when a count of the weekly prompt audit's deterministic rule hits
@@ -152,21 +147,20 @@ allow_refs = []
 
 # Dead code ratchet (project-scaffolding docs/dead-code-ratchet.md): fails the pre-ship
 # gate when a new function, class or method appears that nothing in the repo refers
-# to, beyond the baseline. src/gmail_readonly/ and src/google_oauth_common/ are
-# vendored copies that must stay byte-identical to whatsapp-radar, so their unused API belongs
-# to that repo: excluded from reporting, still read for references. They sit outside
-# [vendored] because that table tracks project-scaffolding copies by commit sha.
+# to, beyond the baseline. The vendored src/google_oauth/ and
+# src/google_connection_routes.py must stay byte-identical to project-scaffolding, so
+# the API this repo does not use (Calendar, the web route) belongs there: excluded
+# from reporting, still read for references.
 [dead_code_ratchet]
 enabled  = true
 baseline = ".ratchets/dead-code.json"
-exclude  = ["src/gmail_readonly/**", "src/google_oauth_common/**"]
+exclude  = ["src/google_oauth/**", "src/google_connection_routes.py"]
 
 # Conventions ratchet (project-scaffolding docs/conventions-ratchet.md): fails the
 # pre-ship gate when a file's count of hits for an enabled fleet-convention rule rises
 # above the baseline. no-window: the repo runs on Windows and spawns subprocesses.
 # logging-not-print and no-drive-path: it is library code. secret-compare and
-# git-wrapper stay off because the repo has no helper for either. Nothing is excluded:
-# the vendored src/gmail_readonly/ and src/google_oauth_common/ copies carry no hits.
+# git-wrapper stay off because the repo has no helper for either. Nothing is excluded.
 [conventions_ratchet]
 enabled  = true
 baseline = ".ratchets/conventions.json"
@@ -212,9 +206,8 @@ why    = "static assets go through CachingStaticFiles"
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
 # The tool packages (tools/) are this repo's code, beside src/, scripts/
-# and config/; src/gmail_readonly/ and src/google_oauth_common/ are vendored copies.
+# and config/.
 code_folders = ["src", "scripts", "config", "tools"]
-exclude      = ["src/gmail_readonly/**", "src/google_oauth_common/**"]
 # Each returns a path under results/ or docs/screenshots/ (never a code folder): results_dir() is
 # <repo>/results/<name>, db_path()/raw_sidecar() sit under the check_ip store_folder (default
 # results/check_ip), screenshot_path() is docs/screenshots/<name>-desktop.png.

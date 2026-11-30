@@ -25,9 +25,8 @@ from tools.planning._session_base import REPO_ROOT
 
 CONFIG_EXAMPLE_PATH = REPO_ROOT / "config" / "config_example.json"
 
-# Mirrors the vendored-copy exclusions the ratchets use: these are portable
-# components copied from elsewhere, not this repo's own config consumers.
-_EXCLUDED_DIRS = {"gmail_readonly", "google_oauth_common", "tests", ".venv"}
+# Not this repo's own config consumers.
+_EXCLUDED_DIRS = {"tests", ".venv"}
 
 _BLOCK_CALL_RE = re.compile(r"load_(?:config_)?block\(\s*[\"']([a-zA-Z_][a-zA-Z0-9_]*)[\"']\s*\)")
 

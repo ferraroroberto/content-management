@@ -297,7 +297,8 @@ never inventing people.
 - `_normalizer_base.py` — shared query → transform → dry-run/update → stats workflow and CLI shell behind `normalize_names` and `normalize_url`.
 - `build_newsletter.py` — HTML builder + must-read line; writes the `N{NNN}.topics.json` sidecar the app's must-read picker reads.
 - `substack_draft.py` — pushes the same grouped article lists into a private Substack draft edition over the native HTTP API.
-- `triage/gmail.py` — read-only Gmail label ingestion + link extraction / redirect decoding (adapter over the vendored `src/gmail_readonly/`).
+- `triage/gmail.py` — read-only Gmail label ingestion + link extraction / redirect decoding (adapter over the vendored `src/google_oauth/`).
+- `triage/google_connection.py` — which Gmail token the triage reads with, and the state the control panel's ⚙️ settings section shows.
 - `triage/history.py` — 54-week ground-truth dataset (Notion positives ⋈ Gmail offered links) + `stats.md`.
 - `results/newsletter/triage/criteria.json` — machine-readable selection criteria (twin of `docs/newsletter-triage-criteria.md`), rebuilt by `python -m tools.newsletter.triage.criteria`. Gitignored — a build artifact merging the hand-written `RULES` in `triage/criteria.py` with data priors that carry real sender addresses.
 - `results/newsletter/triage/overrides.json` — owner-maintained sender decisions (tier `never|rarely|usually|always|review`, e.g. paywalled publications); applied before the data priors, updated by the feedback loop. Gitignored for the same reason as `results/newsletter/triage/lessons.json` — regenerated/appended locally, carries real sender addresses.
@@ -311,9 +312,9 @@ against; the store + control-panel tab (below) holds every run and
 owner decision and also carries the Chrome hand-off + watermark step.
 The ground-truth build lives under `tools/newsletter/triage/`:
 
-- `gmail.py` — read-only Gmail adapter over the vendored `src/gmail_readonly/` +
-  `src/google_oauth_common/` packages (byte-for-byte from whatsapp-radar — never
-  edit them here; extend in this adapter). Raw MIME walk, `<a href>` extraction,
+- `gmail.py` — read-only Gmail adapter over the vendored `src/google_oauth/`
+  package (byte-for-byte from project-scaffolding — never edit it here; extend in
+  this adapter). Raw MIME walk, `<a href>` extraction,
   noise filter (unsubscribe / share / social / app-store / …), tracking-redirect
   decoding: local first (ConvertKit/Kit/HBR base64 path, Substack `redirect/2/`
   JSON, McKinsey host rewrite, Substack `post_id` dedupe), then a bounded, cached
@@ -462,25 +463,29 @@ panel (enabled once a review is applied; mark-reviewed only for live runs).
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # google-api-python-client, google-auth-*
 ```
 
-Copy `credentials.json` + `token.json` from the sibling repo's `auth/gmail/`
-into this repo's gitignored `auth/gmail/` (same OAuth client, own token file
-refreshed independently — the pattern grocery-shopping-automation uses). If the
-token is missing or revoked, re-consent (opens a browser, requests
-`gmail.readonly` only):
+The fleet has one Google OAuth client, a machine-local file outside every repo
+(`~/.config/fleet/google/oauth_client.json`), and this app holds its own token
+with the `gmail.readonly` scope only. The owner runs the browser consent once,
+from the repo folder:
 
 ```powershell
-$env:PYTHONPATH = "src"; & .\.venv\Scripts\python.exe -m gmail_readonly.oauth --credentials auth\gmail\credentials.json --token auth\gmail\token.json
+.venv\Scripts\python.exe -m src.google_oauth --token auth\google\gmail_token.json --scope gmail.readonly
 ```
 
+The token path is `newsletter_triage.gmail_shared_token_path`. Never copy a token
+from another app. The control panel's **⚙️ settings** section shows the
+connection as `Connected`, `Missing`, `Expired` or `Unknown`.
+
+**While that token is absent**, the triage reads with the earlier token at
+`gmail_token_path` (`auth/gmail/token.json`), logs a warning each run, and
+Settings shows `Missing` plus the earlier token's own state. Only an absent token
+is stood in for: a shared-client token that is there and refused fails the run.
+
 Gotchas: an OAuth app left in *Testing* issues refresh tokens that expire after
-7 days — the client is in production. Refresh tokens also die on grant
-revocation, a Google password change, or 6 months unused; recovery = remove the
-grant at `myaccount.google.com/connections`, delete only `auth/gmail/token.json`,
-re-run the command above. Vendored-package drift check:
-`git diff --no-index -- E:\automation\whatsapp-radar\gmail_readonly src\gmail_readonly`
-(and the same for `google_oauth_common`) — empty output means byte-identical.
-The portable contract test `tests/test_gmail_readonly.py` is pytest-style
-(`& .\.venv\Scripts\python.exe -m pytest tests\test_gmail_readonly.py`).
+7 days, so the consent screen must be *In production*. Refresh tokens also die on
+grant revocation, a Google password change, or 6 months unused; recovery is the
+consent command again. Shared client, scopes and states:
+project-scaffolding's `docs/google-oauth.md`.
 
 ## Substack draft edition
 

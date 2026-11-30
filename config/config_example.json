@@ -450,6 +450,7 @@
     },
     "newsletter_triage": {
         "gmail_label": "newsletters",
+        "gmail_shared_token_path": "auth/google/gmail_token.json",
         "gmail_token_path": "auth/gmail/token.json",
         "history_weeks": 54,
         "min_anchor_chars": 12,
