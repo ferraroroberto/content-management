@@ -43,6 +43,7 @@ from tools.planning.videos.videos_session import (  # noqa: E402
     VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS,
     VideoRow,
     run_video_driver,
+    screenshot_best_effort,
 )
 
 logger = logging.getLogger("videos_threads")
@@ -83,6 +84,7 @@ def schedule_one_video(
         return "TH:DRY"
 
     click_calendar_done(page)
+    screenshot_best_effort(page, out_dir / f"{label}-th-pre.png", logger)
     click_final_schedule_action(page)
     # A large clip keeps uploading after Schedule; the New-thread dialog only
     # closes once it finalizes. Use the video budget, not the image-sized
@@ -92,7 +94,8 @@ def schedule_one_video(
         page.screenshot(path=str(shot), full_page=False)
         raise RuntimeError(f"TH composer did not close — see {shot}")
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
-    logger.info("✅ LIVE %s TH video scheduled", label)
+    shot = screenshot_best_effort(page, out_dir / f"{label}-th-after.png", logger)
+    logger.info("✅ LIVE %s TH video scheduled. Screenshot → %s", label, shot or "not captured")
     return "TH:LIVE"
 
 

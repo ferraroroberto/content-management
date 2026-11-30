@@ -46,6 +46,7 @@ from tools.planning.videos.videos_session import (  # noqa: E402
     VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS,
     VideoRow,
     run_video_driver,
+    screenshot_best_effort,
 )
 
 logger = logging.getLogger("videos_twitter")
@@ -206,6 +207,7 @@ def schedule_one_video(
     # X keeps the final Schedule button disabled until the video finishes
     # processing; clicking before then is a silent no-op.
     _wait_tweet_button_enabled(page, VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS)
+    screenshot_best_effort(page, out_dir / f"{label}-tw-pre.png", logger)
     click_final_schedule_action(page)
     # A large clip is still committing server-side after Schedule; the inline
     # composer only reverts once that finishes. Use the video budget, not the
@@ -215,7 +217,8 @@ def schedule_one_video(
         page.screenshot(path=str(shot), full_page=False)
         raise RuntimeError(f"TW composer did not clear — see {shot}")
     page.wait_for_timeout(SHEET_OPEN_MS)
-    logger.info("✅ LIVE %s TW video scheduled", label)
+    shot = screenshot_best_effort(page, out_dir / f"{label}-tw-after.png", logger)
+    logger.info("✅ LIVE %s TW video scheduled. Screenshot → %s", label, shot or "not captured")
     return "TW:LIVE"
 
 

@@ -196,6 +196,12 @@ attach helper. See:
   then. Deleting the file is therefore safe but costs you the recovery
   path; if you re-tick WIP-Vd for a day whose ledger entry you removed,
   you will get a duplicate.
+- **Every LIVE row leaves proof of what the browser showed.** Each driver saves
+  `<day>-<li|ig|tw|th>-pre.png` just before the final Schedule click and
+  `-after.png` once the platform's own success wait has passed, under
+  `results/videos/`, so a post that later turns out not to be scheduled can be
+  checked against the page. Both are best effort: a screenshot error never turns
+  a scheduled row into `FAIL`.
 - **The LI composer does not reliably close within 20 s of `Schedule`.** The
   wait that confirms a scheduled post is shared with the photo/carousel
   driver — `linkedin_composer.wait_for_schedule_confirmation`, one copy so the
