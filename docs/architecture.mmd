@@ -22,6 +22,8 @@ flowchart TB
   APP["tools/app/app.py — Streamlit control panel\ntab_reporting · tab_planning · tab_newsletter ·\ntab_triage · tab_editorial · tab_engagement · tab_check_ip ·
 tab_podcast · tab_demo_video"]
   AUTOHEAL["tools/app/autoheal_console.py"]
+  PANELSRV["tools/app/server.py\nthe panel + GET /api/version"]
+  PANELRST["tools/app/restart_panel.py\nrefuses during a run, restarts,\nverifies the served commit"]
   PODPIPE["podcast_pipeline.py
 transcribe / clean / select / copy / render /
 episode / covers / package / score"]
@@ -29,7 +31,8 @@ episode / covers / package / score"]
   LREPORT --> RPIPE
   LPLAN --> PPIPE
   LNEWS --> NPIPE
-  LAPP --> APP
+  LAPP --> PANELSRV --> APP
+  PANELRST -->|"stop, relaunch, verify"| LAPP
   LHEAL --> AUTOHEAL
 
   subgraph reporting_mod["tools/reporting/ — daily numbers"]

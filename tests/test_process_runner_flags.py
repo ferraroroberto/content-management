@@ -41,6 +41,12 @@ class ProcessRunnerFlagsTests(unittest.TestCase):
             subprocess.CREATE_NEW_PROCESS_GROUP | SENTINEL,
         )
 
+    def test_start_pipeline_refuses_a_non_python_command(self):
+        # The panel restart only sees Python children as runs.
+        with mock.patch.object(pr.subprocess, "Popen") as popen, self.assertRaises(ValueError):
+            pr.start_pipeline("demo", ["node", "-v"])
+        popen.assert_not_called()
+
     def test_stop_pipeline_taskkill_flags(self):
         proc = mock.Mock(pid=4242)
         proc.poll.return_value = None

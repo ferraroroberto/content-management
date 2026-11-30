@@ -56,6 +56,8 @@ poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f
 fleet_root = { src = "src/fleet_root.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/fleet_root.py" }
 google_oauth = { src = "src/google_oauth", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_oauth" }
 google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
+build_info = { src = "src/build_info.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/build_info.py" }
+restart_check = { src = "src/restart_check.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/restart_check.py" }
 
 # Comment ratchet (project-scaffolding docs/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above

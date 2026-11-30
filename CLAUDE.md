@@ -32,6 +32,20 @@ Ratchets gate the pre-ship run. [`docs/verification-gates.md`](docs/verification
 - **Request budget:** re-vendor with `/propagate-vendored request_budget_ratchet,request_timing,poll`. Fails when a file's hits for a rule rise above the baseline: `fixed-rate-poll` and `poll-floor` (browser), `unwatched-loop`, `scan-per-request`, `default-pool`, `timing-middleware`. The baseline is debt to burn down, never raised. A new browser poll uses the vendored `poll` helper; a background loop that must run unviewed is declared in `[[request_budget.loops]]` with its reason.
 - **Runtime write:** re-vendor with `/propagate-vendored runtime_write_ratchet,runtime_write_resolve` (the script has a sibling `scripts/runtime_write_resolve.py`). Fails when a file's count of write targets resolving under a code folder rises above the baseline; its `--snapshot`/`--probe` pair brackets the test runs and fails on any file they leave under a code folder. Runtime output goes under `data/` or the runtime root. Exit 3 also covers a new target it cannot resolve.
 
+## Restart the control panel
+
+After a merge that the running panel should serve, run this from the primary checkout:
+
+```powershell
+& .\.venv\Scripts\python.exe -m tools.app.restart_panel
+```
+
+- **May stop:** only this checkout's panel on :8501, meaning its `run_app.py` processes and the `launch_app.bat` console around them. It starts the panel when none is running.
+- **Success:** exit 0, after `GET http://127.0.0.1:8501/api/version` answers from a new process with `git_sha` equal to `HEAD`.
+- **Exit 3, refused:** a run started from the panel is still active, or something else holds the port. Wait or report it; never stop a process by hand to get past it.
+- **Exit 1 or 2:** the restart failed or is not confirmed. Report the output.
+- A new kind of panel run is launched as a Python child of the panel, which is what the refusal looks for.
+
 ## Internal architecture
 
 [`docs/architecture.mmd`](docs/architecture.mmd) is a hand-authored Mermaid diagram of this repo's own internal structure (the pipelines — reporting/planning/newsletter/engagement/check_ip/podcast/demo_video — the shared `config/` layer, the Streamlit control panel, and the external dependencies each talks to). Update it in the same PR as any material structural change (a pipeline split, a module moved, a new external dependency) — same anti-staleness contract as this repo's own `.fleet.toml` `description` field. It is not auto-generated and not covered by any test suite.

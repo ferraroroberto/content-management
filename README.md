@@ -203,6 +203,8 @@ content-management/                   # repo root
 │   ├── runtime_data.py               # vendored runtime-data root resolver
 │   ├── pooled_http.py                # vendored keep-alive HTTP pool
 │   ├── request_timing.py             # vendored request-timing middleware (the recorder's Server-Timing)
+│   ├── build_info.py                 # vendored build identity the control panel serves on /api/version
+│   ├── restart_check.py              # vendored new-process-serves-HEAD check behind the panel restart
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
 ├── scripts/                          # vendored ratchets (*_ratchet.py) and their gate wrappers (*_ratchet_gate.py)
 ├── results/                          # outputs — planning summaries + raw API JSON
@@ -284,6 +286,14 @@ stop with a non-zero exit — never a silent fallback to a system Python, which
 would run against unpinned dependencies. `tests/test_launcher_exit_codes.py`
 enforces both, plus the CRLF line endings `cmd` needs to execute a `.bat`
 correctly.
+
+**Restarting the control panel.** `python -m tools.app.restart_panel` (with the
+venv interpreter) replaces a running panel and exits `0` only once
+`GET /api/version` on :8501 reports the checkout's current commit. It refuses
+while a run started from the panel is active. The scope and exit codes are in
+[`CLAUDE.md`](CLAUDE.md#restart-the-control-panel). The restarted panel opens
+its own console and no browser tab; app-launcher does not list it among the apps
+it started.
 
 ## 🖼️ Control panel tour
 
