@@ -96,6 +96,7 @@ class _RowState:
         # Filled by drivers post-run.
         self.driver_status: dict[str, str] = {}  # platform -> a RowStatus value
         self.driver_detail: dict[str, str] = {}
+        self.crashes: list[str] = []  # one note per driver that crashed on this row
 
     @property
     def day_title(self) -> str:
@@ -245,7 +246,8 @@ def _aggregate_row_status(state: _RowState, dry_run: bool) -> tuple[str, str]:
     """
     statuses = [state.driver_status.get(p, RowStatus.SKIP) for p in PLATFORMS_SCHEDULED]
     parts = [f"{p.upper()}:{s}" for p, s in zip(PLATFORMS_SCHEDULED, statuses)]
-    return derive_row_status(statuses, dry_run).value, ", ".join(parts)
+    detail = " — ".join([", ".join(parts), *state.crashes])
+    return derive_row_status(statuses, dry_run).value, detail
 
 
 def _maybe_untick_wip(notion, video_cols: dict, state: _RowState, dry_run: bool,
@@ -435,6 +437,29 @@ def _run_driver(platform: str, eligible: list[_RowState], cfg: dict, *, dry_run:
     return None
 
 
+def _record_driver_crash(rows: list[_RowState], platform: str, eligible: list,
+                         err: Exception) -> None:
+    """Mark every row handed to a crashed driver as FAIL, naming the error.
+
+    A driver that raises returns no results, so a row it had already scheduled
+    cannot be told apart from one it never reached; the note says so.
+    """
+    label = platform.upper()
+    days = {row.day_title for row in eligible}
+    logger.exception(
+        "❌ %s driver crashed on row(s) %s — continuing to the next platform.",
+        label, ", ".join(sorted(days)),
+    )
+    first_line = (str(err).strip().splitlines() or [""])[0]
+    note = (f"{label} driver crashed, scheduling not confirmed (check {label} before "
+            f"re-running): {type(err).__name__}: {first_line}")
+    for state in rows:
+        if state.day_title in days:
+            state.driver_status[platform] = RowStatus.FAIL
+            state.driver_detail[platform] = note
+            state.crashes.append(note)
+
+
 def _mark_live_rows_scheduled(notion, cfg: dict, rows: list[_RowState], platform: str,
                               driver_results: list[dict], ledger: TagAlongLedger) -> None:
     for entry in driver_results:
@@ -528,7 +553,11 @@ def main() -> tuple[int, list[dict]]:
             continue
 
         logger.info("━━━━━━━━━━ %s: %d row(s) ━━━━━━━━━━", platform.upper(), len(eligible))
-        driver_results = _run_driver(platform, eligible, cfg, dry_run=dry_run)
+        try:
+            driver_results = _run_driver(platform, eligible, cfg, dry_run=dry_run)
+        except Exception as err:  # noqa: BLE001 — one platform's crash must not skip the rest
+            _record_driver_crash(rows, platform, eligible, err)
+            continue
         if driver_results is None:
             continue
 
