@@ -97,6 +97,10 @@ def exit_code(name: str) -> Optional[int]:
 
 
 def start_pipeline(name: str, cmd: list[str], *, cwd: Optional[Path] = None) -> None:
+    # The panel restart refuses while the panel has a Python child; a run launched as
+    # anything else would not be seen, and would lose its log reader to a restart.
+    if not Path(cmd[0]).name.lower().startswith("python"):
+        raise ValueError(f"a pipeline run must be a Python command, not {cmd[0]!r}")
     if is_running(name):
         logger.warning("pipeline %s already running — ignoring start", name)
         return
