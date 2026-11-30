@@ -7,11 +7,7 @@ how to shrink it).
 
 ## Test suite
 
-Most of `tests/` is `unittest.TestCase`-based and picked up by discovery.
-`tests/test_gmail_readonly.py` is pytest-style (plain test functions) —
-`unittest discover` silently skips it, no error, no warning. Run it
-separately with pytest, or run the whole suite through pytest instead, which
-understands both styles.
+`tests/` is `unittest.TestCase`-based and picked up by discovery.
 
 The suite holds undefined names at zero:
 `tests/ratchets/test_undefined_names.py` runs `ruff check --select F821` over
@@ -35,8 +31,7 @@ first run downloads it) and `ruff` in the venv
 could not run as **NOT CONFIRMED** (a failure, never a pass or a skip).
 
 After removing baselined debt, shrink the baseline in the same PR with
-`scripts/static_ratchet.py --update-baseline`. `src/gmail_readonly/` and
-`src/google_oauth_common/` are excluded: they are vendored copies. See the
+`scripts/static_ratchet.py --update-baseline`. See the
 scaffold's `docs/static-ratchet.md` for the exit codes and keys.
 
 ## 2. Docs ratchet (`scripts/docs_ratchet_gate.py`)
@@ -63,8 +58,7 @@ After rewording a reference away, shrink the baseline in the same PR with
 `scripts/comment_ratchet.py --update-baseline`. `history_phrases = true` also counts
 the curated history phrases (`used to be`, `formerly`, `had drifted`, ...) in comments
 and docstrings; `docstrings = true` also counts `#NNN` references inside module, class and
-function docstrings (baseline keys end `::docstring`). `src/gmail_readonly/` and
-`src/google_oauth_common/` are excluded: they are vendored copies. See the
+function docstrings (baseline keys end `::docstring`). See the
 scaffold's `docs/comment-ratchet.md` for the exit codes and keys.
 
 ## 4. Structure ratchet (`scripts/structure_ratchet_gate.py`)
@@ -77,8 +71,7 @@ CONFIRMED**.
 
 After splitting a baselined file or function, shrink the baseline in the
 same PR with `scripts/structure_ratchet.py --update-baseline`; only
-`--allow-additions` adds an entry. `src/gmail_readonly/` and
-`src/google_oauth_common/` are excluded: they are vendored copies. See the
+`--allow-additions` adds an entry. See the
 scaffold's `docs/structure-ratchet.md` for the exit codes and keys.
 
 ## 5. Instruction ratchet (`scripts/instruction_ratchet_gate.py`)
@@ -120,9 +113,9 @@ Fails when a new function, class or method appears that nothing in the repo
 refers to and that is not recorded in `.dead-code-ratchet-baseline.json`.
 Routes, decorated hooks, `__all__` exports and tests are never reported, and
 a name used dynamically stays below the confidence floor. The vendored
-`src/gmail_readonly/` and `src/google_oauth_common/` copies are excluded from
-reporting but still read for references: their unused API
-(`GmailMailbox.messages_by_ids`) belongs to the repo they were copied from.
+`src/google_oauth/` and `src/google_connection_routes.py` are excluded from
+reporting but still read for references: the API this repo does not use
+belongs to project-scaffolding.
 The wrapper reports git or a Python file it could not read or parse as **NOT
 CONFIRMED**.
 
@@ -168,8 +161,7 @@ Fails when a Python file's count of write targets (open for writing,
 destination) resolving under a code folder rises above
 `.runtime-write-ratchet-baseline.json`. The code folders are `src/`, `scripts/`,
 `config/` and the tool packages, set in `code_folders` of
-`[runtime_write_ratchet]`; `src/gmail_readonly/` and `src/google_oauth_common/`
-are excluded as vendored copies. A target the resolver cannot place is counted
+`[runtime_write_ratchet]`. A target the resolver cannot place is counted
 as `unresolved`, and a new one is **NOT CONFIRMED**. The script imports its
 vendored sibling, `scripts/runtime_write_resolve.py`.
 

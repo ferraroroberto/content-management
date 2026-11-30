@@ -1,7 +1,7 @@
 r"""Unified control-panel Streamlit app.
 
 Sections: 📊 Reporting · 📅 Editorial · 📅 Planning · 📰 Newsletter · 🧭 Triage ·
-🛡️ Engagement · ⚖️ Check IP · 🎙️ Podcast · 🎬 Demo video.
+🛡️ Engagement · ⚖️ Check IP · 🎙️ Podcast · 🎬 Demo video · ⚙️ Settings.
 Routed via st.segmented_control rather than st.tabs() (st.tabs()
 loses the active tab on any widget rerun). Each section owns its own module
 (`app.tab_*`) per the project's per-tab convention (see pdf-to-markdown
@@ -174,7 +174,7 @@ with st.sidebar:
 # real widget — its selection is ordinary widget state, so it survives any
 # rerun the way st.tabs()'s internal state does not.
 SECTIONS = ["📊 reporting", "📅 editorial", "📅 planning", "📰 newsletter", "🧭 triage",
-            "🛡️ engagement", "⚖️ check IP", "🎙️ podcast", "🎬 demo video"]
+            "🛡️ engagement", "⚖️ check IP", "🎙️ podcast", "🎬 demo video", "⚙️ settings"]
 
 # nav-bar and the routed section content must share one containing block
 # (this outer container) for position: sticky to have room to stick —
@@ -242,3 +242,6 @@ with st.container():
     elif section == "🎬 demo video":
         from tools.app import tab_demo_video  # noqa: PLC0415
         tab_demo_video.run()
+    elif section == "⚙️ settings":
+        from tools.app import tab_settings  # noqa: PLC0415
+        tab_settings.run()

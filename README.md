@@ -49,6 +49,10 @@ Seven surfaces, one repo:
   caps), stores the run in Supabase and proposes an 8+8+8 shortlist that
   the owner reviews in the control panel's 🧭 triage tab — decisions feed
   sender tiers and owner-accepted criteria notes back into the engine.
+  Gmail is read through the fleet's one Google OAuth client with this
+  app's own read-only token; the control panel's ⚙️ settings section shows
+  that connection and its
+  [consent command](tools/newsletter/README.md#gmail-one-time-setup).
 - **Engagement** (`tools/engagement/`) — defends comment threads against
   AI-generated noise using a layered classifier (rules → local sklearn
   model → LLM fallback via the local hub). Scrapes LinkedIn comments
@@ -158,7 +162,7 @@ native-scheduler driver under `tools/planning/`.
 ```
 content-management/                   # repo root
 ├── tools/                            # one package per tool (see docs/layout.md)
-│   ├── app/                              # Streamlit control panel (tabs: reporting/editorial/planning/newsletter/triage/engagement/check-IP/podcast/demo-video)
+│   ├── app/                              # Streamlit control panel (tabs: reporting/editorial/planning/newsletter/triage/engagement/check-IP/podcast/demo-video/settings)
 │   ├── planning/                         # weekly publishing — drives platform schedulers
 │   │   ├── linkedin/                     # LinkedIn weekly post scheduler
 │   │   ├── instagram/                    # Meta planner (story + post) + IG→TW/TH/SB clone step
@@ -192,8 +196,9 @@ content-management/                   # repo root
 │   ├── atomic_write.py               # the one atomic file writer
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
 ├── src/                              # vendored modules plus one repo-owned helper
-│   ├── gmail_readonly/               # portable, read-only Gmail OAuth + search component
-│   ├── google_oauth_common/          # shared installed-app OAuth bootstrap for the portable Google packages
+│   ├── google_oauth/                 # vendored: shared-client Google consent, Gmail + Calendar, status
+│   ├── google_connection_routes.py   # vendored connection payload behind the ⚙️ settings section
+│   ├── fleet_root.py                 # vendored fleet-folder resolver (locates the shared client's config)
 │   ├── usage_log.py                  # vendored fleet usage log (+ usage_log_starlette.py, its Starlette mount)
 │   ├── runtime_data.py               # vendored runtime-data root resolver
 │   ├── pooled_http.py                # vendored keep-alive HTTP pool
@@ -568,8 +573,7 @@ each stage checks, its baseline file, and how to shrink it after a fix:
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts/runtime_write_ratchet.py --snapshot $env:TEMP\rw-snapshot.json  # what already sits under the code folders
-& .\.venv\Scripts\python.exe -m unittest discover tests -v          # most of tests/
-& .\.venv\Scripts\python.exe -m pytest tests/test_gmail_readonly.py -v  # pytest-style, skipped by discover
+& .\.venv\Scripts\python.exe -m unittest discover tests -v          # tests/
 & .\.venv\Scripts\python.exe scripts/runtime_write_ratchet.py --probe $env:TEMP\rw-snapshot.json     # fails on a file the tests left there
 & .\.venv\Scripts\python.exe -m scripts.static_ratchet_gate         # unused code, duplication, ruff B/S
 & .\.venv\Scripts\python.exe -m scripts.docs_ratchet_gate           # README size cap, history markers

@@ -1,6 +1,6 @@
 """Gmail-label ingestion + link extraction for the newsletter triage.
 
-Adapter over the vendored ``gmail_readonly`` component (read-only scope). It
+Adapter over the vendored ``google_oauth`` Gmail client (read-only scope). It
 adds what the portable component deliberately does not have:
 
 * raw MIME walk that keeps the HTML part (``normalize_message`` drops hrefs);
@@ -10,8 +10,9 @@ adds what the portable component deliberately does not have:
   segments, McKinsey host rewrite, Substack ``post_id`` dedupe), then a bounded,
   cached HTTP hop (Substack redirect, beehiiv, SendGrid, Mailchimp, …).
 
-Nothing here writes to Gmail. Credentials / tokens come from
-``config.json → newsletter_triage`` (paths under the gitignored ``auth/``).
+Nothing here writes to Gmail. Token paths come from
+``config.json → newsletter_triage`` (under the gitignored ``auth/``);
+``google_connection`` picks the one to read with.
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ import base64
 import json
 import logging
 import re
-import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
@@ -33,18 +33,11 @@ from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 import requests
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-# The vendored Google packages live under src/ and import each other by their
-# bare names, so src/ must be importable for every caller of this adapter.
-_SRC_DIR = str(REPO_ROOT / "src")
-if _SRC_DIR not in sys.path:
-    sys.path.insert(0, _SRC_DIR)
-
-from config.loader import load_block  # noqa: E402
-from gmail_readonly.core import GmailLabel, GmailMailbox, GmailSearch  # noqa: E402
-from gmail_readonly.google_client import build_google_read_client  # noqa: E402
-from tools.newsletter.cache import canonicalize_url  # noqa: E402
-from tools.newsletter.triage.json_cache import JsonFileCache  # noqa: E402
+from config.loader import load_block
+from src.google_oauth import GmailLabel, GmailMailbox, GmailSearch, build_gmail_client
+from tools.newsletter.cache import canonicalize_url
+from tools.newsletter.triage import google_connection
+from tools.newsletter.triage.json_cache import JsonFileCache
 
 logger = logging.getLogger("newsletter_triage.gmail")
 
@@ -126,13 +119,17 @@ class TriageMailbox:
 
 def build_mailbox(cfg: Optional[Dict[str, Any]] = None) -> TriageMailbox:
     cfg = cfg or load_triage_config()
-    token_path = REPO_ROOT / cfg.get("gmail_token_path", "auth/gmail/token.json")
-    if not token_path.exists():
+    choice = google_connection.choose_token(cfg)
+    if choice is None:
         raise FileNotFoundError(
-            f"Gmail token not found at {token_path} — copy auth/gmail/credentials.json + "
-            f"token.json from the sibling repo or run `python -m gmail_readonly.oauth` with src/ on PYTHONPATH "
-            f"(see tools/newsletter/README.md)")
-    client = build_google_read_client(token_path)
+            f"No Gmail token — run this app's Google consent once, from the repo folder: "
+            f"{google_connection.consent_command(cfg)}")
+    if choice.earlier:
+        logger.warning("⚠️ no shared-client Gmail token yet — reading with the earlier token; run: %s",
+                       google_connection.consent_command(cfg))
+    else:
+        logger.info("ℹ️ reading Gmail with the shared-client token")
+    client = build_gmail_client(choice.path)
     return TriageMailbox(client=client, mailbox=GmailMailbox(client))
 
 

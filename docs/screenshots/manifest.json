@@ -246,6 +246,29 @@
       "files": [
         "docs/screenshots/demo_video-desktop.png"
       ]
+    },
+    "settings": {
+      "title": "⚙️ Settings",
+      "description": "The Google connection the newsletter triage reads Gmail with: connected, missing, expired or unknown, the masked account, the permissions, the last use and the consent command to reconnect. While this app's own token is absent it also shows the earlier token that stands in.",
+      "source_globs": [
+        "tools/app/app.py",
+        "tools/app/tab_settings.py"
+      ],
+      "reach": {
+        "label": "settings"
+      },
+      "wait": {
+        "text": "check again"
+      },
+      "mask": [
+        "[data-testid=\"stCode\"]",
+        "[data-testid=\"stAlertContainer\"]",
+        "[data-testid=\"stAlert\"]",
+        "[data-testid=\"stMain\"] [data-testid=\"stMarkdownContainer\"] ul"
+      ],
+      "input_hash": null,
+      "captured_at": null,
+      "files": []
     }
   }
 }
