@@ -32,6 +32,9 @@ episode / covers / package / score"]
   LPLAN --> PPIPE
   LNEWS --> NPIPE
   LAPP --> PANELSRV --> APP
+  DATASTRUCT["tools/app/data_structure.py + data_structure_view/
+settings > Data structure: vendored viewer in a component frame"]
+  APP -->|"⚙️ settings tab"| DATASTRUCT
   PANELRST -->|"stop, relaunch, verify"| LAPP
   LHEAL --> AUTOHEAL
 
@@ -207,6 +210,8 @@ usage log (events open, reads owner-only)"]
   RECSRV -->|"host + guest tracks"| EPVID[["<episode>/video editing/"]]
   RECSRV -.->|"ffmpeg helpers"| podcast_mod
   RECSRV -->|"control taps, device class"| USAGEDB[("usage.sqlite3 (runtime-data root)")]
+  DATASTRUCT -.->|"structure only, read-only (src/schema_routes.py)"| CIDB
+  DATASTRUCT -.->|"structure only, read-only"| USAGEDB
   EPVID --> PINIT
   PINIT -->|"episode.json"| PODPIPE
   EPVID --> PODPIPE

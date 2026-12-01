@@ -1,0 +1,99 @@
+/* The frame's own page: the fleet design tokens the vendored viewer reads, and
+ * the icon contract. The frame is a separate document, so Streamlit's styles do
+ * not reach in. `data-theme` follows the Streamlit theme (host.js). */
+:root {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --card-2: #f6f8fa;
+  --card-off: #f6f8fa;
+  --ink: #1f2328;
+  --muted: #656d76;
+  --line: #d1d9e0;
+  --line-muted: #d8dee4;
+  --input-bg: var(--card-off);
+  --control-border: #818b98;
+  --neutral-soft: color-mix(in srgb, var(--muted) 16%, transparent);
+  --accent: #0969da;
+  --accent-fg: #ffffff;
+  --accent-fill: #0969da;
+  --accent-text: #0550ae;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-border-soft: color-mix(in srgb, var(--accent) 24%, transparent);
+  --accent-border-strong: color-mix(in srgb, var(--accent) 28%, transparent);
+  --danger-text: #a40e26;
+  --attention-text: #7d4e00;
+  --deficit: #cf222e;
+
+  --radius: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --gap: 12px;
+  --row-sm: 44px;
+  --row-md: 52px;
+  --control-h: 36px;
+  --hit-min: 44px;
+  --icon-inline: 16px;
+  --icon-title: 18px;
+  --measure: 772px;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading-lg: 1.5rem;
+  --font-body: 1rem;
+  --font-body-sm: 0.875rem;
+  --font-label: 0.875rem;
+  --font-caption: 0.75rem;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --card: #161b22;
+  --card-2: #21262d;
+  --card-off: #010409;
+  --ink: #e6edf3;
+  --muted: #7d8590;
+  --line: #30363d;
+  --line-muted: #21262d;
+  --input-bg: var(--line-muted);
+  --control-border: #6e7681;
+  --accent: #2f81f7;
+  --accent-fill: #1f6feb;
+  --accent-text: #58a6ff;
+  --danger-text: #ff7b72;
+  --attention-text: #e3b341;
+  --deficit: #f85149;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--font-body);
+  line-height: 1.5;
+  color: var(--ink);
+  background: transparent; /* host.js paints the Streamlit page colour */
+}
+
+button { font: inherit; color: inherit; }
+
+/* Measured for the frame's height, so a child's margin stays inside it. */
+#viewer { display: flow-root; }
+
+dialog { color: var(--ink); }
+
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;
+}
+svg.icon { min-width: var(--icon-inline); min-height: var(--icon-inline); pointer-events: none; }

@@ -25,8 +25,8 @@ import uvicorn  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
 from config.logger_config import setup_logger  # noqa: E402
-from src.runtime_data import runtime_db_path  # noqa: E402
 from tools.podcast.episode import load_podcast_config  # noqa: E402
+from tools.recorder.paths import usage_db_path  # noqa: E402
 from tools.recorder.server import create_app, ensure_links, ice_servers  # noqa: E402
 from tools.recorder.store import ChunkStore  # noqa: E402
 
@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     ice = ice_servers(rcfg)
     logger.info("ℹ️ call relay: %s", "STUN + TURN" if len(ice) > 1 else "STUN only (no TURN configured: strict "
                 "networks may not connect)")
-    usage_db = runtime_db_path("recorder", "usage.sqlite3", create=True)
+    usage_db = usage_db_path(create=True)
     logger.info("ℹ️ usage log: %s", usage_db)
     app = create_app(folder, ChunkStore(staging), links, ice, usage_db=usage_db)
     uvicorn.run(app, host=host, port=port, log_level="warning")
