@@ -58,6 +58,16 @@ google_oauth = { src = "src/google_oauth", sha = "c89a673b2ef53cb417f321239b2276
 google_connection_routes = { src = "src/google_connection_routes.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/google_connection_routes.py" }
 build_info = { src = "src/build_info.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/build_info.py" }
 restart_check = { src = "src/restart_check.py", sha = "e2858c49c1a9894f7dcd1ce3c441933e225f6dd0", dest = "src/restart_check.py" }
+schema_routes = { src = "src/schema_routes.py", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "src/schema_routes.py" }
+data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/data-structure" }
+card = { src = "app/webapp/static/_vendored/card", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/card" }
+modal = { src = "app/webapp/static/_vendored/modal", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/modal" }
+button = { src = "app/webapp/static/_vendored/button", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/button" }
+icon-button = { src = "app/webapp/static/_vendored/icon-button", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/icon-button" }
+segmented = { src = "app/webapp/static/_vendored/segmented", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/segmented" }
+settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/settings-group" }
+color-scheme = { src = "app/webapp/static/_vendored/color-scheme", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/color-scheme" }
+icons = { src = "app/webapp/static/_vendored/icons", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/icons" }
 
 # Comment ratchet (project-scaffolding docs/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above
@@ -173,8 +183,8 @@ print_paths = ["tools/", "config/"]
 # A raw connect skips the WAL pragma and the schema bootstrap.
 [[conventions_ratchet.must_use]]
 call   = "sqlite3.connect"
-helper = ["tools/check_ip/db.py"]
-why    = "tools/check_ip/db.py is the one SQLite connection helper (WAL, schema)"
+helper = ["tools/check_ip/db.py", "src/schema_routes.py"]
+why    = "tools/check_ip/db.py is the one SQLite connection helper (WAL, schema); src/schema_routes.py is the vendored read-only structure reader"
 
 # A bare requests.<verb> opens a fresh TCP connection per call; src/pooled_http.py shares a
 # keep-alive pool (one connection per host, not one ephemeral port per call).

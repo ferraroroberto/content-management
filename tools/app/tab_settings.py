@@ -1,6 +1,6 @@
-"""⚙️ Settings: the Google connection, in the fleet's four states.
+"""⚙️ Settings: the Google connection, then the app's data structure.
 
-Shows what the fleet's Google connection settings row shows (state, masked
+The Google part shows what the fleet's Google connection settings row shows (state, masked
 account, permissions, last use, how to reconnect), never a token or its path.
 Each render of this section asks Google live; nothing is cached or polled, so
 an old "Connected" is never repeated.
@@ -14,6 +14,7 @@ from typing import Optional
 import streamlit as st
 
 from src.google_oauth import EXPIRED, MISSING, UNKNOWN
+from tools.app import data_structure
 from tools.newsletter.triage import google_connection as gc
 from tools.newsletter.triage.gmail import load_triage_config
 
@@ -48,8 +49,7 @@ def _render_connection(view: gc.ConnectionView) -> None:
         st.code(view.command, language=None, wrap_lines=True)
 
 
-def run() -> None:
-    st.header("⚙️ settings")
+def _render_google() -> None:
     st.subheader("Google")
     st.button("🔄 check again", key="settings-google-check")
     with st.spinner("Checking…"):
@@ -61,3 +61,9 @@ def run() -> None:
     _render_connection(shared)
     if earlier is not None:
         st.warning(f"**Earlier token** · {earlier.word} — {gc.stand_in_note(earlier)}")
+
+
+def run() -> None:
+    st.header("⚙️ settings")
+    _render_google()
+    data_structure.render()

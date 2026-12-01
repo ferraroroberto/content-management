@@ -53,6 +53,9 @@ Seven surfaces, one repo:
   app's own read-only token; the control panel's ⚙️ settings section shows
   that connection and its
   [consent command](tools/newsletter/README.md#gmail-one-time-setup).
+  Below it, **Data structure** shows how the app's two SQLite databases (the
+  check IP store and the recorder's usage log) are built: tables as a list or a
+  diagram, with **Copy Mermaid**. Read-only, structure only, never a row.
 - **Engagement** (`tools/engagement/`) — defends comment threads against
   AI-generated noise using a layered classifier (rules → local sklearn
   model → LLM fallback via the local hub). Scrapes LinkedIn comments
@@ -202,6 +205,7 @@ content-management/                   # repo root
 │   ├── usage_log.py                  # vendored fleet usage log (+ usage_log_starlette.py, its Starlette mount)
 │   ├── runtime_data.py               # vendored runtime-data root resolver
 │   ├── pooled_http.py                # vendored keep-alive HTTP pool
+│   ├── schema_routes.py              # vendored read-only SQLite structure reader (settings > Data structure)
 │   ├── request_timing.py             # vendored request-timing middleware (the recorder's Server-Timing)
 │   ├── build_info.py                 # vendored build identity the control panel serves on /api/version
 │   ├── restart_check.py              # vendored new-process-serves-HEAD check behind the panel restart
