@@ -23,8 +23,13 @@
 /scripts/structure_ratchet.py
 /scripts/usage_track_ratchet.py
 /scripts/usage_track_scan.py
+/src/build_info.py
+/src/fleet_root.py
+/src/google_connection_routes.py
+/src/google_oauth
 /src/pooled_http.py
 /src/request_timing.py
+/src/restart_check.py
 /src/runtime_data.py
 /src/usage_log.py
 /src/usage_log_starlette.py
