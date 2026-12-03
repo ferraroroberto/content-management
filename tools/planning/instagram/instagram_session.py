@@ -22,6 +22,7 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.append(str(Path(__file__).parents[3]))
 from tools.planning._session_base import (  # noqa: E402
@@ -73,3 +74,18 @@ class InstagramSession(PlatformSession):
         "/two_step_verification",
         "/recover/",
     )
+
+    def raise_if_login_page(self) -> None:
+        """Also treat an account security step as signed out.
+
+        Meta serves a ``/challenge/…`` page to a session it holds until the owner
+        completes a step by hand; it has no profile, grid or post date. Only the
+        path counts: a normal page can carry "challenge" in its query.
+        """
+        if urlsplit(self.page.url or "").path.lower().startswith("/challenge/"):
+            raise LoginRequiredError(
+                f"{self._display} sign-in needed — the session is held at an account security "
+                "step (/challenge/). Run `python -m tools.planning.instagram.bootstrap_session` "
+                "and complete the step on instagram.com."
+            )
+        super().raise_if_login_page()
