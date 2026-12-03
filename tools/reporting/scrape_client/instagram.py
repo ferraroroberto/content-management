@@ -47,6 +47,7 @@ _POST_PATH_RE = re.compile(r"/(p|reel)/([^/?#]+)")
 MAX_POSTS = 12  # Instagram grid loads 12 by default
 SCROLLS = 4
 SCROLL_PAUSE_MS = 1500
+PAGE_WAIT_MS = 20000  # the profile header or post grid mounting on a cold load
 
 
 def _get_handle() -> str:
@@ -55,6 +56,18 @@ def _get_handle() -> str:
     if not handle:
         raise ScrapeError("Missing config.instagram_profile.querystring.username")
     return handle
+
+
+def _raise_if_signed_out(s: InstagramSession) -> None:
+    """Report a login or security-step redirect as such, not as a missing element.
+
+    The redirect can land after ``domcontentloaded``, past
+    ``goto_with_login_check``'s own check, so the failure paths re-check.
+    """
+    try:
+        s.raise_if_login_page()
+    except LoginRequiredError as err:
+        raise ScrapeError(f"Instagram login required: {err}") from err
 
 
 def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
@@ -75,8 +88,9 @@ def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
         if followers_link.count() == 0:
             followers_link = s.page.get_by_text(re.compile(r"\bfollowers?\b", re.IGNORECASE)).first
         try:
-            followers_link.wait_for(state="visible", timeout=20000)
+            followers_link.wait_for(state="visible", timeout=PAGE_WAIT_MS)
         except Exception as err:
+            _raise_if_signed_out(s)
             s.screenshot_failure(f"{target_date}-instagram-no-followers")
             raise ScrapeError(f"'followers' element never appeared on {url}: {err}") from err
 
@@ -128,6 +142,7 @@ def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
             num = parse_short_int(m.group(1)) if m else None
 
         if num is None:
+            _raise_if_signed_out(s)
             s.screenshot_failure(f"{target_date}-instagram-followers-unparsed")
             raise ScrapeError("Could not parse Instagram follower count.")
 
@@ -285,9 +300,10 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
             s.page.wait_for_selector(
                 "a[href*='/p/'], a[href*='/reel/']",
                 state="attached",
-                timeout=20000,
+                timeout=PAGE_WAIT_MS,
             )
         except Exception as err:
+            _raise_if_signed_out(s)
             s.screenshot_failure(f"{target_date}-instagram-no-grid")
             raise ScrapeError(f"No tiles appeared on {url}: {err}") from err
 
@@ -300,6 +316,7 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
 
         tiles = _collect_grid_tiles(s.page, handle)
         if not tiles:
+            _raise_if_signed_out(s)
             s.screenshot_failure(f"{target_date}-instagram-zero-tiles")
             raise ScrapeError("Instagram profile rendered the grid but no tiles parsed.")
         logger.info("ℹ️ Instagram tiles collected: %d", len(tiles))
@@ -322,6 +339,8 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
             except _PermalinkNavigationError as err:
                 logger.warning("⚠️ Could not open IG permalink %s: %s", permalink, err)
                 continue
+            if posted_at is None:
+                _raise_if_signed_out(s)
             eng = engagement.get(code, {})
             record = {
                 "post_id": permalink,
@@ -344,7 +363,13 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
         # one the posts-coverage check depends on. A scrape where it still has
         # no posted_at after the retry above is not a clean success, even
         # though every tile parsed; say so instead of an unqualified ✅.
-        if posts[0]["posted_at"] is None:
+        if all(post["posted_at"] is None for post in posts):
+            logger.error(
+                "❌ Instagram posts scraped: %d, but no post date on any of them — the date "
+                "read is failing, this is not one missing post (each warning above says why)",
+                len(posts),
+            )
+        elif posts[0]["posted_at"] is None:
             logger.error(
                 "❌ Instagram posts scraped: %d, but the newest post (%s) has no "
                 "posted_at — posts-coverage will likely fail for this date",

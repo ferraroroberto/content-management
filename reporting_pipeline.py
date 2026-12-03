@@ -115,6 +115,9 @@ class PipelineFailures:
     * ``all_zero_platforms`` — every post a platform's raw scrape holds has 0 likes,
       0 comments and 0 reposts (recorded by ``check_all_zero_posts``); a scraper that
       can no longer read the counts looks exactly like this.
+    * ``undated_platforms`` — no post in a platform's raw scrape carries a date
+      (recorded by ``check_undated_posts``); a date element that is gone from every
+      page looks like this, and is not one missing post.
     * ``policy_drift`` — a public table lost RLS / an ``anon_*_all`` policy, or
       a view lost ``security_invoker`` (recorded by ``check_policy_drift_coverage``);
       this catches Supabase security drift on the project's own clock instead of
@@ -135,6 +138,7 @@ class PipelineFailures:
     missing_post_metrics: list[str] = _kind("Planned but no post metrics (platform):")
     nothing_planned: list[str] = _kind("Nothing planned (not a failure, schedule the week):", failure=False)
     all_zero_platforms: list[str] = _kind("All posts at 0 likes, 0 comments and 0 reposts (platform):")
+    undated_platforms: list[str] = _kind("No post date on any scraped post (platform):")
     policy_drift: list[str] = _kind("RLS/policy drift:")
     interrupted_planning: list[str] = _kind("Planning run interrupted:")
     unverified: list[str] = _kind("Unverified (check could not run):")
@@ -217,6 +221,38 @@ def check_all_zero_posts(config: dict, processing_date: str, failures: "Pipeline
             logger.error(
                 f"❌ {platform}: all {len(records)} scraped posts have 0 likes, 0 comments and "
                 f"0 reposts for {processing_date} — the scrape likely stopped reading the counts"
+            )
+
+
+def check_undated_posts(config: dict, processing_date: str, failures: "PipelineFailures") -> None:
+    """Record every platform whose scraped posts all lack a date.
+
+    Judged on the raw file, because the data processor drops undated records and
+    coverage would then read the gap as one missing post. A source whose records
+    carry no ``posted_at`` key is not judged.
+    """
+    for platform_key in (k for k, v in config.items() if isinstance(v, dict) and 'api_url' in v):
+        if not platform_key.endswith("_posts"):
+            continue
+        exists, file_path = check_file_exists_for_date(platform_key, config, processing_date)
+        if not exists:
+            continue
+        try:
+            raw = json.loads(Path(file_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            failures.unverified.append(f"undated_posts: {platform_key} raw file unreadable — {e}")
+            logger.error(f"❌ Could not read the {platform_key} raw file to check its post dates: {e}")
+            continue
+        data = raw.get("data") if isinstance(raw, dict) else None
+        posts = data.get("posts") if isinstance(data, dict) else None
+        if not isinstance(posts, list) or not posts:
+            continue
+        if all(isinstance(p, dict) and "posted_at" in p and not p["posted_at"] for p in posts):
+            platform = platform_key.removesuffix("_posts")
+            failures.undated_platforms.append(f"{platform} (no date on any of {len(posts)} scraped posts)")
+            logger.error(
+                f"❌ {platform}: none of the {len(posts)} scraped posts has a date for "
+                f"{processing_date} — the scrape is not reading post dates"
             )
 
 
@@ -342,10 +378,17 @@ def check_posts_coverage(processing_date: str, failures: "PipelineFailures") -> 
                     processing_date,
                 )
                 continue
+            if any(entry.startswith(platform) for entry in failures.undated_platforms):
+                logger.warning(
+                    "⚠️ Posts-coverage: %s not judged for %s because none of its scraped posts has a date",
+                    platform,
+                    processing_date,
+                )
+                continue
             if data.get(f"post_id_{platform}_no_video") or data.get(f"post_id_{platform}_video"):
                 continue
             _judge_missing_metrics(platform, processing_date, failures)
-        if not (failures.missing_post_metrics or failures.nothing_planned):
+        if not (failures.missing_post_metrics or failures.nothing_planned or failures.undated_platforms):
             logger.info(f"✅ Posts-coverage: all {len(COVERAGE_PLATFORMS)} platforms have post metrics for {processing_date}")
     except Exception as e:
         logger.error(f"❌ Posts-coverage check failed: {e}")
@@ -655,6 +698,7 @@ def run_pipeline(debug_mode=False, skip_api=False, skip_processing=False,
     # earlier run is still bad data headed for Notion. The other platforms finish first.
     if config:
         check_all_zero_posts(config, processing_date, failures)
+        check_undated_posts(config, processing_date, failures)
 
     # Step 2: Process the raw data
     if not skip_processing:

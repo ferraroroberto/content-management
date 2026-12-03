@@ -64,6 +64,8 @@ not look like a bot" rule in `~/.claude/CLAUDE.md` reinforces it.
 * **Lazy-load gotcha:** anchors are *attached* to the DOM before the tile images become visible. `wait_for_selector` must use `state="attached"` (default `"visible"` times out even when the grid is fully rendered).
 * **Engagement:** hover each tile in the grid to reveal a likes+comments overlay; the overlay's inner_text contains two numeric tokens in order (likes, comments). IG has no organic-reshare counter — `num_reshares` is intentionally omitted from the payload (matches the legacy `instagram_posts` mapping).
 * **Posted_at + video detection:** not visible on the grid — visit each permalink, read `<time datetime>` for the date and check `<video>` element presence. Costs ~1.5s per tile but reliable.
+* **Security step:** Meta can serve a `/challenge/…` page in place of a profile or permalink, either on navigation or by a redirect after `domcontentloaded`. `InstagramSession.raise_if_login_page` treats that path as signed out, and the scraper re-checks it on its failure paths, so the run says sign-in is needed instead of reporting a missing element. Only the account owner can clear it, through `bootstrap_session`.
+* **Undated guard:** `reporting_pipeline.check_undated_posts` reads every `<platform>_posts` raw file for the run's date and, when no post has a `posted_at`, adds the platform to `PipelineFailures.undated_platforms`. The run alerts and exits non-zero under that heading, and posts-coverage does not also report the platform as a missing planned post.
 
 ### Threads
 
