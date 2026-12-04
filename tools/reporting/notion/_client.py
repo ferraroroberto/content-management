@@ -11,7 +11,6 @@ The logger is configured at import (mirroring ``supabase_uploader.py``) so
 regardless of which caller imports it.
 """
 
-import json
 import logging
 import os
 import sys
@@ -23,7 +22,7 @@ from notion_client import Client
 
 # Add the repo root to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.loader import load_full_config
+from config.loader import load_full_config, read_config
 from config.logger_config import setup_logger
 
 # Set up logger - will use existing logger if available
@@ -51,8 +50,8 @@ def load_project_config(config_path: Optional[str] = None,
 
     With no override, reads through ``config.loader`` (the project's
     single-source loader) so the default path stays in exactly one place.
-    An explicit ``config_path`` reads that file directly instead — used by
-    CLI tools' ``--config`` flag. Single-source for what was a byte-identical
+    An explicit ``config_path`` reads that file instead (same ``${VAR}``
+    filling) — used by CLI tools' ``--config`` flag. Single-source for what was a byte-identical
     ``_load_config`` copy in ``notion_database_list.NotionDatabaseLister``
     and ``notion_supabase_sync.NotionSupabaseSync``.
     """
@@ -69,8 +68,7 @@ def load_project_config(config_path: Optional[str] = None,
         log.error(f"❌ Configuration file not found: {config_path}")
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-    with open(config_path, 'r') as f:
-        config = json.load(f)
+    config = read_config(config_path)
 
     log.info("✅ Configuration loaded successfully")
     return config

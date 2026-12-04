@@ -4,7 +4,7 @@
     "days_to_process": 7,
     "supabase": {
         "url": "your_supabase_url_here",
-        "key": "your_supabase_key_here",
+        "key": "${SUPABASE_KEY}",
         "enable_upload": true,
         "posts_table": "posts",
         "profile_table": "profile"
@@ -12,7 +12,7 @@
     "linkedin_profile": {
         "source": "rapidapi",
         "api_url": "https://fresh-linkedin-profile-data.p.rapidapi.com/get-profile-public-data",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "fresh-linkedin-profile-data.p.rapidapi.com",
         "querystring": {
             "linkedin_url": "https://www.linkedin.com/in/username/",
@@ -32,7 +32,7 @@
     "linkedin_posts": {
         "source": "rapidapi",
         "api_url": "https://fresh-linkedin-profile-data.p.rapidapi.com/get-profile-posts",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "fresh-linkedin-profile-data.p.rapidapi.com",
         "querystring": {
             "linkedin_url": "https://www.linkedin.com/in/username/",
@@ -42,7 +42,7 @@
     "instagram_profile": {
         "source": "rapidapi",
         "api_url": "https://instagram-looter2.p.rapidapi.com/profile",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "instagram-looter2.p.rapidapi.com",
         "querystring": {
             "username": "example_username"
@@ -51,7 +51,7 @@
     "instagram_posts": {
         "source": "rapidapi",
         "api_url": "https://instagram-looter2.p.rapidapi.com/user-feeds",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "instagram-looter2.p.rapidapi.com",
         "querystring": {
             "id": "user_id_here",
@@ -61,7 +61,7 @@
     "twitter_profile": {
         "source": "rapidapi",
         "api_url": "https://twitter241.p.rapidapi.com/user",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "twitter241.p.rapidapi.com",
         "querystring": {
             "username": "example_username"
@@ -70,7 +70,7 @@
     "twitter_posts": {
         "source": "rapidapi",
         "api_url": "https://twitter241.p.rapidapi.com/user-tweets",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "twitter241.p.rapidapi.com",
         "querystring": {
             "user": "user_id_here",
@@ -80,7 +80,7 @@
     "threads_profile": {
         "source": "rapidapi",
         "api_url": "https://threads-api4.p.rapidapi.com/api/user/info",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "threads-api4.p.rapidapi.com",
         "querystring": {
             "username": "example_username"
@@ -89,7 +89,7 @@
     "threads_posts": {
         "source": "rapidapi",
         "api_url": "https://threads-scraper.p.rapidapi.com/api/v1/users/posts",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "threads-scraper.p.rapidapi.com",
         "querystring": {
             "username": "example_username"
@@ -98,7 +98,7 @@
     "substack_profile": {
         "source": "rapidapi",
         "api_url": "https://substack-live.p.rapidapi.com/profile/public-profile",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "substack-live.p.rapidapi.com",
         "querystring": {
             "handle": "example_handle"
@@ -107,14 +107,14 @@
     "substack_posts": {
         "source": "rapidapi",
         "api_url": "https://substack-live.p.rapidapi.com/profile/activity",
-        "api_key": "your_api_key_here",
+        "api_key": "${RAPIDAPI_KEY}",
         "api_host": "substack-live.p.rapidapi.com",
         "querystring": {
             "profileId": "your_profile_id_here"
         }
     },
     "notion": {
-        "api_token": "your_notion_api_token_here",
+        "api_token": "${NOTION_API_TOKEN}",
         "databases": [
             {
                 "id": "your_database_id_here",

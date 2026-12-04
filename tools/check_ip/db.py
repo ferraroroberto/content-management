@@ -399,15 +399,8 @@ def config() -> dict:
 
 
 def _secret(cfg: dict, name: str, env: str) -> str:
-    """Read one credential from the config block, falling back to the environment.
-
-    A ``${VAR}`` placeholder (the shape the sibling repo's config used) means
-    "not set here, look at the environment".
-    """
-    value = (cfg.get("api_keys") or {}).get(name) or ""
-    if not value or (value.startswith("${") and value.endswith("}")):
-        value = os.environ.get(env, "")
-    return value
+    """Read one credential from the config block, falling back to the environment."""
+    return (cfg.get("api_keys") or {}).get(name) or os.environ.get(env, "")
 
 
 def credentials() -> dict:
