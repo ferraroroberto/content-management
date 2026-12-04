@@ -1,51 +1,56 @@
-"""Every LinkedIn share-box click proves its effect before it counts (issue #271).
+"""Every LinkedIn share-box click proves its real effect before it counts.
 
-Since 2026-09 every feed load logs React error #418 (hydration mismatch), so
-LinkedIn re-renders the share box client-side and an early click is swallowed.
-``click_feed_entry`` already had the guard for that — ``expect_selector``,
-re-click until the click's effect attaches (issue #150) — but only the Photo
-caller passed one. The 2026-09-11 run lost the carousel row ('Start a post' →
-no composer → 'Expand content types' timeout) and the weekly video's LinkedIn
-leg ('Video' → no editor → 45 s file-input timeout) to exactly that.
+Every feed load logs React error #418 (hydration mismatch), so LinkedIn
+re-renders the share box client-side and a click delivered right after
+navigation is swallowed. ``click_feed_entry`` re-clicks until its ``landed``
+check passes, so that check must be the click's real effect: a swallowed
+click leaves debris that looks like success — a file input that attaches
+with no file chooser, and a composer caption editor in a never-rendered
+dialog with no toolbar.
 
-The fakes model a feed whose first click is swallowed. The regression proof is
-``test_inert_first_click_is_retried``: the pre-#271 callers passed no
-``expect_selector``, so the swallowed click returned as a success.
+The fakes model a feed whose first click is swallowed but leaves that debris.
+The regression proofs are ``test_photo_debris_input_is_not_a_landing`` and
+``test_start_a_post_debris_editor_is_not_a_landing``: the previous guards
+(``input[type="file"]`` attached; caption editor attached) accepted the debris,
+so the swallowed click returned as a success after one click.
 
 Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 """
 
 from __future__ import annotations
 
+import contextlib
 import unittest
 from unittest import mock
 
 from tools.planning.linkedin import linkedin_composer as lc
 from tools.planning.linkedin import schedule_linkedin_posts as sl
-from tools.planning.linkedin.linkedin_labels import (
-    COMPOSER_EDITOR_SEL,
-    DIALOG_SEL,
-    MEDIA_FILE_INPUT_SEL,
-)
 from tools.planning.videos import videos_linkedin as vl
 
 
-class _Effect:
-    """The locator for the effect a click should produce."""
+class _Loc:
+    """A locator whose match count follows the fake feed's state."""
 
-    def __init__(self, feed: "_FakeFeed") -> None:
+    def __init__(self, feed: "_FakeFeed", kind: str) -> None:
         self._feed = feed
+        self._kind = kind
 
     @property
-    def first(self) -> "_Effect":
+    def first(self) -> "_Loc":
+        return self
+
+    def get_by_role(self, _role, name=None) -> "_Loc":
+        return _Loc(self._feed, "toolbar")
+
+    def filter(self, **_kw) -> "_Loc":
         return self
 
     def count(self) -> int:
-        return 1 if self._feed.effect_on else 0
+        return 1 if self._feed.present(self._kind) else 0
 
     def wait_for(self, *, state: str, timeout: float) -> None:
-        if not self._feed.effect_on:
-            raise TimeoutError("effect never attached")
+        if not self.count():
+            raise TimeoutError(f"{self._kind} never attached")
 
 
 class _Button:
@@ -57,88 +62,159 @@ class _Button:
         return self
 
     def click(self, *, timeout: float) -> None:
-        self._feed.clicks += 1
-        if self._feed.clicks > self._feed.swallow:
-            self._feed.effect_on = True
+        self._feed.click()
 
 
 class _FakeFeed:
-    """A share box whose first ``swallow`` clicks land without effect."""
+    """A share box whose first ``swallow`` clicks land without effect.
+
+    A swallowed click still leaves debris: a stray file input and a composer
+    editor attach, but no file chooser fires and no composer toolbar renders.
+    """
 
     def __init__(self, swallow: int = 0, late_effect_after_wait: bool = False) -> None:
         self.swallow = swallow
         self.late_effect_after_wait = late_effect_after_wait
         self.clicks = 0
+        self.debris = False
         self.effect_on = False
-        self.selectors: list[str] = []
+        self.listeners: list = []
+        self.chooser = object()
+
+    def click(self) -> None:
+        self.clicks += 1
+        self.debris = True
+        if self.clicks > self.swallow:
+            self._take_effect()
+
+    def _take_effect(self) -> None:
+        if not self.effect_on:
+            self.effect_on = True
+            for listener in list(self.listeners):
+                listener(self.chooser)
+
+    def present(self, kind: str) -> bool:
+        if kind in ("file-input", "editor"):
+            return self.debris or self.effect_on
+        return self.effect_on  # toolbar, or any other real effect
+
+    # --- the slice of Playwright's Page the drivers touch ---
 
     def get_by_text(self, _rx) -> _Button:
         return _Button(self)
 
-    def locator(self, selector: str) -> _Effect:
-        self.selectors.append(selector)
-        return _Effect(self)
+    def locator(self, selector: str) -> _Loc:
+        if 'input[type="file"]' in selector:
+            return _Loc(self, "file-input")
+        if "textbox" in selector:
+            return _Loc(self, "editor")
+        return _Loc(self, "dialog")
+
+    def on(self, event: str, fn) -> None:
+        assert event == "filechooser", event
+        # Playwright stores its wrapper on the handler; a builtin method
+        # (e.g. ``list.append``) raises AttributeError here, as it does live.
+        setattr(fn, "_pw_impl_instance_", None)
+        self.listeners.append(fn)
+
+    def remove_listener(self, event: str, fn) -> None:
+        self.listeners.remove(fn)
+
+    @contextlib.contextmanager
+    def expect_file_chooser(self, timeout: float):
+        yield mock.Mock()
 
     def wait_for_timeout(self, _ms: float) -> None:
-        # The effect of the swallowed click turning up late, during the settle.
+        # The effect of the swallowed click turning up late, during a settle.
         if self.late_effect_after_wait:
-            self.effect_on = True
+            self._take_effect()
 
 
-class ClickFeedEntryGuardTests(unittest.TestCase):
+def _no_wait():
+    """Budgets at zero: one effect check per click, a re-click only via the loop."""
+    stack = contextlib.ExitStack()
+    stack.enter_context(mock.patch.object(lc, "FEED_ENTRY_EFFECT_TIMEOUT_MS", 0))
+    return stack
+
+
+class ClickFeedEntryTests(unittest.TestCase):
 
     def test_inert_first_click_is_retried(self):
         feed = _FakeFeed(swallow=1)
-        lc.click_feed_entry(feed, None, "Video", expect_selector=MEDIA_FILE_INPUT_SEL)
+        with _no_wait():
+            got = lc.click_feed_entry(feed, None, "Video", landed=lambda: feed.effect_on)
         self.assertEqual(feed.clicks, 2)
-        self.assertTrue(feed.effect_on)
+        self.assertTrue(got)
 
     def test_late_effect_is_not_re_clicked(self):
         """A re-click would hit the editor's modal and burn the 30 s budget."""
         feed = _FakeFeed(swallow=99, late_effect_after_wait=True)
-        lc.click_feed_entry(feed, None, "Video", expect_selector=MEDIA_FILE_INPUT_SEL)
+        with _no_wait():
+            lc.click_feed_entry(feed, None, "Video", landed=lambda: feed.effect_on)
         self.assertEqual(feed.clicks, 1)
-
-    def test_unguarded_click_returns_on_first_landing(self):
-        feed = _FakeFeed(swallow=1)
-        lc.click_feed_entry(feed, None, "Start a post")
-        self.assertEqual(feed.clicks, 1, "no guard → a swallowed click reads as success")
 
     def test_never_effective_click_fails_loud(self):
         feed = _FakeFeed(swallow=10**9)
-        with mock.patch.object(lc, "FEED_ENTRY_CLICK_TIMEOUT_MS", 0):
+        with _no_wait(), mock.patch.object(lc, "FEED_ENTRY_CLICK_TIMEOUT_MS", 0):
             with self.assertRaisesRegex(RuntimeError, "Could not click 'Video'"):
-                lc.click_feed_entry(feed, None, "Video", expect_selector=MEDIA_FILE_INPUT_SEL)
+                lc.click_feed_entry(feed, None, "Video", landed=lambda: feed.effect_on)
+
+    def test_returns_what_landed_returned(self):
+        feed = _FakeFeed()
+        with _no_wait():
+            got = lc.click_feed_entry(feed, None, "Photo",
+                                      landed=lambda: "chooser" if feed.effect_on else None)
+        self.assertEqual(got, "chooser")
 
 
-class CallersPassAGuardTests(unittest.TestCase):
-    """Pin that every share-box caller passes its effect selector."""
+class FileChooserGuardTests(unittest.TestCase):
 
-    def _guard_of(self, fn, module) -> str:
-        with mock.patch.object(module, "click_feed_entry") as spy:
-            fn(mock.MagicMock())
-        return spy.call_args.kwargs.get("expect_selector")
+    def test_photo_debris_input_is_not_a_landing(self):
+        """Regression: a stray file input with no chooser used to pass the guard."""
+        feed = _FakeFeed(swallow=1)
+        with _no_wait():
+            got = sl._click_add_photo(feed)
+        self.assertEqual(feed.clicks, 2, "the swallowed click must be re-clicked")
+        self.assertIs(got, feed.chooser)
 
-    def test_start_a_post_waits_for_the_composer_editor(self):
-        self.assertEqual(self._guard_of(sl._click_start_a_post, sl), COMPOSER_EDITOR_SEL)
+    def test_video_re_clicks_until_the_chooser_fires(self):
+        feed = _FakeFeed(swallow=1)
+        with _no_wait():
+            got = vl._click_video_button(feed)
+        self.assertEqual(feed.clicks, 2)
+        self.assertIs(got, feed.chooser)
 
-    def test_video_waits_for_its_file_input(self):
-        self.assertEqual(self._guard_of(vl._click_video_button, vl), MEDIA_FILE_INPUT_SEL)
+    def test_listener_is_removed_when_done(self):
+        """A lingering listener would keep intercepting every later chooser."""
+        feed = _FakeFeed()
+        with _no_wait():
+            lc.open_feed_file_chooser(feed, None, "Photo")
+        self.assertEqual(feed.listeners, [])
 
-    def test_photo_waits_for_its_file_input(self):
-        self.assertEqual(self._guard_of(sl._click_add_photo, sl), MEDIA_FILE_INPUT_SEL)
+    def test_listener_is_removed_on_failure(self):
+        feed = _FakeFeed(swallow=10**9)
+        with _no_wait(), mock.patch.object(lc, "FEED_ENTRY_CLICK_TIMEOUT_MS", 0):
+            with self.assertRaises(RuntimeError):
+                lc.open_feed_file_chooser(feed, None, "Photo")
+        self.assertEqual(feed.listeners, [])
+
+    def test_file_goes_through_the_chooser(self):
+        chooser = mock.Mock()
+        sl._upload_photo(chooser, "a.png")
+        vl._upload_video(chooser, "clip.mp4")
+        self.assertEqual([c.args for c in chooser.set_files.call_args_list],
+                         [("a.png",), ("clip.mp4",)])
 
 
-class ComposerEditorSelectorTests(unittest.TestCase):
+class StartAPostGuardTests(unittest.TestCase):
 
-    def test_scoped_to_every_dialog_branch(self):
-        """Unscoped, a feed comment box could satisfy the guard vacuously."""
-        clauses = [c.strip() for c in COMPOSER_EDITOR_SEL.split(",")]
-        branches = [b.strip() for b in DIALOG_SEL.split(",")]
-        self.assertEqual(len(clauses), len(branches))
-        for clause, branch in zip(clauses, branches):
-            self.assertTrue(clause.startswith(branch + " "), clause)
-            self.assertIn('div[role="textbox"][contenteditable="true"]', clause)
+    def test_start_a_post_debris_editor_is_not_a_landing(self):
+        """Regression: an editor in a never-rendered dialog used to pass the guard."""
+        feed = _FakeFeed(swallow=1)
+        with _no_wait():
+            sl._click_start_a_post(feed)
+        self.assertEqual(feed.clicks, 2, "the swallowed click must be re-clicked")
+        self.assertTrue(feed.effect_on)
 
 
 if __name__ == "__main__":

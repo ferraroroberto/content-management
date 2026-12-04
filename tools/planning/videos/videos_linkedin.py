@@ -16,7 +16,7 @@ import logging
 import sys
 from pathlib import Path
 
-from playwright.sync_api import Page
+from playwright.sync_api import FileChooser, Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
@@ -26,19 +26,16 @@ from tools.planning._session_base import (  # noqa: E402
     PANEL_LOAD_MS,
     results_dir,
 )
-from tools.planning._waits import wait_for_first_ready  # noqa: E402
 from tools.planning.linkedin.linkedin_composer import (  # noqa: E402
-    FEED_ENTRY_CLICK_TIMEOUT_MS,
-    FEED_ENTRY_EFFECT_TIMEOUT_MS,
     button_is_enabled,
-    click_feed_entry,
     close_dialogs,
     dialog_next_button,
     fill_caption_with_mentions,
     finalize_schedule,
+    open_feed_file_chooser,
     open_schedule_dialog,
 )
-from tools.planning.linkedin.linkedin_labels import MEDIA_FILE_INPUT_SEL, VIDEO_TEXT_RE  # noqa: E402
+from tools.planning.linkedin.linkedin_labels import VIDEO_TEXT_RE  # noqa: E402
 from tools.planning.linkedin.linkedin_schedule_picker import set_schedule_datetime  # noqa: E402
 from tools.planning.linkedin.linkedin_session import (  # noqa: E402
     LinkedInSession,
@@ -50,91 +47,29 @@ from tools.planning.videos.videos_session import VideoRow  # noqa: E402
 
 logger = logging.getLogger("videos_linkedin")
 
-# Budget for LinkedIn's video Editor dialog to mount its (hidden) file input.
-# Generous because it is only ever paid in full on a genuine failure, and the
-# old 15 s lost a leg to a slow LinkedIn morning.
-VIDEO_INPUT_TIMEOUT_MS = 45000
-
-
 # Re-exported for backward compatibility with any caller that imported these
 # names from videos_linkedin in the past. New code should import directly
 # from ``planning.linkedin.linkedin_composer``.
 _fill_caption_with_mentions = fill_caption_with_mentions
 
 
-def _click_video_button(page: Page) -> None:
-    """Open the post composer in Video mode from the feed.
+def _click_video_button(page: Page) -> FileChooser:
+    """Click the feed's 'Video' until its file chooser opens; return the chooser.
 
     Mirrors ``_click_add_photo`` from the photo flow but targets the
-    ``Video`` affordance — a ``<p>Video</p>`` label inside the redesigned,
-    role-less ``<a>`` share-box wrapper, matched by visible text (matching by accessible name caught a feed "Play video" button instead).
-
-    ``click_feed_entry`` re-resolves on each attempt, so it absorbs both the
-    cold-start race on the first feed action of a freshly-navigated session
-    and the share-box rehydration swap; a warm affordance still
-    returns on the first attempt in ~1 s.
-
-    Also mirrors ``_click_add_photo``'s ``expect_file_chooser`` guard: this
-    click can fire a native ``<input type="file">`` click under the hood, and
-    without an active listener Playwright doesn't intercept it at the CDP
-    level, so Chrome renders the real OS "Open" dialog and it's left
-    dangling on screen (``_upload_video`` below sets the file directly on the
-    hidden input via CDP regardless, so the post still succeeds). A timeout
-    here is non-fatal — it just means this click didn't trigger a native
-    chooser this time.
-
-    ``expect_selector`` is the inert-click guard the Photo click already
-    had. Since 2026-09 the Video click mounts its file input straight away,
-    like Photo, so the input's arrival is the proof the editor opened. Without
-    the guard a swallowed click "succeeded" and ``_upload_video`` then waited
-    45 s for an input that was never coming.
+    ``Video`` affordance, a ``<p>Video</p>`` label matched by visible text
+    (matching by accessible name caught a feed "Play video" button instead).
+    The chooser firing is the proof the click landed, so a click swallowed
+    during feed hydration is re-clicked here rather than surfacing minutes
+    later as a video that never finished processing.
     """
+    return open_feed_file_chooser(page, VIDEO_TEXT_RE, "Video")
+
+
+def _upload_video(chooser: FileChooser, video_path: Path) -> None:
+    """Push the .mp4 through the file chooser the 'Video' click opened."""
     try:
-        with page.expect_file_chooser(timeout=FEED_ENTRY_CLICK_TIMEOUT_MS + FEED_ENTRY_EFFECT_TIMEOUT_MS):
-            click_feed_entry(page, VIDEO_TEXT_RE, "Video", expect_selector=MEDIA_FILE_INPUT_SEL)
-    except PWTimeoutError:
-        logger.debug("No native file chooser observed for the 'Video' click.")
-
-
-def _upload_video(page: Page, video_path: Path) -> None:
-    """Push the .mp4 into LinkedIn's video Editor dialog.
-
-    LinkedIn's photo flow auto-mounts an ``input[type=file]`` the moment
-    you click "Photo". The video flow used NOT to: until 2026-09 the "Video"
-    button opened an Editor dialog showing "Select files to begin" with an
-    "Upload from computer" button, and the file chooser only opened when that
-    button was clicked. Since 2026-09 it mounts ``input[accept="video/*"]``
-    straight away, like Photo. The strategy below covers both:
-      1. Fast path: if any ``input[type=file]`` is already attached in the
-         DOM, just push the file at it (catches future LinkedIn rebuilds).
-      2. Otherwise: click the dialog's "Upload from computer" button and
-         intercept the OS file chooser via ``expect_file_chooser``.
-    """
-    # LinkedIn's video Editor mounts a hidden ``input#media-editor-file-selector__file-input``
-    # with ``accept="...video/mp4..."`` and a visually-hidden wrapper. Push the file
-    # straight at that input — the visible "Upload from computer" button is purely
-    # decorative and is intercepted by a styled <div> overlay (clicking it errors out).
-    #
-    # The 15 s budget this used to carry was not enough on a slow LinkedIn
-    # morning — the Editor dialog simply had not mounted yet and the leg failed
-    # with a bare Playwright timeout. ``wait_for_first_ready``
-    # re-resolves until a far more generous deadline and, on a real failure,
-    # reports what each selector could actually see instead of just the elapsed
-    # time. ``state="attached"``, not visible: the input is deliberately
-    # visually hidden behind the decorative "Upload from computer" button.
-    try:
-        inp = wait_for_first_ready(
-            page,
-            [
-                ("media-editor input",
-                 page.locator('input#media-editor-file-selector__file-input')),
-                ("any file input", page.locator('input[type="file"]')),
-            ],
-            label="LinkedIn video editor file input",
-            timeout_ms=VIDEO_INPUT_TIMEOUT_MS,
-            state="attached",
-        )
-        inp.set_input_files(str(video_path))
+        chooser.set_files(str(video_path))
     except Exception as err:
         raise RuntimeError(f"Could not upload video to LinkedIn editor: {err}")
 
@@ -184,9 +119,8 @@ def schedule_one_video(
     label = row.day_title
 
     session.goto_with_login_check(li_cfg["feed_url"])
-    _click_video_button(page)
-    page.wait_for_timeout(COMPOSER_SETTLE_MS)
-    _upload_video(page, row.payload.video_path)
+    chooser = _click_video_button(page)
+    _upload_video(chooser, row.payload.video_path)
     _wait_for_video_ready(page)
     _click_video_next(page)
     page.wait_for_timeout(PANEL_LOAD_MS)
