@@ -306,6 +306,9 @@ attach helper. See:
   uploads. The OneDrive **master is never modified**. The derivative is cached
   under `<system temp>/cm-video-transcode/` keyed by the master's mtime+size, so
   re-runs reuse it; a re-exported master invalidates the cache automatically.
+  Re-runs trust whatever sits at that path, so `ffmpeg` writes a `.part.mp4`
+  sibling that is renamed onto it only on success: a stopped run leaves nothing
+  to reuse.
   Tuned via the `videos.transcode` config block (`enabled` / `max_size_mb` /
   `max_bitrate_mbps` / `target_bitrate_mbps` / `cache_dir`). If `ffmpeg`/`ffprobe`
   aren't on `PATH`, or the transcode fails, it logs a clear warning and falls back

@@ -103,14 +103,13 @@ class TranscodeTests(unittest.TestCase):
         self.assertEqual(fake.argv[0], "/fake/ffmpeg")
         self.assertIn("-sn", fake.argv)
         self.assertIn("10M", fake.argv)
-        self.assertEqual(fake.argv[-1], str(self.dst))
+        self.assertEqual(Path(fake.argv[-1]).parent, self.dst.parent)
+        self.assertTrue(fake.argv[-1].endswith(".part.mp4"), fake.argv[-1])
 
     def test_failure_removes_the_partial_output_and_returns_false(self):
-        self.dst.parent.mkdir(parents=True)
-        self.dst.write_bytes(b"partial")
         _FakeTools(self, mock.Mock(return_value=subprocess.CompletedProcess([], 1, "", "encoder exploded")))
         self.assertFalse(videos_session._run_ffmpeg_transcode(Path("in.mov"), self.dst, self.TCFG))
-        self.assertFalse(self.dst.exists())
+        self.assertEqual(list(self.dst.parent.iterdir()), [])
 
     def test_missing_ffmpeg_returns_false(self):
         with _no_tool():

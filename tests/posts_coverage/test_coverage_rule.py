@@ -148,6 +148,38 @@ class EveryPlatformSameRuleTests(_CoverageCase):
         self.assertEqual(failures.missing_post_metrics, [])
 
 
+class AllClearLineTests(_CoverageCase):
+    """The green all-clear is logged only when every platform was seen to have metrics."""
+
+    def all_clear_lines(self) -> list[str]:
+        return [c.args[0] for c in rp.logger.info.call_args_list if "platforms have post metrics" in c.args[0]
+                and "all" in c.args[0]]
+
+    def test_every_platform_with_metrics_logs_the_all_clear(self):
+        self.check(None)
+
+        self.assertEqual(len(self.all_clear_lines()), 1)
+
+    def test_a_passed_over_platform_gets_no_all_clear(self):
+        for field in ("skipped_platforms", "undated_platforms"):
+            with self.subTest(field=field):
+                failures = rp.PipelineFailures()
+                getattr(failures, field).append("threads (synthetic)")
+                with patch(
+                    "tools.reporting.process.supabase_uploader.get_db_connection",
+                    return_value=_FakeConnection(*row_missing_only("threads")),
+                ):
+                    rp.logger = MagicMock()
+                    rp.check_posts_coverage(PROCESSING_DATE, failures)
+
+                self.assertEqual(self.all_clear_lines(), [])
+
+    def test_an_unconfirmed_platform_gets_no_all_clear(self):
+        self.check("threads", row=None, client=None)
+
+        self.assertEqual(self.all_clear_lines(), [])
+
+
 class AlertMessageTests(unittest.TestCase):
     def test_nothing_planned_is_listed_apart_from_planned_but_missing(self):
         failures = rp.PipelineFailures()

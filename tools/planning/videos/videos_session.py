@@ -40,6 +40,7 @@ from typing import Any, Callable, Optional
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
+from common.atomic_write import atomic_output_path  # noqa: E402
 from common.runtime_files import ensure_folder
 from config.no_window import NO_WINDOW  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
@@ -411,8 +412,9 @@ def _run_ffmpeg_transcode(src: Path, dst: Path, tcfg: dict) -> bool:
 
     Drops subtitle (``-sn``) / data (``-dn``) tracks and maps a single video +
     optional audio stream, re-encodes H.264 high with a hard bitrate cap and AAC
-    audio, and writes ``+faststart`` for streaming. On any failure the partial
-    output is removed and False is returned so the caller falls back to the master.
+    audio, and writes ``+faststart`` for streaming. ``dst`` is the reused cache
+    path, so ffmpeg fills a ``.part`` sibling that becomes ``dst`` only on success.
+    On failure False is returned so the caller falls back to the master.
     """
     target = tcfg["target_bitrate_mbps"]
     ensure_folder(dst.parent)
@@ -423,17 +425,13 @@ def _run_ffmpeg_transcode(src: Path, dst: Path, tcfg: dict) -> bool:
         "-b:v", f"{target}M", "-maxrate", f"{target}M", "-bufsize", f"{target * 2}M",
         "-c:a", "aac", "-b:a", "128k",
         "-movflags", "+faststart", "-sn", "-dn",
-        str(dst),
     ]
     logger.info("🎞️ Transcoding %s → platform-safe (%d Mbps cap)…", src.name, target)
     try:
-        run_ffmpeg(cmd, timeout=1800)
+        with atomic_output_path(dst) as part:
+            run_ffmpeg([*cmd, str(part)], timeout=1800)
     except (OSError, RuntimeError, subprocess.SubprocessError) as err:
         logger.error("❌ ffmpeg transcode failed for %s: %s — falling back to master.", src.name, err)
-        try:
-            dst.unlink(missing_ok=True)
-        except OSError:
-            pass
         return False
     return True
 
