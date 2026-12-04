@@ -202,6 +202,23 @@ class CallInTheBrowserTests(unittest.TestCase):
         self.assertEqual(page.evaluate("document.querySelectorAll('footer.page-foot').length"), 1)
         self.assertTrue(page.evaluate("document.querySelector('main.app').lastElementChild.matches('footer.page-foot')"))
 
+    def test_the_chosen_theme_and_text_size_survive_a_reload(self) -> None:
+        page = self._open("host")
+        page.wait_for_selector("#themeToggle")
+        before = page.evaluate("document.documentElement.dataset.theme")
+        page.click("#themeToggle")
+        page.click("[data-textsize=large]")
+        page.reload()
+        page.wait_for_selector("[data-textsize=large][aria-pressed=true]", timeout=TIMEOUT_S * 1000)
+
+        root = page.evaluate("({...document.documentElement.dataset})")
+        self.assertNotEqual(root["theme"], before)
+        self.assertEqual(root["textsize"], "large")
+        self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).fontSize"), "18px")
+        unresolved = page.evaluate("[...document.querySelectorAll('svg use')]"
+                                   ".filter((u) => !document.querySelector(u.getAttribute('href'))).length")
+        self.assertEqual(unresolved, 0, "every glyph the page draws is in its sprite")
+
     def test_a_take_records_without_audio_context(self) -> None:
         page = self._open("host", "delete window.AudioContext; delete window.webkitAudioContext;")
         self._record_one_take(page)

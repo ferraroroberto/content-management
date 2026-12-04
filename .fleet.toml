@@ -69,6 +69,13 @@ segmented = { src = "app/webapp/static/_vendored/segmented", sha = "4bb5c213ef9a
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/settings-group" }
 color-scheme = { src = "app/webapp/static/_vendored/color-scheme", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/color-scheme" }
 icons = { src = "app/webapp/static/_vendored/icons", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/icons" }
+# The recorder page's copies; a component the data-structure frame already holds takes a
+# -recorder key, one entry per destination.
+color-scheme-recorder = { src = "app/webapp/static/_vendored/color-scheme", sha = "f6df4f24c40f21921636eed5a6d27cfc8a4c6f19", dest = "tools/recorder/static/_vendored/color-scheme" }
+icons-recorder = { src = "app/webapp/static/_vendored/icons", sha = "f6df4f24c40f21921636eed5a6d27cfc8a4c6f19", dest = "tools/recorder/static/_vendored/icons" }
+icon-button-recorder = { src = "app/webapp/static/_vendored/icon-button", sha = "f6df4f24c40f21921636eed5a6d27cfc8a4c6f19", dest = "tools/recorder/static/_vendored/icon-button" }
+segmented-recorder = { src = "app/webapp/static/_vendored/segmented", sha = "f6df4f24c40f21921636eed5a6d27cfc8a4c6f19", dest = "tools/recorder/static/_vendored/segmented" }
+text-size = { src = "app/webapp/static/_vendored/text-size", sha = "f6df4f24c40f21921636eed5a6d27cfc8a4c6f19", dest = "tools/recorder/static/_vendored/text-size" }
 
 # Comment ratchet (project-scaffolding docs/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above
@@ -345,3 +352,32 @@ baseline = ".ratchets/glossary.json"
 enabled  = true
 baseline = ".ratchets/personal-data.json"
 exclude  = ["LICENSE"]
+
+# Design-drift exceptions (/design-sync): what the fleet web-app contract asks for that these
+# two pages are not. Each `detail` pins the exact finding, so a new one is not covered.
+
+[[design.accepted]]
+check  = "nav-contract"
+detail = "nav contract partially present — missing: standalone 100lvh bar anchor (.tabs, bottom: auto)"
+reason = "no tab bar: the recorder is one page opened from a link, and the data-structure view is a frame inside the Streamlit panel"
+
+[[design.accepted]]
+check  = "status-bar-style"
+detail = "apple-mobile-web-app-status-bar-style is missing or not \"black-translucent\" (design.md nav contract): tools/app/data_structure_view/index.html, tools/recorder/static/index.html"
+reason = "neither page is installed to a home screen, so there is no standalone status bar to style"
+
+[[design.accepted]]
+check  = "theme-toggle"
+detail = "no pre-paint data-theme boot script in <head> (localStorage .theme key + prefers-color-scheme fallback — design.md Colors theme switching, fleet-config#290): tools/app/data_structure_view/index.html"
+reason = "the data-structure frame follows the Streamlit theme through host.js; the standalone recorder page has its own toggle"
+
+[[design.accepted]]
+check  = "text-size"
+detail = "persisted .textsize control present but no pre-paint data-textsize stamp in <head> (the page reflows after first paint) (design.md Layout \"Text size\", fleet-config#967): tools/app/data_structure_view/index.html"
+reason = "the data-structure frame is a component inside the Streamlit panel, which owns its text size; the recorder page has the control and the stamp"
+
+[[design.accepted]]
+check  = "app-icon-family"
+target = "tools/app/data_structure_view/index.html"
+detail = "no rel=manifest link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | no icon-180.png apple-touch-icon link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | no favicon.ico favicon link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | missing canonical asset(s): icon-180.png, icon-192.png, icon-512.png, icon-512-maskable.png, favicon.ico | manifest has no distinct purpose 'any' entry | manifest has no distinct purpose 'maskable' entry | manifest does not reference icon-192.png | manifest does not reference icon-512.png | manifest does not reference icon-512-maskable.png | shared brand_gen.render_set generator not adopted"
+reason = "neither page is meant to be installed: the recorder is a per-episode link and the frame lives inside the Streamlit panel"

@@ -49,13 +49,14 @@ class StaticVersioningTests(unittest.TestCase):
     def _page_stamps(self, client: TestClient) -> set[str]:
         return set(re.findall(r"\?v=([0-9a-f]+)", client.get(f"/r/{self.token}").text))
 
-    def test_the_page_revalidates_and_stamps_its_three_asset_urls(self) -> None:
+    def test_the_page_revalidates_and_stamps_its_asset_urls(self) -> None:
         page = self._client().get(f"/r/{self.token}")
         self.assertEqual(page.headers["cache-control"], "no-store")
         stamp = fleet_hash(self.static)
         self.assertTrue(stamp)
         for url in ("/static/_vendored/rec-wave/rec-wave.css", "/static/_vendored/page-foot/page-foot.css",
-                    "/static/recorder.js", "/static/_vendored/usage-log/usage-log.js"):
+                    "/static/recorder.js", "/static/recorder.css",
+                    "/static/_vendored/usage-log/usage-log.js", "/static/_vendored/text-size/text-size.js"):
             self.assertIn(f"{url}?v={stamp}", page.text)
 
     def test_a_stamped_script_is_served_immutable_and_an_edit_changes_the_stamp(self) -> None:
