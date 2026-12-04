@@ -1,6 +1,6 @@
 """The outcome of one scheduled Notion row, declared once.
 
-Every platform scheduler ends each row in one of six outcomes, and the
+Every platform scheduler ends each row in one of seven outcomes, and the
 orchestrator, the failure classifier and the drivers' own exit codes all ask the
 same two questions of it: "did this row fail?" and "did something get
 scheduled?". This module is the only place that names the outcomes, derives a
@@ -27,13 +27,14 @@ class RowStatus(StrEnum):
     FAIL = "FAIL"  # no leg completed and at least one broke
     PARTIAL = "PARTIAL"  # at least one leg completed and at least one broke
     LOGIN_REQUIRED = "LOGIN-REQUIRED"  # the platform session is logged out
+    UNCONFIRMED = "UNCONFIRMED"  # may be live, and the platform could not be read back to settle it
 
 
 StatusLike = Union[RowStatus, str, None]
 
 
 def parse(raw: StatusLike) -> Optional[RowStatus]:
-    """The outcome a status string names, or ``None`` when it names none of the six.
+    """The outcome a status string names, or ``None`` when it names none of them.
 
     ``None`` is the explicit "unrecognised" answer: a reader that gets it must not
     treat the row as clean.
@@ -56,7 +57,7 @@ def is_failure(status: StatusLike) -> bool:
     """
     parsed = parse(status)
     return parsed is None or parsed in (
-        RowStatus.FAIL, RowStatus.PARTIAL, RowStatus.LOGIN_REQUIRED,
+        RowStatus.FAIL, RowStatus.PARTIAL, RowStatus.LOGIN_REQUIRED, RowStatus.UNCONFIRMED,
     )
 
 
@@ -69,11 +70,15 @@ def derive_row_status(legs: Iterable[StatusLike], dry_run: bool) -> RowStatus:
     """The row outcome from its per-leg outcomes.
 
     A leg is one platform (Videos) or one surface of a platform (Instagram story
-    and post). A row with no legs reads ``SKIP``. A failed leg never reads as a
+    and post). A row with no legs reads ``SKIP``. A leg that may be live and could
+    not be settled makes the row ``UNCONFIRMED`` whatever the others did, so the
+    check it needs is never hidden behind another outcome. A failed leg never reads as a
     clean ``DRY`` or ``LIVE``: it makes the row ``PARTIAL`` when another leg
     completed and ``FAIL`` when none did.
     """
     statuses = [parse(leg) for leg in legs]
+    if any(s is RowStatus.UNCONFIRMED for s in statuses):
+        return RowStatus.UNCONFIRMED
     if any(s is RowStatus.LOGIN_REQUIRED for s in statuses):
         return RowStatus.LOGIN_REQUIRED
     if all(s is RowStatus.SKIP for s in statuses):

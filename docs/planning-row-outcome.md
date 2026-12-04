@@ -1,6 +1,6 @@
 # Planning row outcome
 
-Every planning scheduler ends each Notion row in one of six outcomes. `tools/planning/row_outcome.py` is the only module that names them, derives a row's outcome from its legs and answers "did this row fail?" and "did something get scheduled?".
+Every planning scheduler ends each Notion row in one of seven outcomes. `tools/planning/row_outcome.py` is the only module that names them, derives a row's outcome from its legs and answers "did this row fail?" and "did something get scheduled?".
 
 ## Why it is declared
 
@@ -18,6 +18,7 @@ The string values are the ones the result JSON and the markdown summary carry; t
 | `FAIL` | `FAIL` | No leg completed and at least one broke | yes | no |
 | `PARTIAL` | `PARTIAL` | At least one leg completed and at least one broke | yes | yes |
 | `LOGIN_REQUIRED` | `LOGIN-REQUIRED` | The platform session is logged out | yes | no |
+| `UNCONFIRMED` | `UNCONFIRMED` | The post may be live and the platform could not be read back to settle it | yes | no |
 
 `parse` maps a string to a `RowStatus`, or to `None` when it names none of them. An unrecognised status is its own answer: `is_failure` reports it as a failure and `has_scheduled` as not scheduled, and the summary table counts it under `OTHER`. It is never folded into a clean row.
 
@@ -25,13 +26,18 @@ The string values are the ones the result JSON and the markdown summary carry; t
 
 `derive_row_status(legs, dry_run)` takes the per-leg outcomes of one row: one leg per platform for the Videos row, one per surface (story and post) for the Instagram row. A single-post platform (LinkedIn, Twitter, Threads) has one leg, so its driver sets the row status directly.
 
-1. Any `LOGIN_REQUIRED` leg makes the row `LOGIN_REQUIRED`.
-2. All legs `SKIP` (or no legs) make it `SKIP`.
-3. Only `SKIP` and `FAIL` legs, with at least one `FAIL`, make it `FAIL`.
-4. A dry run with no failed leg is `DRY`.
-5. Otherwise the legs that completed (`DRY` in a dry run, `LIVE` in a live run) decide: all completed and none failed is `LIVE`, some completed and some failed is `PARTIAL`, none completed is `FAIL`.
+1. Any `UNCONFIRMED` leg makes the row `UNCONFIRMED`: the check it needs is never hidden behind another outcome.
+2. Any `LOGIN_REQUIRED` leg makes the row `LOGIN_REQUIRED`.
+3. All legs `SKIP` (or no legs) make it `SKIP`.
+4. Only `SKIP` and `FAIL` legs, with at least one `FAIL`, make it `FAIL`.
+5. A dry run with no failed leg is `DRY`.
+6. Otherwise the legs that completed (`DRY` in a dry run, `LIVE` in a live run) decide: all completed and none failed is `LIVE`, some completed and some failed is `PARTIAL`, none completed is `FAIL`.
 
 A failed leg therefore never reads as a clean `DRY` or `LIVE`. A `PARTIAL` row in a dry run means one leg walked dry-clean and another broke.
+
+## A row that may be live
+
+A driver that fails from the platform's final Schedule click onward raises `PostMayBeLiveError` and is not retried. Twitter then reads X's scheduled list back and ends the row `LIVE`, `FAIL` or `UNCONFIRMED` ([the check](../tools/planning/twitter/README.md#scheduled-list-check)). Only a `LIVE` row is unticked. A platform with no such check ends the row `FAIL`.
 
 ## Who reads it
 

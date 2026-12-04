@@ -26,7 +26,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from datetime import date
+from datetime import date, datetime, time
 from pathlib import Path
 from typing import Optional
 
@@ -44,6 +44,7 @@ from tools.planning._session_base import (  # noqa: E402
     SHEET_OPEN_MS,
     results_dir,
 )
+from tools.planning.row_outcome import RowStatus  # noqa: E402
 from tools.planning.twitter.twitter_composer import (  # noqa: E402
     cancel_composer,
     click_compose_area,
@@ -57,6 +58,7 @@ from tools.planning.twitter.twitter_composer import (  # noqa: E402
     upload_image,
     wait_composer_clears,
 )
+from tools.planning.twitter.twitter_scheduled_list import check_scheduled_list  # noqa: E402
 from tools.planning.twitter.twitter_session import (  # noqa: E402
     TwitterSession,
     configure_logger,
@@ -164,6 +166,14 @@ def schedule_post(
     return "post:LIVE"
 
 
+def confirm_may_be_live(
+    session: TwitterSession, cfg: dict, row: ScheduleRow, payload: PostPayload,
+) -> tuple[RowStatus, str]:
+    """Settle a row that failed past the point of no return from X's scheduled list."""
+    when = datetime.combine(row.day, time(cfg["post_hour_local"], cfg["post_minute_local"]))
+    return check_scheduled_list(session, when, payload.caption)
+
+
 # ---------- Main ----------
 
 def parse_args() -> argparse.Namespace:
@@ -198,6 +208,7 @@ def main() -> tuple[int, list[dict]]:
         cancel_composer=cancel_composer,
         return_home=return_to_home,
         after_login=_after_login,
+        confirm_may_be_live=confirm_may_be_live,
     )
 
 

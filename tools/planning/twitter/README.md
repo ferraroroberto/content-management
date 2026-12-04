@@ -29,6 +29,35 @@ flowchart LR
 
 ---
 
+## Scheduled-list check
+
+From the final Schedule click onward a failure no longer proves nothing
+happened: X can take the post and still show an error over a composer that
+holds it. Such a row is not retried; in the same session the driver opens X's
+scheduled list (`https://x.com/compose/post/unsent/scheduled`) and reads it
+back (`twitter_scheduled_list.py`). It only reads: nothing is clicked.
+
+A post counts as listed when one entry has the row's date, the row's posting
+time **and** the opening of its caption (first 40 characters, with spacing and
+quote marks normalised). Text alone is not enough, because captions repeat
+across weeks.
+
+| What the list shows | Row outcome | WIP TW | Summary detail |
+|---|---|---|---|
+| The post at its date, time and opening text | `LIVE` | unticked | names the scheduled-list confirmation |
+| A list read to its end without it | `FAIL` | ticked | says it is not in the scheduled list |
+| Not readable | `UNCONFIRMED` | ticked | starts `POST MAY BE LIVE`: check on X before the next run |
+
+"Not readable" covers a login wall, a dialog that does not render, a list with
+no entry at all, an entry whose date header the driver does not understand (the
+header is matched in English) and a list still growing after 40 scrolls.
+
+**Before the next run, check every `UNCONFIRMED` row on X** (Unsent posts →
+Scheduled). If the post is there, untick `Work in Progress TW` by hand; the next
+run schedules the row again otherwise.
+
+---
+
 ## CLI
 
 | Command | Effect |
@@ -63,7 +92,7 @@ successful live run).
 
 ## Validated selectors (verified against `x.com/home`)
 
-> **Centralised labels:** every user-facing accessible name (dialog dismissals, the Schedule toolbar, Confirm, the final Schedule action, the discard / cancel prompts) is defined as a compiled regex in [`twitter_labels.py`](twitter_labels.py) — `DISMISS_DIALOG_BTN_RES`, `SCHEDULE_TOOLBAR_BTN_RE`, `CONFIRM_BTN_RE`, `FINAL_SCHEDULE_BTN_RE`, `DISCARD_BTN_RES`, `CANCEL_CLOSE_BTN_RES`. When X relabels a button or A/Bs a wording, extend the alternation there — do **not** re-inline a `re.compile` at the call site. The structural `data-testid` hooks below stay inline in the driver.
+> **Centralised labels:** every user-facing accessible name (dialog dismissals, the Schedule toolbar, Confirm, the final Schedule action, the discard / cancel prompts) is defined as a compiled regex in [`twitter_labels.py`](twitter_labels.py) — `DISMISS_DIALOG_BTN_RES`, `SCHEDULE_TOOLBAR_BTN_RE`, `CONFIRM_BTN_RE`, `FINAL_SCHEDULE_BTN_RE`, `DISCARD_BTN_RES`, `CANCEL_CLOSE_BTN_RES`, plus the scheduled list's entry header `SCHEDULED_FOR_RE`. When X relabels a button or A/Bs a wording, extend the alternation there — do **not** re-inline a `re.compile` at the call site. The structural `data-testid` hooks below stay inline in the driver.
 
 | Step | Selector | Notes |
 |------|----------|-------|
@@ -75,6 +104,8 @@ successful live run).
 | Date / time selects | `[role="dialog"] select` (positional) | Six native `<select>` in fixed order: Month (value=1..12) / Day / Year / Hour (value=1..12) / Minute (value=0..59) / AM-PM (value="AM"/"PM"). |
 | Confirm | `[data-testid="scheduledConfirmationPrimaryAction"]` | Returns to composer; primary action button now reads "Schedule". |
 | Final schedule action | `[data-testid="tweetButton"]` (with `.last` qualifier) | Submits; composer closes back to feed. |
+| Scheduled list | `[role="dialog"]` holding `a[href="/compose/post/unsent/scheduled"][aria-selected="true"]` | Other dialogs stay mounted behind it. |
+| Scheduled-list entry | `[data-testid="unsentTweet"]` | Header "Will send on Sat, Dec 12, 2026 at 3:00 PM" in local time; text in `[data-testid="tweetText"]`, emoji drawn as `img[alt]`. |
 | Modal-only dismissal scope | `[role="dialog"]` | Always scope dismissals to dialogs — page-wide `^close$` hits the side-rail Close button. |
 
 ---
@@ -139,7 +170,8 @@ successful live run).
     re-attempts a row that failed *before* the post was committed, but
     `schedule_post` raises `PostMayBeLiveError` from `_click_final_schedule_action`
     onward — past that point a failure no longer proves nothing happened, and a
-    retry would double-post. Losing one row to a manual re-run beats a duplicate.
+    retry would double-post. The row is settled by the
+    [scheduled-list check](#scheduled-list-check) instead.
 
 ---
 
@@ -150,6 +182,7 @@ successful live run).
 | `bootstrap_session.py` | Interactive Chrome login → saves dedicated profile. |
 | `twitter_session.py` | Playwright wrapper: persistent context, login-check, failure-screenshot helper. |
 | `schedule_twitter_posts.py` | Main scheduler — Notion query, payload resolution, X UI driver. |
+| `twitter_scheduled_list.py` | Reads X's scheduled list to settle a row that may be live. |
 | `chrome_user_data/` | Dedicated Chrome profile (gitignored). Never the user's main Chrome profile — `_resolve_user_data_dir` refuses paths that look like it. |
 
 Failure screenshots land in `results/twitter/`.
