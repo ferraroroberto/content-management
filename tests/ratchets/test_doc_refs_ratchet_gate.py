@@ -89,6 +89,10 @@ class MissingPathTurnsTheGateRedTests(unittest.TestCase):
         (self.repo / "scripts" / "doc_refs_ratchet.py").write_bytes(gate.SCRIPT.read_bytes())
         # every ratchet loads this sibling to find its baseline in .ratchets/
         (self.repo / "scripts" / "ratchet_baseline.py").write_bytes(gate.SCRIPT.with_name("ratchet_baseline.py").read_bytes())
+        # the ratchet loads this sibling to read fenced layout trees
+        (self.repo / "scripts" / "doc_refs").mkdir()
+        (self.repo / "scripts" / "doc_refs" / "doc_refs_trees.py").write_bytes(
+            (gate.SCRIPT.parent / "doc_refs" / "doc_refs_trees.py").read_bytes())
         self.readme = self.repo / "README.md"
         self.readme.write_text(self.CLEAN, encoding="utf-8")
         (self.repo / ".fleet.toml").write_text("[doc_refs_ratchet]\nenabled = true\n", encoding="utf-8")
