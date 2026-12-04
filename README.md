@@ -498,8 +498,10 @@ python -m venv .venv
 
 # Configure
 Copy-Item config\config_example.json config\config.json
-# edit config\config.json with API keys, Notion token, Supabase URL/key
-# PostgreSQL connection credentials go in .env instead (read by python-dotenv)
+# edit config\config.json: Supabase URL, database ids, handles
+Copy-Item config\.env_example .env
+# API keys, the Notion token and the Supabase key go in .env, not in config.json
+# PostgreSQL connection credentials: see tools/reporting/process/.env_example
 
 # One-time per-platform browser session bootstrap (interactive login):
 & .\.venv\Scripts\python.exe -m tools.planning.linkedin.bootstrap_session

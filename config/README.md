@@ -34,7 +34,7 @@ Main configuration file containing API credentials and settings for various soci
   - Field mappings for updating Notion with social media metrics
 
 ### 2. `config_example.json`
-Template configuration file with placeholder values. Copy this file to `config.json` and fill in your actual credentials.
+Template configuration file with placeholder values. Copy this file to `config.json` and fill in your settings. Its secrets are `${VAR}` references, listed in `config/.env_example`.
 
 ### 3. `mapping.json`
 Defines data extraction and transformation rules for each social media platform.
@@ -74,7 +74,7 @@ force_utf8_stdio()   # called once at each entry-point module's top level
 All entry points (`*_pipeline.py`, `tools/app/*.py`, `tools/newsletter/*.py`, etc.) call this instead of the inline `for _stream in (sys.stdout, sys.stderr): _stream.reconfigure(...)` loop that was previously hand-copied across ~13 modules.
 
 ### 6. `loader.py`
-Single-source loader for `config.json`. Every module that needs the config reads it through here instead of re-implementing its own open/parse helper. Exposes two functions:
+Single-source loader for `config.json`. Every module that needs the config reads it through here instead of re-implementing its own open/parse helper. A string value that is wholly `${VAR}` is filled from the environment, else from the repo-root `.env`; an unset variable becomes empty and is named in a warning. `read_config(path)` does the same for an explicit `--config` file. The two everyday functions:
 
 ```python
 from config.loader import load_full_config, load_block
@@ -118,7 +118,7 @@ Single-source supabase-py client builder with the `service_role_key` â†’ `key` â
 ## Usage
 
 1. Copy `config_example.json` to `config.json`
-2. Fill in your API credentials and settings
+2. Fill in your settings, and put API credentials in the repo-root `.env` (copy `config/.env_example` there)
 3. Adjust `mapping.json` if API response structures change
 4. Import and use the logger configuration in your Python scripts:
 
@@ -130,8 +130,8 @@ logger = setup_logger('my_module', level=logging.INFO)
 
 ## Security Notes
 
-- **Never commit `config.json` to version control** - it contains sensitive API keys
-- Use environment variables for production deployments
+- Secrets belong in `.env`; `config.json` refers to them as `${VAR}`. A literal value in `config.json` still works
+- **Never commit `config.json` or `.env` to version control**
 - Keep `config_example.json` updated with structure changes
 
 ## Field Mappings

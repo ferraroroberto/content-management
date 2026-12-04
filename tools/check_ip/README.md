@@ -284,7 +284,7 @@ A `check_ip` block in `config/config.json` (gitignored — see
 |---|---|
 | `images_folder` | where the illustrations live |
 | `store_folder` | defaults to `results/check_ip` |
-| `api_keys` | `serpapi_key`, `imgur_client_id`, `imgur_access_token` — a `${VAR}` placeholder falls back to that environment variable |
+| `api_keys` | `serpapi_key`, `imgur_client_id`, `imgur_access_token` — a `${VAR}` placeholder is filled from the environment or `.env`, like any config value |
 | `processing_thresholds` | re-search windows (see below) |
 | `search_settings` | `do_exact_search` / `do_similar_search` — leave the latter `false`; a run warns and skips it rather than paying for results it would discard |
 | `screen_queue` | default platform, batch size, and `exclude_posters` (accounts that are my own) |
