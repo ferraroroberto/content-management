@@ -20,13 +20,9 @@ import logging
 import sqlite3
 import sys
 from datetime import datetime
-from pathlib import Path
 from typing import Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT))
-
-from tools.check_ip import db  # noqa: E402
+from tools.check_ip import db
 
 logger = logging.getLogger("check_ip.migrate")
 
