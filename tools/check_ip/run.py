@@ -27,12 +27,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT))
-
-from tools.check_ip import db, process  # noqa: E402
-from tools.check_ip.imgur import ImgurClient  # noqa: E402
-from tools.check_ip.lens import LensClient  # noqa: E402
+from tools.check_ip import db, process
+from tools.check_ip.imgur import ImgurClient
+from tools.check_ip.lens import LensClient
 
 logger = logging.getLogger("check_ip.run")
 

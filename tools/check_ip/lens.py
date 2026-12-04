@@ -14,19 +14,14 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
-import sys
 import urllib.parse
 from datetime import datetime
-from pathlib import Path
 from typing import Optional
 
 import requests
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT))
-
 from src.pooled_http import pooled_request
-from tools.check_ip import db  # noqa: E402
+from tools.check_ip import db
 
 logger = logging.getLogger("check_ip.lens")
 

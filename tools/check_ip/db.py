@@ -20,18 +20,16 @@ import logging
 import os
 import re
 import sqlite3
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Optional
 from urllib.parse import urlsplit
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT))
+from common.runtime_files import ensure_folder
+from config.loader import load_full_config
+from tools.check_ip import process  # pure helpers, no store access
 
-from common.runtime_files import ensure_folder  # noqa: E402
-from config.loader import load_full_config  # noqa: E402
-from tools.check_ip import process  # noqa: E402 — pure helpers, no store access
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 logger = logging.getLogger("check_ip.db")
 

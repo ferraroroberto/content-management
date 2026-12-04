@@ -58,13 +58,9 @@ import json
 import sqlite3
 import sys
 from datetime import datetime
-from pathlib import Path
 from typing import Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT))
-
-from tools.check_ip import db, process  # noqa: E402
+from tools.check_ip import db, process
 
 DEFAULT_SOURCE = "LinkedIn"
 DEFAULT_LIMIT = 10  # one worker batch; the skill fans out N/10 of them
