@@ -370,6 +370,7 @@ def check_posts_coverage(processing_date: str, failures: "PipelineFailures") -> 
             return
 
         data = dict(zip(columns, row))
+        passed_over = with_metrics = 0
         for platform in COVERAGE_PLATFORMS:
             if any(entry.startswith(platform) for entry in failures.skipped_platforms):
                 logger.warning(
@@ -377,6 +378,7 @@ def check_posts_coverage(processing_date: str, failures: "PipelineFailures") -> 
                     platform,
                     processing_date,
                 )
+                passed_over += 1
                 continue
             if any(entry.startswith(platform) for entry in failures.undated_platforms):
                 logger.warning(
@@ -384,12 +386,21 @@ def check_posts_coverage(processing_date: str, failures: "PipelineFailures") -> 
                     platform,
                     processing_date,
                 )
+                passed_over += 1
                 continue
             if data.get(f"post_id_{platform}_no_video") or data.get(f"post_id_{platform}_video"):
+                with_metrics += 1
                 continue
             _judge_missing_metrics(platform, processing_date, failures)
-        if not (failures.missing_post_metrics or failures.nothing_planned or failures.undated_platforms):
-            logger.info(f"✅ Posts-coverage: all {len(COVERAGE_PLATFORMS)} platforms have post metrics for {processing_date}")
+        # The all-clear rests on metrics seen for every platform, never on empty failure lists.
+        total = len(COVERAGE_PLATFORMS)
+        if with_metrics == total:
+            logger.info(f"✅ Posts-coverage: all {total} platforms have post metrics for {processing_date}")
+        else:
+            logger.info(
+                f"ℹ️ Posts-coverage: judged {total - passed_over} of {total} platforms for {processing_date}; "
+                f"{with_metrics} have post metrics"
+            )
     except Exception as e:
         logger.error(f"❌ Posts-coverage check failed: {e}")
         failures.unverified.append(f"posts_coverage: check raised — {e}")
