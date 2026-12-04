@@ -47,6 +47,14 @@ normal reload. The files, per side:
   it the reference starts (`offset_in_main_s`, measured on the page's own
   clock). The sync stage pairs files by these, never by name.
 
+The page follows the fleet design system, with its own styles in
+`static/recorder.css` and vendored components beside it: a light/dark toggle
+and a Small / Default / Large text size, both kept in the browser
+(`podcast-recorder.theme`, `.textsize`) and stamped before first paint. The
+viewport is zoom-locked, so the text size is the way to enlarge it. It is a page
+opened from a link, not an installed app, so it ships no manifest, icons or tab
+bar (`.fleet.toml` `[[design.accepted]]`).
+
 ## Reaching it from outside this machine
 
 The camera needs a secure context: `http://127.0.0.1` works on this machine,

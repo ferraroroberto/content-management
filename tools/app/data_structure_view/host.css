@@ -71,6 +71,7 @@
 
 body {
   margin: 0;
+  touch-action: manipulation;
   font-family: var(--font);
   font-size: var(--font-body);
   line-height: 1.5;
@@ -78,7 +79,7 @@ body {
   background: transparent; /* host.js paints the Streamlit page colour */
 }
 
-button { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; line-height: normal; color: inherit; }
 
 /* Measured for the frame's height, so a child's margin stays inside it. */
 #viewer { display: flow-root; }

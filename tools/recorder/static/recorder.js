@@ -488,6 +488,22 @@ async function adoptOrphans() {
   }
 }
 
+// ── Glyphs ────────────────────────────────────────────────────────────────
+const iconsModule = import("/static/_vendored/icons/icons.js").catch((err) => {
+  console.info("[recorder] icons unavailable", err);
+  return { icon: () => "" };
+});
+
+// Fill ``el`` with ``[glyph, text]`` parts, dot-separated; a null glyph is plain text.
+// The text is appended as text nodes: it can carry a message from the server.
+function showParts(el, icon, parts) {
+  el.replaceChildren(...parts.flatMap(([name, text], i) => {
+    const holder = document.createElement("template");
+    if (name) holder.innerHTML = icon(name);
+    return [i ? " · " : "", ...holder.content.childNodes, text];
+  }));
+}
+
 // ── UI ───────────────────────────────────────────────────────────────────
 function setControls() {
   const recording = recorder && recorder.state === "recording";
@@ -497,33 +513,34 @@ function setControls() {
 }
 
 async function render() {
+  const { icon } = await iconsModule;
   const recs = await myRecs();
   let recorded = 0, pending = 0;
   const lines = [], done = [];
   for (const rec of recs) {
     if (rec.result) {
       if (rec.kind !== "ref" && rec.started > Date.now() - 7 * 864e5) {
-        done.push(`✅ ${new Date(rec.started).toLocaleString()}: uploaded, ${Math.round(rec.result.duration_s / 60)} min`);
+        done.push(["circle-check", `${new Date(rec.started).toLocaleString()}: uploaded, ${Math.round(rec.result.duration_s / 60)} min`]);
       }
       continue;
     }
     const waiting = await pendingBytes(rec.rid);
     recorded += rec.recorded; pending += waiting;
-    if (rec.error) lines.push(`⚠️ ${rec.error}`);
+    if (rec.error) lines.push(["triangle-alert", rec.error]);
   }
   const recording = recorder && recorder.state === "recording";
-  $("state").textContent = recording ? "● recording" : pending ? "uploading" : "idle";
+  showParts($("state"), icon, [recording ? ["circle", "recording"] : [null, pending ? "uploading" : "idle"]]);
   $("state").className = `badge ${recording ? "rec" : pending ? "warn" : ""}`;
   $("bar").value = recorded ? (recorded - pending) / recorded : 0;
-  $("upload").textContent = recorded
-    ? `${mb(recorded - pending)} of ${mb(recorded)} uploaded${pending ? `, ${mb(pending)} still to send` : ", all sent"}`
-      + (lines.length ? ` · ${lines.join(" · ")}` : "")
-    : "Nothing recorded yet.";
-  $("done").textContent = done.join(" · ");
+  showParts($("upload"), icon, recorded
+    ? [[null, `${mb(recorded - pending)} of ${mb(recorded)} uploaded${pending ? `, ${mb(pending)} still to send` : ", all sent"}`],
+       ...lines]
+    : [[null, "Nothing recorded yet."]]);
+  showParts($("done"), icon, done);
   $("net").textContent = online ? "" : `connection lost, retrying (${lastError})`;
   $("net").className = online ? "meta" : "meta err";
   const live = callState === "connected";
-  $("call").textContent = live ? "● connected" : callState;
+  showParts($("call"), icon, [live ? ["circle-check", "connected"] : [null, callState]]);
   $("call").className = `badge ${live ? "ok" : wsAlive ? "warn" : ""}`;
   const finished = recs.filter((r) => r.result);
   window.__recorder = { recording: !!recording, recorded, pending, call: callState,
