@@ -486,26 +486,15 @@ def _click_add_a_document(page: Page) -> None:
 
 
 def _share_document_choose_file(page: Page, pdf_path: Path) -> None:
-    """Push the PDF into the 'Share a document' dialog's Choose-file button.
+    """Push the PDF through the 'Share a document' dialog's file chooser.
 
-    Strategy:
-      1. Fast path: if any ``input[type=file]`` accepting application/pdf is
-         already attached, push the file at it directly.
-      2. Otherwise click 'Choose file' and intercept the native file chooser
-         via ``expect_file_chooser``.
+    Clicks 'Choose file' and takes the chooser it opens. Never "the first
+    ``input[type=file]`` on the page": a feed click swallowed during hydration
+    can leave a stray input behind, and a PDF pushed at it uploads nowhere —
+    the dialog keeps showing 'Choose file' and the title field never appears.
     """
     # Wait briefly for the Share-a-document dialog to mount.
     page.wait_for_timeout(DIALOG_MOUNT_MS)
-
-    inp = page.locator('input[type="file"]')
-    try:
-        if inp.count() > 0:
-            inp.first.wait_for(state="attached", timeout=5000)
-            inp.first.set_input_files(str(pdf_path))
-            return
-    except Exception:
-        pass
-
     try:
         with page.expect_file_chooser(timeout=10000) as fc_info:
             dialog_button(page, CHOOSE_FILE_BTN_RE).first.click(timeout=5000)

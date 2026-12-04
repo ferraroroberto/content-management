@@ -9,10 +9,11 @@ with no file chooser, and a composer caption editor in a never-rendered
 dialog with no toolbar.
 
 The fakes model a feed whose first click is swallowed but leaves that debris.
-The regression proofs are ``test_photo_debris_input_is_not_a_landing`` and
-``test_start_a_post_debris_editor_is_not_a_landing``: the previous guards
-(``input[type="file"]`` attached; caption editor attached) accepted the debris,
-so the swallowed click returned as a success after one click.
+The regression proofs are ``test_photo_debris_input_is_not_a_landing``,
+``test_start_a_post_debris_editor_is_not_a_landing`` and
+``test_pdf_goes_through_the_choose_file_chooser``: each fails when the debris
+is taken for the real thing — a stray file input or an attached caption
+editor counted as a landed click, and a stray input took the PDF upload.
 
 Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 """
@@ -215,6 +216,45 @@ class StartAPostGuardTests(unittest.TestCase):
             sl._click_start_a_post(feed)
         self.assertEqual(feed.clicks, 2, "the swallowed click must be re-clicked")
         self.assertTrue(feed.effect_on)
+
+
+
+class _DocDialogPage:
+    """'Share a document' open, with a stray file input left on the page."""
+
+    def __init__(self) -> None:
+        self.stray = mock.Mock()
+        self.stray.count.return_value = 1
+        self.stray.first = self.stray
+        self.chooser = mock.Mock()
+        self.choose_clicks = 0
+
+    def locator(self, selector: str):
+        if 'input[type="file"]' in selector:
+            return self.stray
+        dialog = mock.Mock()
+        button = dialog.get_by_role.return_value.first
+        button.click.side_effect = lambda **_kw: setattr(self, "choose_clicks", self.choose_clicks + 1)
+        return dialog
+
+    @contextlib.contextmanager
+    def expect_file_chooser(self, timeout: float):
+        info = mock.Mock(value=self.chooser)
+        yield info
+
+    def wait_for_timeout(self, _ms: float) -> None:
+        return None
+
+
+class ShareDocumentTests(unittest.TestCase):
+
+    def test_pdf_goes_through_the_choose_file_chooser(self):
+        """Regression: a stray file input took the PDF, which then uploaded nowhere."""
+        page = _DocDialogPage()
+        sl._share_document_choose_file(page, "doc.pdf")
+        self.assertEqual(page.choose_clicks, 1)
+        page.chooser.set_files.assert_called_once_with("doc.pdf")
+        page.stray.set_input_files.assert_not_called()
 
 
 if __name__ == "__main__":
