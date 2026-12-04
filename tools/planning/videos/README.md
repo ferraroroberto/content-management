@@ -71,14 +71,10 @@ attach helper. See:
 - LinkedIn: `tools/planning/linkedin/schedule_linkedin_posts.py` — composer
   + ALT skipped (videos have no ALT in LI), `Video` button instead of
   `Photo`. The `Video` click is guarded like `Photo`'s: it only counts
-  once a file input attaches, so a click swallowed by the feed's
-  re-hydration is retried. The Editor
-  mounts `input[accept="video/*"]` straight away; an older build
-  mounted a hidden `input#media-editor-file-selector__file-input` with
-  `accept="...video/mp4..."`. Either way, `_upload_video` pushes the
-  .mp4 directly at the input (the older build's visible blue "Upload
-  from computer" button was decorative and intercepted by a styled
-  `<div>` overlay; clicking it errors out). Then `_wait_for_video_ready` polls the `Next` button's
+  once its file chooser fires, so a click swallowed by the feed's
+  re-hydration is re-clicked, and `_upload_video` pushes the .mp4
+  through that chooser.
+  Then `_wait_for_video_ready` polls the `Next` button's
   enabled-state for up to 180s (LI transcoding window). The caption is
   typed via `fill_caption_with_mentions` (imported from
   `tools/planning/linkedin/linkedin_composer.py` — shared with the LinkedIn

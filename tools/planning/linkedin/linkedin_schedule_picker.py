@@ -129,6 +129,9 @@ def _set_schedule_date(page: Page, target: date) -> None:
     ``fill()``, not ``type()``: the field normalizes keystrokes as they arrive
     (typing "6:30 AM" into the sibling time field yields "6:30AM"), and
     ``fill()`` sets the value atomically and fires the input event React wants.
+    Then Tab: the field parses its text only when it loses focus (or on
+    Enter), so a filled value the summary never picks up is not a rejection.
+    Tab rather than Enter, which could one day submit the dialog.
     """
     di = page.locator(DATE_INPUT_SEL).first
     try:
@@ -144,6 +147,7 @@ def _set_schedule_date(page: Page, target: date) -> None:
             # back-to-back fills can coalesce and swallow the parse.
             page.wait_for_timeout(FIELD_FOCUS_MS)
             di.fill(cand)
+            di.press("Tab")
         except Exception:
             continue
         if _wait_for_summary_match(page, target):

@@ -37,9 +37,9 @@ import logging
 import re
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional, TypeVar
 
-from playwright.sync_api import Page
+from playwright.sync_api import FileChooser, Page
 
 from tools.planning._session_base import (
     CLICK_SETTLE_MS,
@@ -85,11 +85,13 @@ FEED_ENTRY_CLICK_TIMEOUT_MS = 30000
 # already-mounted button is clicked on the very first try.
 FEED_ENTRY_ATTEMPT_TIMEOUT_MS = 6000
 
-# How long to wait, after a click reports success, for its expected effect
-# (``expect_selector`` attaching) before treating the click as inert and
-# retrying. Short: on a hydrated feed the effect is near-
-# instant, so this only costs time on the inert-click path we're guarding.
+# How long to wait, after a click reports success, for its ``landed`` check
+# to pass before treating the click as inert and retrying. Short: on a
+# hydrated feed the effect is near-instant, so this only costs time on the
+# inert-click path we're guarding.
 FEED_ENTRY_EFFECT_TIMEOUT_MS = 4000
+
+T = TypeVar("T")
 
 
 def click_feed_entry(
@@ -97,78 +99,63 @@ def click_feed_entry(
     text_re: re.Pattern,
     label: str,
     *,
-    expect_selector: Optional[str] = None,
-) -> None:
+    landed: Callable[[], Optional[T]],
+) -> T:
     """Click a feed share-box affordance ('Photo' / 'Video' / 'Start a post')
-    by its VISIBLE TEXT, surviving the cold-start + feed-rehydration race.
+    by its VISIBLE TEXT until ``landed()`` proves the click took effect.
 
-    LinkedIn's redesigned share box mounts each affordance as a role-less
-    ``<a tabindex=0 onclick>`` whose label is a child ``<p>Photo</p>`` — there is
-    no ``role="button"`` or aria-label once the feed hydrates, so the old
-    ``get_by_role("button", name=...)`` anchor resolved nothing and the click
-    burned its whole 30 s timeout (the pre-hydration placeholder
-    briefly *is* a ``<div role="button">``, which is why the failure read
-    "element was detached from the DOM, retrying" — Playwright caught the
-    placeholder, LinkedIn swapped it for the role-less ``<a>``, and the name
-    never matched again). ``get_by_text`` matches the visible ``<p>`` in both the
-    placeholder and hydrated forms; clicking it bubbles up to the ``<a onclick>``.
+    The share box mounts each affordance as a role-less element whose label
+    is a child ``<p>Photo</p>``, so it is matched with ``get_by_text`` and the
+    click bubbles up to the handler; an accessible-name anchor matches nothing
+    once the feed hydrates.
 
-    We re-resolve on each attempt with a short per-attempt timeout, so a
-    cold-start miss (the share box not mounted yet) or a transient
-    detachment fails fast and the next attempt clicks against the settled DOM.
-    Attempts accumulate up to ``FEED_ENTRY_CLICK_TIMEOUT_MS``; a warm share box
-    still returns on the first attempt in ~1 s.
+    Playwright's actionability checks cannot see the failure this guards: the
+    feed logs a React hydration-mismatch error and re-renders the share
+    box client-side, so a click delivered right after navigation is
+    swallowed. Worse, a swallowed click leaves debris that *looks* like
+    success: a file input that attaches and is dropped, or a composer editor
+    inside an open but never-rendered ``<dialog>``. So ``landed`` must test
+    the click's real effect (the file chooser, the full composer's toolbar),
+    never mere attachment. It returns the effect (truthy) or ``None``/falsy,
+    and is polled for ``FEED_ENTRY_EFFECT_TIMEOUT_MS`` after each click; a
+    click with no effect is re-clicked, which lands once the feed has
+    hydrated.
 
-    ``expect_selector``, when given, guards a THIRD failure mode Playwright's
-    own actionability checks can't see: the target node can be
-    attached, visible and stable — and receive the click — before LinkedIn's
-    framework finishes hydrating that node's own click handler, so the click
-    is delivered but silently swallowed. That reads as success to ``.click()``
-    but nothing happens (no composer, no file input). When ``expect_selector``
-    is passed, a successful click is only accepted once ``expect_selector``
-    attaches within ``FEED_ENTRY_EFFECT_TIMEOUT_MS``; otherwise the click is
-    treated as inert and retried like any other failed attempt, within the
-    same overall ``FEED_ENTRY_CLICK_TIMEOUT_MS`` budget.
+    Each attempt re-resolves the target with a short per-attempt timeout, so
+    a cold-start miss or a transient detachment fails fast; attempts share
+    ``FEED_ENTRY_CLICK_TIMEOUT_MS``. Before each re-click ``landed`` is
+    checked once more: an effect that arrived late has already opened the
+    editor, whose modal now covers the share box, and a re-click would only
+    be intercepted until the budget ran out.
 
-    Before each re-click the effect is checked once more: a click whose effect
-    merely landed *late* has already opened the editor, whose modal now covers
-    the share box, so re-clicking would only be intercepted until the budget
-    ran out and fail a row that was in fact fine (the 2026-08-28
-    Photo failure shows that interception).
+    Returns what ``landed`` returned. Raises ``RuntimeError`` naming the
+    affordance when no click lands within the budget, so the row fails here
+    and not at a later step that assumed the editor was open.
     """
     deadline = time.monotonic() + FEED_ENTRY_CLICK_TIMEOUT_MS / 1000
     last_err: Optional[Exception] = None
     attempts = 0
     while True:
         attempts += 1
-        if (attempts > 1 and expect_selector is not None
-                and page.locator(expect_selector).count() > 0):
-            logger.info("✅ '%s' click took effect late ('%s' attached) — not re-clicking.",
-                        label, expect_selector)
-            return
+        if attempts > 1:
+            effect = landed()
+            if effect:
+                logger.info("✅ '%s' click took effect late — not re-clicking.", label)
+                return effect
         try:
-            page.get_by_text(text_re).first.click(
-                timeout=FEED_ENTRY_ATTEMPT_TIMEOUT_MS,
-            )
-            if expect_selector is None:
-                return
-            try:
-                page.locator(expect_selector).first.wait_for(
-                    state="attached", timeout=FEED_ENTRY_EFFECT_TIMEOUT_MS,
-                )
-                return
-            except Exception as effect_err:
-                last_err = RuntimeError(
-                    f"click landed but '{expect_selector}' never attached: "
-                    f"{effect_err}"
-                )
-                logger.info(
-                    "↻ '%s' click landed but had no visible effect "
-                    "('%s' didn't attach) — retrying click.",
-                    label, expect_selector,
-                )
+            page.get_by_text(text_re).first.click(timeout=FEED_ENTRY_ATTEMPT_TIMEOUT_MS)
         except Exception as err:  # not-yet-mounted, detachment, or attempt timeout
             last_err = err
+        else:
+            effect = _await_landed(page, landed)
+            if effect:
+                if attempts > 1:
+                    logger.info("✅ '%s' click landed on attempt %d.", label, attempts)
+                return effect
+            last_err = RuntimeError(
+                f"click landed but had no effect within {FEED_ENTRY_EFFECT_TIMEOUT_MS} ms"
+            )
+            logger.info("↻ '%s' click landed but had no effect — retrying click.", label)
         if time.monotonic() >= deadline:
             break
         # Brief settle before re-resolving against the churning feed.
@@ -177,6 +164,42 @@ def click_feed_entry(
         f"Could not click '{label}' on the LinkedIn feed after {attempts} "
         f"attempt(s): {last_err}"
     )
+
+
+def _await_landed(page: Page, landed: Callable[[], Optional[T]]) -> Optional[T]:
+    """Poll ``landed`` for up to ``FEED_ENTRY_EFFECT_TIMEOUT_MS``; its last result."""
+    deadline = time.monotonic() + FEED_ENTRY_EFFECT_TIMEOUT_MS / 1000
+    while True:
+        effect = landed()
+        if effect or time.monotonic() >= deadline:
+            return effect
+        page.wait_for_timeout(POLL_MS)
+
+
+def open_feed_file_chooser(page: Page, text_re: re.Pattern, label: str) -> FileChooser:
+    """Click the feed's 'Photo' / 'Video' affordance until its file chooser opens.
+
+    The chooser is the one truthful sign the click landed: the editor
+    dialog and its file input only stay mounted once the chooser has fired.
+    The listener spans every attempt, so a chooser that fires late is still
+    caught, and while it is attached Playwright intercepts the chooser — no
+    native OS "Open" dialog renders and lingers on the desktop. Callers push
+    the file through ``FileChooser.set_files``.
+    """
+    choosers: list[FileChooser] = []
+
+    # A plain function, not ``choosers.append``: Playwright stores its wrapper
+    # as an attribute on the handler, which a builtin method cannot hold.
+    def on_chooser(chooser: FileChooser) -> None:
+        choosers.append(chooser)
+
+    page.on("filechooser", on_chooser)
+    try:
+        return click_feed_entry(
+            page, text_re, label, landed=lambda: choosers[-1] if choosers else None,
+        )
+    finally:
+        page.remove_listener("filechooser", on_chooser)
 
 
 # ---------- Mention resolution ----------
@@ -863,6 +886,7 @@ __all__ = [
     "finalize_schedule",
     "open_schedule_dialog",
     "fill_caption_with_mentions",
+    "open_feed_file_chooser",
     "wait_for_upload_complete",
     "schedule_pre_state",
     "wait_for_schedule_confirmation",

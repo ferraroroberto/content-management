@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from notion_client.errors import HTTPResponseError
-from playwright.sync_api import Page
+from playwright.sync_api import FileChooser, Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
@@ -77,8 +77,6 @@ from tools.planning.linkedin.linkedin_carousel_pdf import (  # noqa: E402
     locate_pdf,
 )
 from tools.planning.linkedin.linkedin_composer import (  # noqa: E402
-    FEED_ENTRY_CLICK_TIMEOUT_MS,
-    FEED_ENTRY_EFFECT_TIMEOUT_MS,
     button_is_enabled,
     click_feed_entry,
     close_dialogs,
@@ -87,17 +85,16 @@ from tools.planning.linkedin.linkedin_composer import (  # noqa: E402
     dialog_next_button,
     fill_caption_with_mentions,
     finalize_schedule,
+    open_feed_file_chooser,
     open_schedule_dialog,
 )
 from tools.planning.linkedin.linkedin_labels import (  # noqa: E402
     ADD_BTN_RE,
     ALT_TEXT_BTN_RE,
     CHOOSE_FILE_BTN_RE,
-    COMPOSER_EDITOR_SEL,
     DOCUMENT_BTN_RE,
     DONE_CTRL_SEL,
     EXPAND_CONTENT_TYPES_RE,
-    MEDIA_FILE_INPUT_SEL,
     PHOTO_TEXT_RE,
     START_POST_TEXT_RE,
     TRY_AGAIN_RE,
@@ -321,42 +318,22 @@ def _dialog_done_control(page: Page):
     return dialog_locator(page).locator(DONE_CTRL_SEL)
 
 
-def _click_add_photo(page: Page) -> None:
-    """Click the 'Photo' button on the feed (opens post dialog + file picker)."""
-    # The hydrated 'Photo' affordance is a role-less <a> with a <p>Photo</p>
-    # label, so it's matched by visible text, not accessible name.
-    # `click_feed_entry` re-resolves on each attempt, absorbing both the
-    # cold-start race and the share-box rehydration swap. Passing
-    # `expect_selector` also guards a third failure mode: the click can land
-    # on a structurally-ready-but-not-yet-hydrated button and be silently
-    # swallowed, so `_upload_photo`'s `input[type="file"]` wait times out with
-    # no composer ever having opened. `click_feed_entry` retries
-    # in that case instead of returning a false success.
-    #
-    # LinkedIn's 'Photo' click fires a native <input type="file"> click under
-    # the hood. Without an active file-chooser listener, Playwright doesn't
-    # intercept that at the CDP level, so Chrome renders the real OS "Open"
-    # dialog on screen. `_upload_photo` below sets the file directly on the
-    # hidden input via CDP, which works regardless — so the post still
-    # succeeds — but the orphaned native dialog never gets dismissed and
-    # lingers on the desktop. `expect_file_chooser` suppresses it before it
-    # can render, mirroring the guard `_share_document_choose_file` already
-    # uses for the carousel/PDF route. A timeout here is non-fatal: it just
-    # means LinkedIn didn't trigger a native chooser this time.
-    try:
-        with page.expect_file_chooser(timeout=FEED_ENTRY_CLICK_TIMEOUT_MS + FEED_ENTRY_EFFECT_TIMEOUT_MS):
-            click_feed_entry(page, PHOTO_TEXT_RE, "Photo", expect_selector=MEDIA_FILE_INPUT_SEL)
-    except PWTimeoutError:
-        logger.debug("No native file chooser observed for the 'Photo' click.")
+def _click_add_photo(page: Page) -> FileChooser:
+    """Click the feed's 'Photo' until its file chooser opens; return the chooser.
+
+    The click opens the photo Editor dialog and fires a native file chooser.
+    The chooser is the proof the click landed (see
+    ``linkedin_composer.open_feed_file_chooser``), and the image goes in
+    through it, so a swallowed click is re-clicked here rather than failing
+    later at the ALT step against a feed with no editor open.
+    """
+    return open_feed_file_chooser(page, PHOTO_TEXT_RE, "Photo")
 
 
-def _upload_photo(page: Page, image_path: Path) -> None:
-    """Set the file input that the Photo button mounts."""
-    # After clicking Photo there is exactly one <input type='file'> in the DOM.
-    inp = page.locator('input[type="file"]')
+def _upload_photo(chooser: FileChooser, image_path: Path) -> None:
+    """Push the image through the file chooser the 'Photo' click opened."""
     try:
-        inp.first.wait_for(state="attached", timeout=10000)
-        inp.first.set_input_files(str(image_path))
+        chooser.set_files(str(image_path))
     except Exception as err:
         raise RuntimeError(f"Could not upload image to LinkedIn editor: {err}")
 
@@ -509,26 +486,15 @@ def _click_add_a_document(page: Page) -> None:
 
 
 def _share_document_choose_file(page: Page, pdf_path: Path) -> None:
-    """Push the PDF into the 'Share a document' dialog's Choose-file button.
+    """Push the PDF through the 'Share a document' dialog's file chooser.
 
-    Strategy:
-      1. Fast path: if any ``input[type=file]`` accepting application/pdf is
-         already attached, push the file at it directly.
-      2. Otherwise click 'Choose file' and intercept the native file chooser
-         via ``expect_file_chooser``.
+    Clicks 'Choose file' and takes the chooser it opens. Never "the first
+    ``input[type=file]`` on the page": a feed click swallowed during hydration
+    can leave a stray input behind, and a PDF pushed at it uploads nowhere —
+    the dialog keeps showing 'Choose file' and the title field never appears.
     """
     # Wait briefly for the Share-a-document dialog to mount.
     page.wait_for_timeout(DIALOG_MOUNT_MS)
-
-    inp = page.locator('input[type="file"]')
-    try:
-        if inp.count() > 0:
-            inp.first.wait_for(state="attached", timeout=5000)
-            inp.first.set_input_files(str(pdf_path))
-            return
-    except Exception:
-        pass
-
     try:
         with page.expect_file_chooser(timeout=10000) as fc_info:
             dialog_button(page, CHOOSE_FILE_BTN_RE).first.click(timeout=5000)
@@ -644,27 +610,28 @@ def _click_document_done(page: Page) -> None:
         raise RuntimeError(f"Could not click 'Done' on the document dialog: {err}")
 
 
+def _full_composer_open(page: Page) -> bool:
+    """True once the full composer shows its 'Expand content types' toggle.
+
+    Not the caption editor: a click swallowed during feed hydration mounts
+    that editor inside an open but never-rendered ``<dialog>`` with no
+    toolbar, where it can even read as visible. The toggle only exists in the
+    composer the carousel route goes on to use.
+    """
+    return dialog_button(page, EXPAND_CONTENT_TYPES_RE).filter(visible=True).count() > 0
+
+
 def _click_start_a_post(page: Page) -> None:
-    """Click the feed's 'Start a post' share box to open the composer.
+    """Click the feed's 'Start a post' until the full composer is open.
 
     The carousel route doesn't use the Photo button — it needs a clean
-    empty composer to access the secondary actions row via 'More' → 'Add
-    a document'. LI's share box exposes a button with accessible name
-    matching 'Start a post' (case-insensitive).
+    empty composer to reach Document via 'Expand content types'. The share
+    box is matched by visible text (``START_POST_TEXT_RE`` folds the EN and ES
+    variants); ``_full_composer_open`` is the landed check that re-clicks a
+    click swallowed during feed hydration.
     """
-    # The hydrated 'Start a post' box is also role-less, so it's
-    # matched by visible text. `click_feed_entry` absorbs both the cold-start
-    # race and the share-box rehydration swap by re-resolving on each
-    # attempt. Both English variants ('Start a post' / 'Create a post') and the
-    # Spanish variants are folded into the shared ``START_POST_TEXT_RE`` so one
-    # call handles every locale.
-    #
-    # ``expect_selector`` is the inert-click guard `_click_add_photo`
-    # already had: without it a swallowed click "succeeded", and the carousel
-    # route then failed at 'Expand content types' against a feed with no
-    # composer open.
     click_feed_entry(page, START_POST_TEXT_RE, "Start a post",
-                     expect_selector=COMPOSER_EDITOR_SEL)
+                     landed=lambda: _full_composer_open(page))
 
 
 # ---------- Per-row driver ----------
@@ -722,11 +689,9 @@ def _drive_photo_row(
     session.goto_with_login_check(cfg["feed_url"])
 
     # Clicking 'Photo' on the feed opens BOTH the post dialog and the file
-    # picker (the <input type="file"> appears in the DOM) — one click, no
-    # need for a separate 'Start a post' step.
-    _click_add_photo(page)
-    page.wait_for_timeout(COMPOSER_SETTLE_MS)
-    _upload_photo(page, image_path)
+    # chooser — one click, no need for a separate 'Start a post' step.
+    chooser = _click_add_photo(page)
+    _upload_photo(chooser, image_path)
     # The photo editor takes a moment to open after upload completes.
     page.wait_for_timeout(PHOTO_EDITOR_MS)
     _set_alt_text(page, illust.alt_text)
