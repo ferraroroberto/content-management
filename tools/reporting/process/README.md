@@ -12,10 +12,8 @@ This module contains several components:
 4. **Posts Consolidator** - Merges posts data across platforms
 5. **Supabase Policy Script** - Applies RLS policies to all database tables
 
-Notion relation/junction-table creation now lives entirely in the SQL
+Notion relation/junction-table creation lives entirely in the SQL
 auto-detector system (`tools/reporting/notion/setup_notion_relations_system.{py,sql,md}`).
-The Python relations creator and the ad hoc DB test scripts that used to live
-in this module are removed as stale/broken.
 
 ## 📊 Components
 
