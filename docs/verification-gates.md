@@ -137,7 +137,8 @@ rule is at zero: `no-window` (a `subprocess` spawn without `creationflags=`),
 print by design and are skipped), `no-drive-path` (a string literal that
 starts with a drive letter), `subprocess-timeout`, `path-sep` (text a regex
 parsed out of another format, joined onto a path without normalising its
-backslashes), `state-set-repeat` and `state-write`. The `secret-compare` and `git-wrapper` rules
+backslashes), `state-set-repeat`, `state-write` and `launcher-tmp-ignored`
+(`.gitignore` must ignore `.launcher-tmp/`). The `secret-compare` and `git-wrapper` rules
 stay off because the repo has no helper for either. The wrapper reports git
 or a Python file it could not read or parse as **NOT CONFIRMED**.
 

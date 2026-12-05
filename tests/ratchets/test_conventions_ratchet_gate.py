@@ -73,6 +73,7 @@ class WiringTests(unittest.TestCase):
                 "state-set-repeat",
                 "state-write",
                 "path-sep",
+                "launcher-tmp-ignored",
             ],
         )
         self.assertTrue((REPO_ROOT / table["baseline"]).is_file())
