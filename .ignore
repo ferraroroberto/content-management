@@ -44,8 +44,13 @@
 /tools/app/data_structure_view/_vendored/modal
 /tools/app/data_structure_view/_vendored/segmented
 /tools/app/data_structure_view/_vendored/settings-group
+/tools/recorder/static/_vendored/color-scheme
+/tools/recorder/static/_vendored/icon-button
+/tools/recorder/static/_vendored/icons
 /tools/recorder/static/_vendored/page-foot
 /tools/recorder/static/_vendored/poll
 /tools/recorder/static/_vendored/rec-wave
+/tools/recorder/static/_vendored/segmented
+/tools/recorder/static/_vendored/text-size
 /tools/recorder/static/_vendored/usage-log
 # END vendored-copies
