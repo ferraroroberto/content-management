@@ -45,6 +45,12 @@ CONFIRM_BTN_RE = re.compile(r"^confirm$", re.I)
 # want to match here.
 FINAL_SCHEDULE_BTN_RE = re.compile(r"^schedule$", re.I)
 
+# Header of each entry in the scheduled list, e.g. "Will send on Sat, Dec 12,
+# 2026 at 3:00 PM". Groups: month, day, year, time, AM/PM.
+SCHEDULED_FOR_RE = re.compile(
+    r"Will\s+send\s+on\s+\w+,\s+([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{4})\s+at\s+(\d{1,2}:\d{2})\s*([AP]M)"
+)
+
 # Discard prompt shown when closing a composer with unsaved content.
 DISCARD_BTN_RES = (
     re.compile(r"^discard$", re.I),
@@ -64,6 +70,7 @@ __all__ = [
     "SCHEDULE_TOOLBAR_BTN_RE",
     "CONFIRM_BTN_RE",
     "FINAL_SCHEDULE_BTN_RE",
+    "SCHEDULED_FOR_RE",
     "DISCARD_BTN_RES",
     "CANCEL_CLOSE_BTN_RES",
 ]

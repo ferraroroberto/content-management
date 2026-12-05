@@ -33,6 +33,7 @@ from tools.planning.videos.schedule_videos_posts import _aggregate_row_status, _
 
 LIVE, DRY, SKIP = RowStatus.LIVE, RowStatus.DRY, RowStatus.SKIP
 FAIL, PARTIAL, LOGIN = RowStatus.FAIL, RowStatus.PARTIAL, RowStatus.LOGIN_REQUIRED
+UNCONFIRMED = RowStatus.UNCONFIRMED
 
 # (legs, dry_run, row status): one row per reachable leg combination.
 DERIVE_TABLE = [
@@ -58,6 +59,9 @@ DERIVE_TABLE = [
     ((LOGIN, LIVE, SKIP, SKIP), False, LOGIN),
     ((LOGIN, FAIL, DRY, SKIP), True, LOGIN),
     ((LOGIN, SKIP, SKIP, SKIP), False, LOGIN),
+    ((UNCONFIRMED,), False, UNCONFIRMED),
+    ((LIVE, UNCONFIRMED), False, UNCONFIRMED),
+    ((LOGIN, UNCONFIRMED), False, UNCONFIRMED),
 ]
 
 # status -> (is_failure, has_scheduled)
@@ -68,6 +72,7 @@ FLAGS_TABLE = {
     FAIL: (True, False),
     PARTIAL: (True, True),
     LOGIN: (True, False),
+    UNCONFIRMED: (True, False),
 }
 
 
@@ -75,7 +80,7 @@ class RowStatusTests(unittest.TestCase):
     def test_string_values_are_the_ones_the_result_json_carries(self):
         self.assertEqual(
             [s.value for s in RowStatus],
-            ["LIVE", "DRY", "SKIP", "FAIL", "PARTIAL", "LOGIN-REQUIRED"],
+            ["LIVE", "DRY", "SKIP", "FAIL", "PARTIAL", "LOGIN-REQUIRED", "UNCONFIRMED"],
         )
 
     def test_a_status_compares_equal_to_its_plain_string(self):
@@ -173,7 +178,7 @@ class ReadersAgreeTests(unittest.TestCase):
         self.assertEqual(
             self.result.status_counts,
             {"LIVE": 0, "DRY": 0, "SKIP": 1, "FAIL": 0, "PARTIAL": 1,
-             "LOGIN-REQUIRED": 0, "OTHER": 0},
+             "LOGIN-REQUIRED": 0, "UNCONFIRMED": 0, "OTHER": 0},
         )
 
     def test_unknown_status_lands_in_other(self):

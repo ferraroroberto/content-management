@@ -55,6 +55,9 @@ never disagree.
 | `other`          | anything unclassified                            | escalate (human)  |
 | `none`           | not a failure (`LIVE`/`DRY`)                      | —                 |
 
+An `UNCONFIRMED` row (the post may be live) is always `other`, whatever its error
+text says: a person checks the platform before anything runs that row again.
+
 Only `ui-drift` is auto-fixed, and only with **selector-only** edits.
 
 ## The probe — `tools/planning/_probe.py`

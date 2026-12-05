@@ -14,6 +14,9 @@ decide whether it is safe to touch:
 - **other** — anything unclassified; treated as human-only.
 - **none** — not a failure (``LIVE`` / ``DRY`` / ``SKIP``).
 
+An ``UNCONFIRMED`` row is always **other**: the post may be live, so a person
+checks the platform, and a heal that re-runs the row could post it twice.
+
 A ``PARTIAL`` row or a status the module does not recognise is classified from
 its ``detail`` like a ``FAIL`` row: one leg broke and its error text says why.
 
@@ -72,6 +75,8 @@ def classify(status: str, detail: str) -> FailureKind:
         return "none"
     if parsed is RowStatus.LOGIN_REQUIRED:
         return "login-required"
+    if parsed is RowStatus.UNCONFIRMED:
+        return "other"
 
     text = detail or ""
     if _UI_DRIFT_RE.search(text):

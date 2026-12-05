@@ -233,17 +233,18 @@ def _build_summary_md(args: argparse.Namespace,
         f"- Mode: **{_result_mode(args)}**",
         f"- Total duration: {_fmt_duration(total_duration)}",
         "",
-        "| Platform  | LIVE | DRY  | SKIP | PART | FAIL | LOGIN | OTHER | Duration |",
-        "|-----------|-----:|-----:|-----:|-----:|-----:|------:|------:|---------:|",
+        "| Platform  | LIVE | DRY  | SKIP | PART | FAIL | LOGIN | UNCONF | OTHER | Duration |",
+        "|-----------|-----:|-----:|-----:|-----:|-----:|------:|-------:|------:|---------:|",
     ]
     for r in results:
         if r.skipped:
-            lines.append(f"| {r.name:<9} |   -  |   -  |   -  |   -  |   -  |   -   |   -   | skipped  |")
+            lines.append(f"| {r.name:<9} |   -  |   -  |   -  |   -  |   -  |   -   |    -   |   -   | skipped  |")
             continue
         c = r.status_counts
         lines.append(
             f"| {r.name:<9} | {c[RowStatus.LIVE]:>4} | {c[RowStatus.DRY]:>4} | {c[RowStatus.SKIP]:>4} | "
             f"{c[RowStatus.PARTIAL]:>4} | {c[RowStatus.FAIL]:>4} | {c[RowStatus.LOGIN_REQUIRED]:>5} | "
+            f"{c[RowStatus.UNCONFIRMED]:>6} | "
             f"{c['OTHER']:>5} | {_fmt_duration(r.duration_s):>8} |"
         )
     lines.append("")

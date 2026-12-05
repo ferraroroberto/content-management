@@ -425,9 +425,12 @@ machine-readable `results/planning/latest-result.json`, written as `running` at 
 [`docs/self-healing-scheduler.md`](docs/self-healing-scheduler.md) for the full
 loop, failure classification, and guardrails.
 
-Each scheduled row ends in one of six declared outcomes (`LIVE`, `DRY`, `SKIP`,
-`FAIL`, `PARTIAL`, `LOGIN-REQUIRED`) owned by `tools/planning/row_outcome.py`; the
-summary table, the verdict and every exit code read it from there. See
+Each scheduled row ends in one of seven declared outcomes (`LIVE`, `DRY`, `SKIP`,
+`FAIL`, `PARTIAL`, `LOGIN-REQUIRED`, `UNCONFIRMED`) owned by
+`tools/planning/row_outcome.py`; the summary table, the verdict and every exit code
+read it from there. A Twitter row that fails after the final Schedule click is
+checked against X's scheduled list; `UNCONFIRMED` means that list could not be read,
+so check X before the next run. See
 [`docs/planning-row-outcome.md`](docs/planning-row-outcome.md).
 
 ## Reporting pipeline — overview

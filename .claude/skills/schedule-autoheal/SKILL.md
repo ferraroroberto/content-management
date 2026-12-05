@@ -113,6 +113,8 @@ install at `~/.claude/hooks/notify_send.py`):
 - **Selector-only edits.** Never touch control flow, scheduling logic, or anything outside
   the selector string / label module on the auto-heal path.
 - **Dry-run must pass before any commit, and before any `--live`.**
+- **A row with `status == "UNCONFIRMED"` may already be live.** Do not run that platform
+  `--live` again until a person has checked it there; escalate (Step 5) and say so.
 - **Bounded autonomy.** Max 2 heal attempts per row; one platform healed per cycle; hard
   stop on `login-required`, `data-error`, ambiguous DOM, or anything unexpected.
 - **Anti-bot discipline preserved.** Always go through the existing

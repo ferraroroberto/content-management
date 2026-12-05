@@ -27,7 +27,7 @@ from playwright.sync_api import TimeoutError as PWTimeoutError
 
 from config.dates import parse_day
 from tools.planning._dates import parse_week_start
-from tools.planning._failure import attempt_row
+from tools.planning._failure import PostMayBeLiveError, attempt_row
 from tools.planning._session_base import LoginRequiredError
 from tools.planning.row_outcome import RowStatus, is_failure
 from tools.reporting.notion.editorial import init_notion_client, set_field
@@ -182,6 +182,27 @@ def _resolve_plans(rows: list, notion: Any, cfg: dict, resolve_payload: Callable
     return plans, results
 
 
+def _settle_may_be_live(
+    confirm_may_be_live: Callable[..., tuple[RowStatus, str]],
+    session: Any,
+    cfg: dict,
+    row: Any,
+    payload: Any,
+    *,
+    error: str,
+    shot: Any,
+    wip_label: str,
+) -> tuple[RowStatus, str]:
+    """The outcome and detail of a may-be-live row once the platform has been read back."""
+    outcome, note = confirm_may_be_live(session, cfg, row, payload)
+    if outcome is RowStatus.LIVE:
+        return outcome, f"post:LIVE, {note}; the composer had reported: {error}"
+    if outcome is RowStatus.UNCONFIRMED:
+        return outcome, (f"POST MAY BE LIVE, {wip_label} stays ticked: {note}. "
+                         f"The composer had reported: {error} (screenshot {shot})")
+    return outcome, f"{error}; {note} (screenshot {shot})"
+
+
 def _schedule_row(
     session: Any,
     cfg: dict,
@@ -195,6 +216,7 @@ def _schedule_row(
     notion: Any,
     wip_label: str,
     log: logging.Logger,
+    confirm_may_be_live: Optional[Callable[..., tuple[RowStatus, str]]],
 ) -> tuple[str, dict]:
     """Schedule one row with a retry; returns its summary line and its result entry."""
     return_home(session.page, cfg["feed_url"])
@@ -206,26 +228,31 @@ def _schedule_row(
         return_home(session.page, cfg["feed_url"])
 
     try:
-        status = attempt_row(
+        detail = attempt_row(
             lambda: schedule_post(session, cfg, row, payload, dry_run=dry_run),
             label=row.day_title,
             reset=_reset,
         )
+        row_status = RowStatus.DRY if dry_run else RowStatus.LIVE
+        status_line = f"{row.day_title}: {detail}"
     except (RuntimeError, PWTimeoutError) as err:
         shot = session.screenshot_failure(f"{row.day_title}-error")
         log.error("❌ %s post failed: %s (screenshot %s)", row.day_title, err, shot)
         cancel_composer(session.page)
+        row_status, detail = RowStatus.FAIL, f"{err} (screenshot {shot})"
+        if confirm_may_be_live is not None and isinstance(err, PostMayBeLiveError):
+            row_status, detail = _settle_may_be_live(
+                confirm_may_be_live, session, cfg, row, payload,
+                error=str(err), shot=shot, wip_label=wip_label)
+            log.info("🔎 %s may-be-live row settled as %s: %s", row.day_title, row_status, detail)
         return_home(session.page, cfg["feed_url"])
-        return (f"{row.day_title}: post:FAIL({err})",
-                {"day": row.day_title, "status": RowStatus.FAIL, "detail": f"{err} (screenshot {shot})"})
+        status_line = f"{row.day_title}: post:{row_status}({err})"
 
-    row_status = RowStatus.DRY if dry_run else RowStatus.LIVE
-    # Untick the WIP checkbox only on a fully-successful LIVE day.
+    # Untick the WIP checkbox only on a day known to be scheduled.
     if row_status is RowStatus.LIVE:
         untick_wip(notion, row.page_id, cfg["editorial_columns"],
                    day_title=row.day_title, wip_label=wip_label, log=log)
-    return (f"{row.day_title}: {status}",
-            {"day": row.day_title, "status": row_status, "detail": status})
+    return status_line, {"day": row.day_title, "status": row_status, "detail": detail}
 
 
 def run_single_post_scheduler(
@@ -243,12 +270,16 @@ def run_single_post_scheduler(
     return_home: Callable[[Any, str], None],
     after_login: Optional[Callable[[Any], None]] = None,
     login_settle_ms: int = 3500,
+    confirm_may_be_live: Optional[Callable[..., tuple[RowStatus, str]]] = None,
 ) -> tuple[int, list[dict]]:
     """Full ``main()`` body for the one-post-per-row schedulers (Twitter, Threads).
 
     ``platform`` is the two-letter column label (``"TW"`` / ``"TH"``) used in log
     lines. ``return_home(page, feed_url)`` puts the page back on the composer's
     start view; ``after_login(page)`` is an optional post-login hook.
+    ``confirm_may_be_live(session, cfg, row, payload)`` reads the platform back
+    for a row that raised ``PostMayBeLiveError`` and returns ``(outcome, note)``;
+    without it such a row is ``FAIL``.
     """
     wip_label = f"WIP-{platform}"
     link_label = platform
@@ -303,6 +334,7 @@ def run_single_post_scheduler(
                 session, cfg, row, payload, dry_run=dry_run, schedule_post=schedule_post,
                 cancel_composer=cancel_composer, return_home=return_home,
                 notion=notion, wip_label=wip_label, log=log,
+                confirm_may_be_live=confirm_may_be_live,
             )
             statuses.append(status_line)
             results.append(result)
