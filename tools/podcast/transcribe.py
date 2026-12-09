@@ -27,6 +27,7 @@ from typing import Optional
 
 import numpy as np
 
+from common.hub_client import hub_headers
 from common.runtime_files import ensure_folder, write_text_at
 from src.pooled_http import pooled_request
 from tools.podcast.episode import SPEAKERS, Episode, work_dir
@@ -100,6 +101,7 @@ def whisper_segments(url: str, wav: Path, rec: StageRecord, *, language: str = "
     with open(wav, "rb") as fh:
         resp = pooled_request(
             "POST", url,
+            headers=hub_headers("podcast-transcribe"),
             files={"file": (wav.name, fh, "audio/wav")},
             data={"response_format": "verbose_json", "timestamp_granularities[]": "word",
                   "language": language, "temperature": "0"},

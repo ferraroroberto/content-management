@@ -96,6 +96,7 @@ def resolve(
     prompt = LLM_PROMPT.format(title=title or "", snippet=snippet)
     raw_response = llm.call(
         base_url=llm_base_url, model=llm_model, prompt=prompt, max_tokens=64,
+        feature="newsletter-author",
     )
     candidate = raw_response.strip().strip(".").strip('"').strip("'")
     candidate = candidate.splitlines()[0].strip() if candidate else ""

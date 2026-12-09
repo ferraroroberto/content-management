@@ -45,6 +45,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
+from common.hub_client import hub_headers
 from common.runtime_files import write_text_at
 from tools.newsletter.topics import TOPICS
 from tools.newsletter.triage.score import MetaScore, ShadowPass, load_lessons
@@ -56,6 +57,7 @@ JEV_DECIDES = ("jev", "jev+legacy")   # engines whose Stage A answers are Jev's;
 DEFAULT_ENGINE = "legacy"
 DEFAULT_MODEL = "jev-latest"
 ROUTE = "/v1/systemone"
+HUB_FEATURE = "newsletter-triage-jev"
 NOT_EVALUATED = "not evaluated"
 DEFAULT_WORKERS = 6
 DEFAULT_TIMEOUT_S = 30
@@ -180,7 +182,7 @@ def evaluate(item: Dict[str, str], questions: Dict[str, Any], *, base_url: str, 
     post = (session or requests).post
     for attempt in (1, 2):
         try:
-            resp = post(url, json=body, timeout=timeout)
+            resp = post(url, json=body, headers=hub_headers(HUB_FEATURE), timeout=timeout)
         except requests.RequestException as exc:
             return JevMetaScore(error=f"hub unreachable ({type(exc).__name__})")
         if resp.status_code == 429 and attempt == 1:

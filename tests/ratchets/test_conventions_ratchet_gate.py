@@ -74,6 +74,7 @@ class WiringTests(unittest.TestCase):
                 "state-write",
                 "path-sep",
                 "launcher-tmp-ignored",
+                "hub-client-id",
             ],
         )
         self.assertTrue((REPO_ROOT / table["baseline"]).is_file())

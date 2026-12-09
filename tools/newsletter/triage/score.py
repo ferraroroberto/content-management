@@ -37,6 +37,7 @@ logger = logging.getLogger("newsletter_triage.score")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LLM_CACHE_PATH = REPO_ROOT / "results" / "newsletter" / "triage" / "llm_cache.json"
+HUB_FEATURE = "newsletter-triage"
 DEFAULT_LEGACY_BUDGET_S = 1200   # `jev+legacy`: the most the legacy shadow may run (a legacy pass is ~10–15 min)
 
 
@@ -319,7 +320,8 @@ def score_metadata(items: Sequence[Dict[str, str]], criteria: Dict[str, Any], *,
         usage: Dict[str, int] = {}
         t_call = time.monotonic()
         try:
-            text, usage = llm.call_with_usage(base_url=base_url, model=model, prompt=prompt, max_tokens=max_tokens,
+            text, usage = llm.call_with_usage(base_url=base_url, model=model, prompt=prompt, feature=HUB_FEATURE,
+                                              max_tokens=max_tokens,
                                               timeout=timeout)
             data = _parse_json(text)
         except Exception as exc:  # noqa: BLE001 — logged, stays unknown
@@ -454,7 +456,8 @@ def score_content(*, title: str, author: str, sender: str, domain: str, excerpt:
               f"\"summary\": \"one line, <= 25 words\", \"reason\": \"<= 15 words why it fits or not\"}}")
     cs = ContentScore()
     try:
-        text = llm.call(base_url=base_url, model=model, prompt=prompt, max_tokens=300, timeout=timeout)
+        text = llm.call(base_url=base_url, model=model, prompt=prompt, feature=HUB_FEATURE, max_tokens=300,
+                        timeout=timeout)
         data = _parse_json(text)
     except Exception as exc:  # noqa: BLE001
         cs.reason = f"llm-error:{type(exc).__name__}"

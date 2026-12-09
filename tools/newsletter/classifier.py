@@ -42,7 +42,8 @@ def classify(*, base_url: str, model: str, title: str, body_text: str,
     prompt = PROMPT_TEMPLATE.format(title=title or "", snippet=snippet)
     replies: List[str] = []
     for attempt in (1, 2):
-        raw = llm.call(base_url=base_url, model=model, prompt=prompt, max_tokens=32)
+        raw = llm.call(base_url=base_url, model=model, prompt=prompt, max_tokens=32,
+                       feature="newsletter-classify")
         replies.append(raw)
         topic = match_topic(raw)
         if topic is not None:

@@ -71,8 +71,8 @@ class _Session:
     def __init__(self, *responses: Any) -> None:
         self.responses, self.calls = list(responses), []
 
-    def post(self, url: str, json: Any = None, timeout: Any = None) -> _Resp:
-        self.calls.append({"url": url, "json": json})
+    def post(self, url: str, json: Any = None, headers: Any = None, timeout: Any = None) -> _Resp:
+        self.calls.append({"url": url, "json": json, "headers": headers})
         r = self.responses.pop(0) if len(self.responses) > 1 else self.responses[0]
         if isinstance(r, Exception):
             raise r
@@ -122,6 +122,7 @@ class TransportTests(unittest.TestCase):
         self.assertTrue(m.ok)
         self.assertEqual(s.calls[0]["url"], "http://127.0.0.1:8000/v1/systemone")
         self.assertEqual(s.calls[0]["json"]["model"], jx.DEFAULT_MODEL)
+        self.assertEqual(s.calls[0]["headers"], {"X-Client-Id": "content-management/newsletter-triage-jev"})
 
     def test_hub_error_is_its_own_state(self) -> None:
         s = _Session(_Resp(503, {"detail": "x", "hub_error": "typesafe_not_configured"}))

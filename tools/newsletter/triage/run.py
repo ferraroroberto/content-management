@@ -461,12 +461,13 @@ def _stage_a(stage_a: List[rk.Candidate], *, use_llm: bool, engine: str, cfg: Di
     ``_collect_legacy_shadow``."""
     out = _StageA(use_llm=use_llm)
     if out.use_llm and stage_a:
-        if not llm.health_check(base_url=base_url, model=model):
-            logger.error("❌ LLM hub unreachable at %s — producing a rule-only report", base_url)
+        if not llm.health_check(base_url=base_url, model=model, feature=sc.HUB_FEATURE):
+            logger.error("❌ LLM pre-flight failed at %s — producing a rule-only report", base_url)
             out.use_llm = False
         else:
             # key the cache by the model the hub serves *now*, so a repointed alias never replays old answers
-            stats["llm_model_served"] = llm_cache.use_version(model, llm.served_model(base_url=base_url, model=model))
+            stats["llm_model_served"] = llm_cache.use_version(model, llm.served_model(base_url=base_url, model=model,
+                                                                                  feature=sc.HUB_FEATURE))
             logger.info("🤖 %s is served as %s", model, stats["llm_model_served"])
     if out.use_llm and stage_a:
         items = [{"sender": c.sender_name, "label": c.label or c.url, "domain": c.domain,

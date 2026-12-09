@@ -212,8 +212,9 @@ def run_batch(*, write: bool, debug: bool = False) -> int:
     if not llm.health_check(
         base_url=archive_cfg["llm_hub_base_url"],
         model=archive_cfg["llm_model"],
+        feature="newsletter-archive",
     ):
-        logger.error("❌ LLM hub unreachable/unresponsive at %s — aborting "
+        logger.error("❌ LLM pre-flight failed at %s — aborting "
                      "before cache hydration", archive_cfg["llm_hub_base_url"])
         return 1
 
