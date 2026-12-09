@@ -16,7 +16,12 @@ from typing import Optional
 
 from anthropic import Anthropic
 
-from common.hub_client import ModelNotServed, hub_headers, listed_model_ids, require_served
+from common.hub_client import (
+    ModelNotServed,
+    hub_headers,
+    listed_model_ids,
+    require_served,
+)
 
 logger = logging.getLogger("newsletter_archive.llm")
 

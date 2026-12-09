@@ -197,6 +197,7 @@ content-management/                   # repo root
 │   └── doc_capture/                  # deterministic control-panel screenshot engine (README tour)
 ├── common/                           # code shared by two or more tools
 │   ├── atomic_write.py               # the one atomic file writer
+│   ├── hub_client.py                 # X-Client-Id header + served-model check for local LLM hub calls
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
 ├── src/                              # vendored modules plus one repo-owned helper
 │   ├── google_oauth/                 # vendored: shared-client Google consent, Gmail + Calendar, status
