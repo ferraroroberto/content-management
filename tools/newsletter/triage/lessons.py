@@ -113,7 +113,8 @@ def propose(run_id: int, *, model: Optional[str] = None, base_url: Optional[str]
     prompt = build_prompt(criteria, review.get("comment") or "", deltas)
     logger.info("🧠 distilling run %s (%s → %s) with %s — %d dropped, %d promoted, %d notes", run_id, start, end, model,
                 len(deltas["dropped"]), len(deltas["promoted"]), len(deltas["noted"]))
-    text = llm.call(base_url=base_url, model=model, prompt=prompt, max_tokens=600, timeout=180)
+    text = llm.call(base_url=base_url, model=model, prompt=prompt, max_tokens=600, timeout=180,
+                    feature="newsletter-triage-lessons")
     data = _parse_json(text)
     if data is None:
         logger.warning("⚠️ lessons reply for run %s did not parse as JSON — no notes stored", run_id)

@@ -14,18 +14,19 @@ import re
 from functools import lru_cache
 from typing import Optional
 
-import httpx
 from anthropic import Anthropic
+
+from common.hub_client import ModelNotServed, hub_headers, listed_model_ids, require_served
 
 logger = logging.getLogger("newsletter_archive.llm")
 
 
 @lru_cache(maxsize=None)
-def _client(base_url: str) -> Anthropic:
-    return Anthropic(api_key="local-dummy", base_url=base_url)
+def _client(base_url: str, feature: str) -> Anthropic:
+    return Anthropic(api_key="local-dummy", base_url=base_url, default_headers=hub_headers(feature))
 
 
-def call(*, base_url: str, model: str, prompt: str, max_tokens: int = 512,
+def call(*, base_url: str, model: str, prompt: str, feature: str, max_tokens: int = 512,
          timeout: int = 120, retries: int = 2) -> str:
     """Single-turn user → assistant round-trip. Returns the assistant text.
 
@@ -33,23 +34,27 @@ def call(*, base_url: str, model: str, prompt: str, max_tokens: int = 512,
     by the SDK's own backoff up to ``retries`` times before the error is
     re-raised — so one slow blip doesn't discard a fully-extracted article.
     """
-    text, _usage = call_with_usage(base_url=base_url, model=model, prompt=prompt,
+    text, _usage = call_with_usage(base_url=base_url, model=model, prompt=prompt, feature=feature,
                                    max_tokens=max_tokens, timeout=timeout, retries=retries)
     return text
 
 
-def call_with_usage(*, base_url: str, model: str, prompt: str | list,
+def call_with_usage(*, base_url: str, model: str, prompt: str | list, feature: str,
                     system: Optional[str] = None, max_tokens: int = 512,
                     timeout: int = 120, retries: int = 2) -> tuple[str, dict]:
     """Like :func:`call`, plus an optional system prompt, content blocks
     (``prompt`` may be a list, e.g. image + text) and the hub's token usage.
+
+    ``feature`` names the caller to the hub. A model the hub does not list raises
+    :class:`common.hub_client.ModelNotServed` before any generation call.
 
     Returns ``(text, usage)`` where ``usage`` carries ``input_tokens``,
     ``output_tokens`` and the two cache counters (0 when absent).
     """
     logger.debug("LLM call: model=%s max_tokens=%d prompt_chars=%d",
                  model, max_tokens, len(str(prompt)))
-    client = _client(base_url.rstrip("/"))
+    require_served(base_url, model, feature=feature)
+    client = _client(base_url.rstrip("/"), feature)
     kwargs: dict = {"model": model, "max_tokens": max_tokens,
                     "messages": [{"role": "user", "content": prompt}]}
     if system:
@@ -77,7 +82,7 @@ def _squash(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
-def served_model(*, base_url: str, model: str, timeout: int = 10) -> Optional[str]:
+def served_model(*, base_url: str, model: str, feature: str, timeout: int = 10) -> Optional[str]:
     """The concrete model id the hub currently serves for ``model`` (e.g. ``claude_haiku`` → ``claude-haiku-5-5``).
 
     The hub reports no alias → version mapping and echoes the alias in every response, but ``GET /v1/models``
@@ -89,9 +94,7 @@ def served_model(*, base_url: str, model: str, timeout: int = 10) -> Optional[st
     if re.search(r"-\d", model):
         return model
     try:
-        resp = httpx.get(f"{base_url.rstrip('/')}/v1/models", timeout=timeout)
-        resp.raise_for_status()
-        ids = [str(m.get("id", "")) for m in resp.json().get("data", []) if isinstance(m, dict)]
+        ids = listed_model_ids(base_url, feature=feature, timeout=timeout)
     except Exception as exc:  # noqa: BLE001 — unknown, not fatal
         logger.warning("⚠️ could not list hub models to resolve %r: %s", model, type(exc).__name__)
         return None
@@ -103,7 +106,7 @@ def served_model(*, base_url: str, model: str, timeout: int = 10) -> Optional[st
     return None
 
 
-def health_check(*, base_url: str, model: str, timeout: int = 30) -> bool:
+def health_check(*, base_url: str, model: str, feature: str, timeout: int = 30) -> bool:
     """Fast pre-flight probe of the LLM hub.
 
     Makes one tiny generation call so a dead or wedged hub fails in seconds
@@ -113,9 +116,11 @@ def health_check(*, base_url: str, model: str, timeout: int = 30) -> bool:
     try:
         text = call(
             base_url=base_url, model=model,
-            prompt="Reply with: ok", max_tokens=4,
+            prompt="Reply with: ok", feature=feature, max_tokens=4,
             timeout=timeout, retries=0,
         )
+    except ModelNotServed:
+        return False  # already logged, naming the model and the feature
     except Exception as exc:  # noqa: BLE001 — any failure means "not healthy"
         logger.error("❌ LLM hub health check failed: %s: %s",
                       type(exc).__name__, exc)

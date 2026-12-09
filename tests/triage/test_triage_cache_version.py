@@ -95,20 +95,20 @@ class ServedModelTests(unittest.TestCase):
         self.addCleanup(self.hub.close)
 
     def test_reads_the_version_behind_the_alias(self) -> None:
-        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_haiku"), "claude-haiku-5-5")
-        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_sonnet"), "claude-sonnet-5-5")
+        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_haiku", feature="test"), "claude-haiku-5-5")
+        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_sonnet", feature="test"), "claude-sonnet-5-5")
         self.hub.models = MODELS_OLD
-        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_haiku"), "claude-haiku-4-5")
+        self.assertEqual(llm.served_model(base_url=self.hub.url, model="claude_haiku", feature="test"), "claude-haiku-4-5")
 
     def test_a_versioned_id_is_its_own_version_without_asking_the_hub(self) -> None:
-        self.assertEqual(llm.served_model(base_url="http://127.0.0.1:1", model="claude-haiku-4-5"),
+        self.assertEqual(llm.served_model(base_url="http://127.0.0.1:1", model="claude-haiku-4-5", feature="test"),
                          "claude-haiku-4-5")
 
     def test_unknown_when_it_cannot_be_established(self) -> None:
-        self.assertIsNone(llm.served_model(base_url=self.hub.url, model="not_a_model"))
+        self.assertIsNone(llm.served_model(base_url=self.hub.url, model="not_a_model", feature="test"))
         self.hub.models = ["claude_haiku", "gemini_pro"]          # the next id doesn't extend the alias
-        self.assertIsNone(llm.served_model(base_url=self.hub.url, model="claude_haiku"))
-        self.assertIsNone(llm.served_model(base_url="http://127.0.0.1:1", model="claude_haiku", timeout=2))
+        self.assertIsNone(llm.served_model(base_url=self.hub.url, model="claude_haiku", feature="test"))
+        self.assertIsNone(llm.served_model(base_url="http://127.0.0.1:1", model="claude_haiku", feature="test", timeout=2))
 
 
 class RescoreCacheTests(unittest.TestCase):

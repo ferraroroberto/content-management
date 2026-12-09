@@ -24,7 +24,7 @@ def ask(cfg: dict, rec: StageRecord, role: str, prompt: str | list, *,
     model = cfg["models"][role]
     t0 = time.perf_counter()
     text, usage = call_with_usage(base_url=cfg["llm_hub_base_url"], model=model, prompt=prompt,
-                                  system=system, max_tokens=max_tokens, timeout=timeout)
+                                  system=system, max_tokens=max_tokens, timeout=timeout, feature="podcast")
     elapsed = time.perf_counter() - t0
     if not any(usage.values()):
         # The hub reports no usage for some backends (Gemini): record a

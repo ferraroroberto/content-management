@@ -66,6 +66,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from common.hub_client import hub_headers
 from common.runtime_files import ensure_folder, write_text_at
 from config.console import force_utf8_stdio  # noqa: E402
 from config.loader import load_block  # noqa: E402
@@ -84,6 +85,7 @@ BUCKETS: Tuple[Tuple[str, float, float], ...] = (("<0.5", 0.0, 0.5), ("0.5–0.7
                                                  ("≥0.9", 0.9, 1.01))
 THRESHOLDS = (0.7, 0.9)
 RING_POLL_S = 3.0
+HUB_FEATURE = "newsletter-jev-pilot"
 
 _EN = {"the", "and", "of", "to", "in", "for", "is", "how", "why", "what", "your", "with", "you", "on", "a", "are"}
 _OTHER = {"el", "la", "los", "las", "de", "del", "y", "que", "en", "para", "con", "por", "una", "un", "il", "di",
@@ -212,7 +214,7 @@ class RingRecorder:
 
     def _poll(self) -> None:
         try:
-            recs = pooled_request("GET", self.url, timeout=5).json().get("requests", [])
+            recs = pooled_request("GET", self.url, headers=hub_headers(HUB_FEATURE), timeout=5).json().get("requests", [])
         except (requests.RequestException, ValueError):
             self.polls_failed += 1
             return
@@ -241,7 +243,8 @@ class RingRecorder:
 
 def hub_counters(base_url: str) -> Dict[str, Dict[str, Any]]:
     try:
-        rows = pooled_request("GET", base_url.rstrip("/") + "/admin/api/hub/counters", timeout=5).json().get("counters", [])
+        url = base_url.rstrip("/") + "/admin/api/hub/counters"
+        rows = pooled_request("GET", url, headers=hub_headers(HUB_FEATURE), timeout=5).json().get("counters", [])
     except (requests.RequestException, ValueError):
         return {}
     return {r["key"]: r for r in rows}
@@ -418,8 +421,8 @@ def capture_requests(items: Sequence[Dict[str, Any]], criteria: Dict[str, Any], 
     prompt, max_tokens = sc.meta_request(sc._criteria_brief(criteria), chunk)
     t0 = time.monotonic()
     try:
-        text, usage = llm.call_with_usage(base_url=base_url, model=legacy_model, prompt=prompt, max_tokens=max_tokens,
-                                          timeout=180)
+        text, usage = llm.call_with_usage(base_url=base_url, model=legacy_model, prompt=prompt, feature=HUB_FEATURE,
+                                          max_tokens=max_tokens, timeout=180)
         resp: Dict[str, Any] = {"text": text, "usage": usage}
     except Exception as exc:  # noqa: BLE001 — a capture failure is recorded, never fatal
         resp = {"error": type(exc).__name__}
@@ -430,7 +433,8 @@ def capture_requests(items: Sequence[Dict[str, Any]], criteria: Dict[str, Any], 
     body = {"model": jev_model, "state": jx.build_state(items[0]["input"]), "questions": jx.build_questions(criteria)}
     t0 = time.monotonic()
     try:
-        r = pooled_request("POST", base_url.rstrip("/") + jx.ROUTE, json=body, timeout=jx.DEFAULT_TIMEOUT_S)
+        r = pooled_request("POST", base_url.rstrip("/") + jx.ROUTE, json=body, headers=hub_headers(HUB_FEATURE),
+                           timeout=jx.DEFAULT_TIMEOUT_S)
         jresp: Dict[str, Any] = {"status": r.status_code, "body": r.json()}
     except (requests.RequestException, ValueError) as exc:
         jresp = {"error": type(exc).__name__}

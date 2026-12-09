@@ -25,10 +25,12 @@ from pathlib import Path
 from typing import Optional
 
 from common.atomic_write import atomic_write_text
+from common.hub_client import ModelNotServed, hub_headers, require_served
 
 logger = logging.getLogger("engagement.classify.llm_fallback")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+HUB_FEATURE = "engagement-classify"
 # ---------- Config ----------
 
 def is_enabled(cfg: Optional[dict] = None) -> bool:
@@ -60,6 +62,7 @@ def _client():
     return Anthropic(
         api_key="local-dummy",
         base_url=cfg["base_url"],
+        default_headers=hub_headers(HUB_FEATURE),
         timeout=float(cfg["timeout_seconds"]),
     )
 
@@ -192,6 +195,11 @@ def classify_one(comment: dict, rules_reasons: Optional[list[dict]] = None) -> O
     if hit:
         logger.debug("💾 llm cache hit %s", key[:8])
         return hit
+
+    try:
+        require_served(cfg["base_url"], cfg["model"], feature=HUB_FEATURE)
+    except ModelNotServed:
+        return None  # logged once per run by require_served; the row stays unknown
 
     try:
         msg = _client().messages.create(

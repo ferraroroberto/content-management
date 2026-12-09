@@ -185,7 +185,7 @@ exclude  = ["src/google_oauth/**", "src/google_connection_routes.py"]
 [conventions_ratchet]
 enabled  = true
 baseline = ".ratchets/conventions.json"
-rules = ["no-window", "logging-not-print", "no-drive-path", "subprocess-timeout", "browser-per-iteration", "state-literal", "state-set-repeat", "state-write", "path-sep", "launcher-tmp-ignored"]
+rules = ["no-window", "logging-not-print", "no-drive-path", "subprocess-timeout", "browser-per-iteration", "state-literal", "state-set-repeat", "state-write", "path-sep", "launcher-tmp-ignored", "hub-client-id"]
 # the default print_paths (app/, src/) would skip every tool package
 print_paths = ["tools/", "config/"]
 
