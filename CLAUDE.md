@@ -22,16 +22,23 @@ video capture, and a recorder + self-healing scheduler layer — metrics and
 pipeline state live in Postgres/Supabase, synced to Notion where relevant.
 See `README.md` for setup, layout, and usage.
 
-Ratchets gate the pre-ship run. [`docs/verification-gates.md`](docs/verification-gates.md) is the one list of them, in run order, with what each checks. Each is `scripts/<name>_ratchet_gate.py` running the vendored `scripts/<name>_ratchet.py` (byte-for-byte from project-scaffolding; re-vendor with `/propagate-vendored <name>_ratchet`, never edit), with a baseline `.<name>-ratchet-baseline.json` (hyphenated name) and a `[<name>_ratchet]` table in `.fleet.toml`. The notes below cover the ones that need guidance beyond that doc. Burn a baseline down with `--update-baseline`; only `--allow-additions` adds. Exit 3 (could not measure, read or parse) is NOT CONFIRMED and fails.
+## Gate ratchets
 
-- **Structure:** size caps (1,000-line file, 100-line function, 40-module directory) and the root-folder check against `shape` plus `extra_roots` in `.fleet.toml`. The baselined giants are recorded at their real size, never excluded: they cannot grow, so new code goes in an existing tool package, and a new test in its domain's subfolder of `tests/` (see `docs/layout.md`). A new tool is a package under `tools/` with a line in `docs/layout.md`.
-- **Instruction:** lints the instruction files (`CLAUDE.md`, `AGENTS.md`, the skills); reword a hit away rather than baselining it. Rules and caps: `docs/verification-gates.md`.
-- **Doc references:** a dangling repo path, `python -m` module or relative link in `README.md`, `CLAUDE.md` or `docs/` fails. Fix the reference or drop it rather than baselining it; a path named on purpose goes in `allow_refs`.
-- **Dead code:** a new function, class or method nobody references fails; delete it or call it rather than baselining it. A real entry point the rules miss goes in `entry_decorators` or `allow`.
-- **Conventions:** re-vendor with `/propagate-vendored conventions_ratchet` (it carries `conventions_readers` and `conventions_state`). Fails when a file's hits for `no-window`, `logging-not-print`, `no-drive-path`, `subprocess-timeout` (a blocking `subprocess.run`/`call`/`check_*` with no `timeout=`), `state-literal`, `path-sep` (regex-parsed text joined onto a path without normalising its backslashes), `hub-client-id` (a hub call or client with no `X-Client-Id`; use `common/hub_client.py`), `state-set-repeat` or `state-write` (implicit-state-machine suspects) rise above the baseline, or when `.gitignore` leaves `.launcher-tmp/` unignored (`launcher-tmp-ignored`). Only the state rules carry baselined hits. Follow the convention, or keep a reasoned `# <rule>-exempt: <reason>` marker on the call. A new `print` in library code goes through `logging`.
-- **Request budget:** re-vendor with `/propagate-vendored request_budget_ratchet,request_timing,poll`. Fails when a file's hits for a rule rise above the baseline: `fixed-rate-poll` and `poll-floor` (browser), `unwatched-loop`, `scan-per-request`, `default-pool`, `timing-middleware`. The baseline is debt to burn down, never raised. A new browser poll uses the vendored `poll` helper; a background loop that must run unviewed is declared in `[[request_budget.loops]]` with its reason.
-- **Runtime write:** re-vendor with `/propagate-vendored runtime_write_ratchet,runtime_write_resolve` (the script has a sibling `scripts/runtime_write_resolve.py`). Fails when a file's count of write targets resolving under a code folder rises above the baseline; its `--snapshot`/`--probe` pair brackets the test runs and fails on any file they leave under a code folder. Runtime output goes under `data/` or the runtime root. Exit 3 also covers a new target it cannot resolve.
+Each is `scripts/<name>_ratchet_gate.py` running the vendored script, configured in its `.fleet.toml` table; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
 
+- `[static_ratchet]`: `docs/static-ratchet.md`.
+- `[comment_ratchet]`: `docs/comment-ratchet.md`.
+- `[docs_ratchet]`: `docs/docs-ratchet.md`.
+- `[structure_ratchet]`: `docs/structure-ratchet.md`. The baselined giants cannot grow, so new code goes in an existing tool package and a new test in its domain's subfolder of `tests/`; a new tool is a package under `tools/` (`docs/layout.md`).
+- `[instruction_ratchet]`: `docs/instruction-ratchet.md`.
+- `[doc_refs_ratchet]`: `docs/doc-refs-ratchet.md`.
+- `[dead_code_ratchet]`: `docs/dead-code-ratchet.md`.
+- `[conventions_ratchet]`: `docs/conventions-ratchet.md`. A hub call uses `common/hub_client.py`; only the state rules carry baselined hits.
+- `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`. Runtime output goes under `data/` or the runtime root.
+- `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
+- `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`.
+- `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.
+- `[glossary_ratchet]`: `docs/glossary-ratchet.md`.
 ## Restart the control panel
 
 After a merge that the running panel should serve, run this from the primary checkout:
