@@ -51,10 +51,9 @@ not look like a bot" rule in `~/.claude/CLAUDE.md` reinforces it.
 
 ### Twitter / X
 
-* **Follower count:** exact value is in a tooltip that appears when you hover the `verified_followers` (or `followers`) link. Match the link by `role + text` (`get_by_role("link").filter(has_text=re.compile(r"\bFollowers\b"))`) — **never** by literal href, because X's DOM uses the canonical-case `/FerraroRoberto/...` regardless of the lowercase username in config. Hover, wait ~1.5s, read `[role='tooltip']`. Falls back to `parse_short_int("17.5K")` from the link text.
-* **Like-button testid swap:** when the logged-in user has already liked their own tweet, X swaps `data-testid="like"` to `data-testid="unlike"` (toggle semantics). Same for `retweet` → `unretweet`. Always match both: `[data-testid='like'], [data-testid='unlike']`. Aria-label format is `"15 Likes. Liked"` (count first, then state).
+* **Follower count:** exact value is in a tooltip that appears when you hover the `verified_followers` (or `followers`) link. Match the link by `role + text` (`get_by_role("link").filter(has_text=re.compile(r"\bFollowers\b"))`) — **never** by literal href, because X's DOM uses the canonical-case `/FerraroRoberto/...` regardless of the lowercase username in config. The tooltip is a `[data-base-ui-portal]` with no tooltip role, so pick the portal whose text is only a number. The link is visible before X listens for the hover, so retry it, moving the pointer away between attempts. Without a tooltip the scraper takes the link text (`"17.5K"`, rounded) and logs a warning.
+* **No `data-testid` hooks:** the profile page carries none on its articles or buttons, so post selectors rest on `aria-label`. Each action button's label opens with its count, zeros included, whatever its toggle state: `"3 Replies. Reply"`, `"1 repost. Repost"`, `"15 Likes. Liked"`. A post whose three counts cannot all be read is skipped, never saved as 0; if no post is readable the scrape raises `ScrapeError`. `tests/twitter/test_twitter_profile_dom.py` holds the markup fixtures.
 * **Posts:** `<article>` elements. Filter to own tweets by requiring the in-article status link's path to start with `/<handle>/` (case-insensitive) — otherwise replies / quoted-tweets-of-others get included. Status ID is a Twitter snowflake (epoch 2010-11-04, `id >> 22 + 1288834974657 = ms_since_unix_epoch`).
-* **Reply count:** `data-testid="reply"` button (no `unreply` variant).
 * **Video detection:** `<video>` element inside the article.
 
 ### Instagram

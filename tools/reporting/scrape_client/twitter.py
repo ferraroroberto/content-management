@@ -4,7 +4,8 @@ Reuses ``tools/planning/twitter`` persistent profile via ``TwitterSession``.
 
 Profile page: ``https://x.com/<handle>``
   → exact follower count from the tooltip that appears when hovering the
-    abbreviated "17.5K Followers" link.
+    abbreviated "17.5K Followers" link; the rounded link text, with a warning,
+    when no tooltip appears.
 
 Posts page: same URL (the profile's Posts tab is the default landing).
   → up to ~15 own tweets (replies / retweets of others are filtered out by
@@ -12,9 +13,9 @@ Posts page: same URL (the profile's Posts tab is the default landing).
     * ``post_id``     full ``https://x.com/<handle>/status/<id>`` URL.
     * ``posted_at``   decoded from the status id snowflake.
     * ``is_video``    presence of a ``<video>`` element inside the article.
-    * ``num_likes``   ``data-testid="like"`` button text.
-    * ``num_comments`` ``data-testid="reply"`` button text.
-    * ``num_reshares`` ``data-testid="retweet"`` button text.
+    * ``num_likes`` / ``num_comments`` / ``num_reshares`` — the count that opens
+      each action button's ``aria-label``. A post whose three counts cannot all
+      be read is skipped, never saved as 0.
 """
 
 from __future__ import annotations
@@ -46,6 +47,20 @@ _STATUS_PATH_RE = re.compile(r"^/([^/]+)/status/(\d+)")
 MAX_POSTS = 15
 SCROLLS = 8
 SCROLL_PAUSE_MS = 1500
+TOOLTIP_WAIT_MS = 3000
+TOOLTIP_ATTEMPTS = 4
+_EXACT_COUNT_RE = re.compile(r"^\s*\d[\d,.\s]*$")
+# The count leads the label whatever the button's toggle state: "3 Replies. Reply",
+# "1 repost. Repost", "15 Likes. Liked". An abbreviated "1.2K Likes" deliberately
+# does not match, so it reads as unreadable rather than as 1.
+_COUNT_LABEL_RES = {
+    field: re.compile(rf"^\s*(\d(?:[\d,.\s]*\d)?)\s+{noun}\.", re.IGNORECASE)
+    for field, noun in (
+        ("num_likes", "likes?"),
+        ("num_comments", "repl(?:y|ies)"),
+        ("num_reshares", "reposts?"),
+    )
+}
 
 
 def _get_handle() -> str:
@@ -95,30 +110,21 @@ def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
                 s.screenshot_failure(f"{target_date}-twitter-no-followers-link")
                 raise ScrapeError(f"Could not find followers link on {url}")
 
-        # Hover to summon the exact-count tooltip.
-        try:
-            followers_link.hover()
-            s.page.wait_for_timeout(1500)
-        except Exception as err:
-            logger.warning("⚠️ Hover on followers link failed: %s", err)
-
-        # The tooltip text contains the exact number, e.g. "17,527".
-        tooltip_text = ""
-        for sel in (
-            "[role='tooltip']",
-            "div[data-testid='HoverCard']",
-            "div[id*='popover']",
-        ):
+        # Hover to summon the exact-count tooltip, e.g. "17,527". X renders it in a
+        # portal with no tooltip role, so it is picked by holding only a number.
+        tooltip = s.page.locator("[data-base-ui-portal], [role='tooltip']").filter(has_text=_EXACT_COUNT_RE)
+        num = None
+        for attempt in range(1, TOOLTIP_ATTEMPTS + 1):
             try:
-                loc = s.page.locator(sel).first
-                if loc.count() > 0 and loc.is_visible():
-                    tooltip_text = loc.inner_text(timeout=2000) or ""
-                    if tooltip_text:
-                        break
-            except Exception:
-                continue
-
-        num = parse_int(tooltip_text) if tooltip_text else None
+                # The link is visible before X listens for the hover, and a repeat
+                # hover only counts once the pointer has left.
+                s.page.mouse.move(0, 0)
+                followers_link.hover()
+                tooltip.first.wait_for(state="attached", timeout=TOOLTIP_WAIT_MS)
+                num = parse_int(tooltip.first.inner_text(timeout=2000))
+                break
+            except Exception as err:
+                logger.debug("No exact-count tooltip, attempt %d: %s", attempt, err)
 
         # Fallback to the abbreviated link text ("17.5K").
         if num is None:
@@ -127,6 +133,8 @@ def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
             except Exception:
                 link_text = ""
             num = parse_short_int(link_text.split()[0] if link_text else None)
+            if num is not None:
+                logger.warning("⚠️ Twitter: no exact-count tooltip, using the link text (rounded above 9,999)")
 
         if num is None:
             s.screenshot_failure(f"{target_date}-twitter-followers-unparsed")
@@ -136,30 +144,23 @@ def fetch_profile(target_date: Optional[str] = None) -> Optional[dict]:
         return {"num_followers": num}
 
 
-def _extract_count(article, testid: str) -> Optional[int]:
-    """Read the integer count next to the engagement button identified by ``data-testid``.
-
-    When the logged-in user has already liked / retweeted their own post, X
-    swaps the testid from ``like``→``unlike`` / ``retweet``→``unretweet`` (the
-    button now toggles "off" the action). We accept either form. The
-    ``aria-label`` on the button always carries the count, e.g.
-    ``"15 Likes. Liked"`` or ``"1 repost. Repost"``.
-    """
+def _extract_counts(article) -> Optional[dict[str, int]]:
+    """Return the article's three engagement counts, or None unless all three can be read."""
     try:
-        btn = article.locator(f"[data-testid='{testid}'], [data-testid='un{testid}']").first
-        if btn.count() == 0:
-            return None
-        aria = btn.get_attribute("aria-label") or ""
-        m = re.search(r"([\d][\d,. ]*)", aria)
-        if m:
-            v = parse_int(m.group(1))
-            if v is not None:
-                return v
-        txt = btn.inner_text(timeout=1500) or ""
-        return parse_int(txt) or 0
+        labels = article.locator("button[aria-label]").evaluate_all(
+            "buttons => buttons.map(b => b.getAttribute('aria-label'))"
+        )
     except Exception as err:
-        logger.debug("Could not read %s count: %s", testid, err)
+        logger.debug("Could not read action-button labels: %s", err)
         return None
+    counts: dict[str, int] = {}
+    for field, pattern in _COUNT_LABEL_RES.items():
+        match = next(filter(None, map(pattern.match, labels)), None)
+        value = parse_int(match.group(1)) if match else None
+        if value is None:
+            return None
+        counts[field] = value
+    return counts
 
 
 def _article_status_url(article, handle: str) -> Optional[tuple[str, str]]:
@@ -205,6 +206,7 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
 
         posts: list[dict] = []
         seen_ids: set[str] = set()
+        unreadable_ids: set[str] = set()
 
         for scroll_iter in range(SCROLLS + 1):
             articles = s.page.locator("article")
@@ -219,11 +221,12 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
                 post_url, status_id = resolved
                 if status_id in seen_ids:
                     continue
+                counts = _extract_counts(art)
+                if counts is None:
+                    # Not marked seen: a later scroll pass reads it again.
+                    unreadable_ids.add(status_id)
+                    continue
                 seen_ids.add(status_id)
-
-                num_likes = _extract_count(art, "like") or 0
-                num_comments = _extract_count(art, "reply") or 0
-                num_reshares = _extract_count(art, "retweet") or 0
                 try:
                     is_video = 1 if art.locator("video").count() > 0 else 0
                 except Exception:
@@ -233,21 +236,28 @@ def fetch_posts(target_date: Optional[str] = None) -> Optional[dict]:
                     "post_id": post_url,
                     "posted_at": snowflake_to_iso_date(status_id),
                     "is_video": is_video,
-                    "num_likes": num_likes,
-                    "num_comments": num_comments,
-                    "num_reshares": num_reshares,
+                    **counts,
                 }
                 posts.append(record)
                 logger.debug(
                     "📌 Twitter post %s — posted_at=%s video=%d likes=%d comments=%d reshares=%d",
-                    status_id, record["posted_at"], is_video,
-                    num_likes, num_comments, num_reshares,
+                    status_id, record["posted_at"], is_video, *counts.values(),
                 )
 
             if len(posts) >= MAX_POSTS:
                 break
             s.page.mouse.wheel(0, 4000)
             s.page.wait_for_timeout(SCROLL_PAUSE_MS)
+
+        skipped = len(unreadable_ids - seen_ids)
+        if skipped:
+            logger.warning("⚠️ Twitter: %d post(s) skipped, counts unreadable", skipped)
+        if not posts and skipped:
+            s.screenshot_failure(f"{target_date}-twitter-counts-unreadable")
+            raise ScrapeError(
+                f"Twitter: no post had a readable reply, repost and like count on {url} — "
+                "X's action-button labels have likely changed."
+            )
 
         if not posts:
             s.screenshot_failure(f"{target_date}-twitter-no-own-posts")
