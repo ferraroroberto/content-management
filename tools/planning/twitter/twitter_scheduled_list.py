@@ -28,7 +28,7 @@ logger = logging.getLogger("twitter_scheduled_list")
 SCHEDULED_LIST_URL = "https://x.com/compose/post/unsent/scheduled"
 # X keeps other dialogs mounted, so the list is the one whose Scheduled tab is selected.
 _SELECTED_TAB = 'a[href="/compose/post/unsent/scheduled"][aria-selected="true"]'
-_ENTRY = '[data-testid="unsentTweet"]'
+_ENTRY = '[data-testid="unsentTweet"], div:has(> div svg[data-icon="icon-calendar-schedule"])'
 
 #: How long the first entry may take to render.
 LIST_RENDER_TIMEOUT_MS = 15000
@@ -45,7 +45,13 @@ els => els.map(el => {
   const read = n => !n ? '' : n.nodeType === 3 ? n.textContent
     : n.nodeName === 'IMG' ? (n.alt || '') : n.nodeName === 'BR' ? ' '
     : Array.from(n.childNodes, read).join('');
-  return [el.textContent, read(el.querySelector('[data-testid="tweetText"]'))];
+  const tweetText = el.querySelector('[data-testid="tweetText"]');
+  if (tweetText) return [el.textContent, read(tweetText)];
+  const body = Array.from(el.children)
+    .filter(c => !c.querySelector('svg[data-icon="icon-calendar-schedule"]'))
+    .map(read)
+    .join(' ');
+  return [el.textContent, body];
 })
 """
 

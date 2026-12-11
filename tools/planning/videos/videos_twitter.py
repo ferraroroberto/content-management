@@ -33,6 +33,7 @@ from tools.planning.twitter.twitter_composer import (  # noqa: E402
     click_schedule_toolbar,
     close_schedule_modal,
     dismiss_blocking_modals,
+    primary_action_button_enabled,
     set_schedule_modal,
     type_caption,
     upload_image,
@@ -53,33 +54,8 @@ logger = logging.getLogger("videos_twitter")
 
 
 def _primary_button_enabled(page) -> Optional[bool]:
-    """Tri-state for X's composer primary action button.
-
-    Returns True if enabled, False if present-but-disabled, None if not found.
-    X keeps this button (``tweetButton``) disabled while an attached video is
-    still uploading / processing and re-enables it once the clip is ready (we
-    always type a caption first, so a disabled button after attaching media
-    means the upload is still in flight, not an empty composer).
-
-    Scoped to the composer ``[role="dialog"]`` on purpose: the home timeline's
-    inline composer (``tweetButtonInline``, outside any dialog) is always present
-    and permanently disabled because it's empty. An unscoped ``.last`` selector
-    picks *that* button and so never sees the real, enabled Schedule button —
-    the actual root cause of the "X never schedules the video" hang. Confirmed live: the in-dialog ``tweetButton`` enables ~8 s
-    after the upload's STATUS=succeeded while the inline one stays disabled.
-    """
-    loc = page.locator(
-        '[role="dialog"] [data-testid="tweetButton"], '
-        '[role="dialog"] [data-testid="tweetButtonInline"]'
-    ).last
-    try:
-        if not loc.count():
-            return None
-        aria = loc.get_attribute("aria-disabled")
-        dis = loc.get_attribute("disabled")
-        return aria in (None, "false") and dis is None
-    except Exception:
-        return None
+    """Tri-state for X's composer primary action button (delegates to twitter_composer)."""
+    return primary_action_button_enabled(page)
 
 
 def _video_upload_in_progress(page) -> bool:

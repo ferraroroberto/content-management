@@ -96,16 +96,16 @@ successful live run).
 
 | Step | Selector | Notes |
 |------|----------|-------|
-| Open composer | `[data-testid="SideNav_NewTweet_Button"]` | Side-rail Post button; opens a clean modal. |
-| Caption textarea | `[role="dialog"] [data-testid="tweetTextarea_0"]` | Lexical editor — type via `keyboard.type(...)`, not `.fill()`. |
-| Image upload | `input[data-testid="fileInput"]` | Pre-mounted by X — `set_input_files(path)` works directly. |
-| Attachment preview | `[data-testid="attachments"]` | Wait for this to appear before continuing. |
-| Schedule toolbar icon | `button[data-testid="scheduleOption"]` | Tooltip "Schedule"; opens the date/time modal. |
-| Date / time selects | `[role="dialog"] select` (positional) | Six native `<select>` in fixed order: Month (value=1..12) / Day / Year / Hour (value=1..12) / Minute (value=0..59) / AM-PM (value="AM"/"PM"). |
-| Confirm | `[data-testid="scheduledConfirmationPrimaryAction"]` | Returns to composer; primary action button now reads "Schedule". |
-| Final schedule action | `[data-testid="tweetButton"]` (with `.last` qualifier) | Submits; composer closes back to feed. |
+| Open composer | `a[href="/compose/post"]` (fallback: `[data-testid="SideNav_NewTweet_Button"]`) | Side-rail Post link; opens a clean modal. |
+| Caption textarea | `[role="dialog"] textarea` (fallback: `[role="dialog"] [data-testid="tweetTextarea_0"]`) | Native `<textarea aria-label="What's happening?">` or legacy Lexical — click then `keyboard.type(...)`. |
+| Image / video upload | `[role="dialog"] input[type="file"]` (fallback: `input[data-testid="fileInput"]`) | Pre-mounted inside the composer dialog — `set_input_files(path)` works directly. |
+| Attachment preview | `[role="dialog"] img[src^="blob:"]`, `[role="dialog"] video`, `[data-testid="attachments"]` | Wait for this to appear before continuing. |
+| Schedule toolbar icon | `[role="dialog"] button[aria-label="Schedule post" i]` (fallback: `button[data-testid="scheduleOption"]`) | Opens the date/time Schedule popover. |
+| Date / time picker | `[role="dialog"]` holding `input[type="time"]` + `button[aria-label="<Weekday>, <Month> <D>, <YYYY>"]` (fallback: 6 positional `<select>`s) | Calendar popover navigates months via `Next month` / `Previous month` and sets 24 h `HH:MM` via native `<input type="time">`. |
+| Confirm | Schedule dialog's `CONFIRM_BTN_RE` (`Schedule` or `Confirm`, fallback `[data-testid="scheduledConfirmationPrimaryAction"]`) | Scoped to the schedule popover; returns to composer with `"Will send on …"` banner and flips composer primary button to `Schedule`. |
+| Final schedule action | `[role="dialog"]` `FINAL_SCHEDULE_BTN_RE` (`^schedule$`, fallback `[data-testid="tweetButton"]`) | Submits; modal composer closes back to feed. |
 | Scheduled list | `[role="dialog"]` holding `a[href="/compose/post/unsent/scheduled"][aria-selected="true"]` | Other dialogs stay mounted behind it. |
-| Scheduled-list entry | `[data-testid="unsentTweet"]` | Header "Will send on Sat, Dec 12, 2026 at 3:00 PM" in local time; text in `[data-testid="tweetText"]`, emoji drawn as `img[alt]`. |
+| Scheduled-list entry | `[data-testid="unsentTweet"]` or `div:has(> div svg[data-icon="icon-calendar-schedule"])` | Header "Will send on Sat, Dec 12, 2026 at 3:00 PM" in local time; emoji drawn as `img[alt]`. |
 | Modal-only dismissal scope | `[role="dialog"]` | Always scope dismissals to dialogs — page-wide `^close$` hits the side-rail Close button. |
 
 ---

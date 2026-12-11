@@ -46,6 +46,9 @@ from tools.planning.twitter.twitter_labels import (
     DISCARD_BTN_RES,
     DISMISS_DIALOG_BTN_RES,
     FINAL_SCHEDULE_BTN_RE,
+    NEXT_MONTH_BTN_RE,
+    PREV_MONTH_BTN_RE,
+    PRIMARY_ACTION_BTN_RE,
     SCHEDULE_TOOLBAR_BTN_RE,
 )
 
@@ -98,11 +101,12 @@ def click_compose_area(page: Page) -> None:
         click_until_effect(
             page,
             [
+                ("side-rail compose link", page.locator('a[href="/compose/post"]')),
                 ("side-rail testid", page.locator('[data-testid="SideNav_NewTweet_Button"]')),
                 ("side-rail anchor", page.locator('a[data-testid="SideNav_NewTweet_Button"]')),
                 ("aria Post button", page.locator('[aria-label="Post" i][role="button"]')),
             ],
-            effect=page.locator('[role="dialog"] [data-testid="tweetTextarea_0"]'),
+            effect=page.locator('[role="dialog"] textarea, [role="dialog"] [data-testid="tweetTextarea_0"]'),
             label="X compose modal",
         )
         return
@@ -113,7 +117,10 @@ def click_compose_area(page: Page) -> None:
     # because it can carry stale draft state between sessions.
     ta = wait_for_first_ready(
         page,
-        [("inline textarea", page.locator('[data-testid="tweetTextarea_0"]'))],
+        [
+            ("inline textarea", page.locator('textarea[aria-label*="What\'s happening" i]')),
+            ("legacy inline textarea", page.locator('[data-testid="tweetTextarea_0"]')),
+        ],
         label="X inline composer",
         timeout_ms=4000,
     )
@@ -125,17 +132,38 @@ def click_compose_area(page: Page) -> None:
     logger.debug("📝 Clicked inline composer area (fallback).")
 
 
+def _first_present(page: Page, *selectors: str):
+    """Return the first locator in priority order that matches at least one element.
+
+    CSS comma-lists match in DOM order rather than selector order, so a
+    page-wide inline fallback earlier in ``<body>`` would beat a modal selector
+    appended at the end of ``<body>``. Checking each selector in order keeps
+    modal controls strictly ahead of inline fallbacks.
+    """
+    for sel in selectors:
+        loc = page.locator(sel).first
+        if loc.count():
+            return loc
+    return page.locator(selectors[0]).first
+
+
 def type_caption(page: Page, caption: str) -> None:
-    """Type into the active composer textarea (Lexical editor)."""
+    """Type into the active composer textarea (native textarea or Lexical)."""
     if not caption:
         return
-    ta = page.locator('[data-testid="tweetTextarea_0"]').first
+    ta = _first_present(
+        page,
+        '[role="dialog"] textarea',
+        '[role="dialog"] [data-testid="tweetTextarea_0"]',
+        '[data-testid="tweetTextarea_0"]',
+        'textarea[aria-label*="What\'s happening" i]',
+    )
     try:
         ta.click(timeout=4000)
         page.wait_for_timeout(FIELD_FOCUS_MS)
     except Exception:
         pass
-    # Lexical ignores .fill(); type via keyboard so onChange fires.
+    # Keyboard typing fires input/onChange handlers on both native textarea and Lexical.
     page.keyboard.type(caption, delay=4)
     page.wait_for_timeout(FILL_COMMIT_MS)
     _dismiss_mention_typeahead(page)
@@ -217,35 +245,39 @@ def _click_through_cover(
 
 
 def upload_image(page: Page, path: Path) -> None:
-    """Upload a single image. X pre-mounts an input[type=file]
-    [data-testid='fileInput']. Use it directly when present; otherwise fall
-    back to expect_file_chooser around the photo toolbar button.
-    """
-    file_input = page.locator('input[data-testid="fileInput"]').first
+    """Upload a single image or video through the composer's file input."""
+    file_input = _first_present(
+        page,
+        '[role="dialog"] input[type="file"]',
+        'input[data-testid="fileInput"]',
+        'input[type="file"]',
+    )
     try:
         if file_input.count():
             file_input.set_input_files(str(path))
-            logger.debug("📤 Uploaded %s via fileInput.", path.name)
+            logger.debug("📤 Uploaded %s via file input.", path.name)
         else:
             raise RuntimeError("no fileInput")
     except Exception:
-        # Fallback: click the photo button and intercept the FileChooser.
-        photo_btn = page.locator(
-            'button[data-testid="fileButton"], '
-            'div[role="button"][aria-label="Media" i], '
-            'div[role="button"][aria-label*="photo" i]'
-        ).first
+        # Fallback: click the media button and intercept the FileChooser.
+        photo_btn = _first_present(
+            page,
+            '[role="dialog"] button[aria-label="Add media" i]',
+            'button[data-testid="fileButton"]',
+            'div[role="button"][aria-label="Media" i]',
+            'div[role="button"][aria-label*="photo" i]',
+        )
         with page.expect_file_chooser(timeout=12000) as fc:
             photo_btn.click(timeout=5000)
         fc.value.set_files(str(path))
         logger.debug("📤 Uploaded %s via FileChooser.", path.name)
 
-    # Wait for the preview thumbnail to render. X shows the attachment under
-    # the textarea as a [data-testid="attachments"] or [aria-label="Image"]
-    # element.
+    # Wait for the preview thumbnail or video element to render inside the composer.
     for _ in range(40):
         if (
             page.locator(
+                '[role="dialog"] img[src^="blob:"], '
+                '[role="dialog"] video, '
                 '[data-testid="attachments"], '
                 'div[aria-label*="image" i] img[src^="blob:"], '
                 'img[alt*="Image" i][src^="blob:"]'
@@ -257,16 +289,23 @@ def upload_image(page: Page, path: Path) -> None:
     page.wait_for_timeout(DIALOG_MOUNT_MS)
 
 
-def _schedule_modal_open(page: Page, timeout_ms: int = 2500) -> bool:
-    """Poll until the Schedule modal's native date/time selects mount.
+def _schedule_popover_dialog(page: Page):
+    """Locator for X's open Schedule dialog (calendar popover or 6-select modal)."""
+    return page.locator('[role="dialog"]').filter(
+        has=page.locator(
+            'input[type="time"], select, [data-testid="scheduledConfirmationPrimaryAction"]'
+        )
+    )
 
-    The modal adds exactly 6 native ``<select>``s (Month/Day/Year/Hour/Minute/
-    AM-PM) inside a dialog; the composer dialog itself has none, so ``>= 6``
-    cleanly distinguishes "modal open" from "still on the composer".
-    """
+
+def _schedule_modal_open(page: Page, timeout_ms: int = 2500) -> bool:
+    """Poll until the Schedule dialog's time input or 6 native selects mount."""
     for _ in range(max(1, timeout_ms // 150)):
         try:
-            if page.locator('[role="dialog"] select').count() >= 6:
+            if (
+                page.locator('[role="dialog"] input[type="time"]').count() > 0
+                or page.locator('[role="dialog"] select').count() >= 6
+            ):
                 return True
         except Exception:
             pass
@@ -275,17 +314,12 @@ def _schedule_modal_open(page: Page, timeout_ms: int = 2500) -> bool:
 
 
 def click_schedule_toolbar(page: Page) -> None:
-    """Open the Schedule modal via the composer's calendar-clock toolbar button.
-
-    The button relocates low in the modal after image attach and is subject to
-    the intermittent cover-overlay interception handled by ``_click_through_cover``. Success is confirmed by the modal's 6 native selects mounting,
-    so a slow open isn't mistaken for a failed click. The image is already
-    fully attached by now (``upload_image`` waits for the preview), so the
-    JS-click bypass is safe — not a blind early click.
-    """
+    """Open the Schedule modal via the composer's calendar-clock toolbar button."""
     candidates = [
+        lambda: page.locator('[role="dialog"] button[aria-label="Schedule post" i]'),
         lambda: page.locator('button[data-testid="scheduleOption"]'),
         lambda: page.locator('[aria-label="Schedule post"]'),
+        lambda: page.locator('[role="dialog"]').get_by_role("button", name=SCHEDULE_TOOLBAR_BTN_RE),
         lambda: page.get_by_role("button", name=SCHEDULE_TOOLBAR_BTN_RE),
     ]
     for find in candidates:
@@ -304,35 +338,65 @@ def click_schedule_toolbar(page: Page) -> None:
     raise RuntimeError("Could not open the Schedule modal (toolbar button).")
 
 
-def set_schedule_modal(page: Page, target: date, hour: int, minute: int) -> None:
-    """Fill the Schedule modal's Month/Day/Year + Hour/Minute/AM-PM dropdowns.
+def _set_calendar_schedule_modal(
+    dialog, page: Page, target: date, hour: int, minute: int,
+) -> None:
+    """Drive X's rebuilt calendar-grid + native time-input Schedule popover."""
+    day_label = f"{target.strftime('%A')}, {target.strftime('%B')} {target.day}, {target.year}"
+    day_btn = dialog.locator(f'button[aria-label="{day_label}"]')
 
-    X uses native ``<select>`` elements (confirmed via DOM probe: e.g.
-    ``<option value="5">May</option>``). Field order in the modal is fixed:
-    Month, Day, Year, Hour, Minute, AM/PM. Use the dialog-scoped select list
-    by index so we're robust against missing aria-labels.
-    """
+    if not day_btn.count():
+        nav_btn = dialog.get_by_role("button", name=NEXT_MONTH_BTN_RE).first
+        for _ in range(12):
+            if not nav_btn.count():
+                break
+            nav_btn.click(timeout=4000)
+            page.wait_for_timeout(POLL_FAST_MS)
+            if day_btn.count():
+                break
+
+    if not day_btn.count():
+        prev_btn = dialog.get_by_role("button", name=PREV_MONTH_BTN_RE).first
+        for _ in range(2):
+            if not prev_btn.count():
+                break
+            prev_btn.click(timeout=4000)
+            page.wait_for_timeout(POLL_FAST_MS)
+            if day_btn.count():
+                break
+
+    if not day_btn.count():
+        raise RuntimeError(f"Schedule calendar: day button {day_label!r} not found.")
+
+    day_btn.first.click(timeout=5000)
+    page.wait_for_timeout(FILL_COMMIT_MS)
+
+    time_str = f"{hour:02d}:{minute:02d}"
+    time_input = dialog.locator('input[type="time"]').first
+    time_input.fill(time_str, timeout=4000)
+    page.wait_for_timeout(FILL_COMMIT_MS)
+    observed = time_input.input_value(timeout=2000)
+    if observed != time_str:
+        raise RuntimeError(f"Schedule time input read back {observed!r}, expected {time_str!r}.")
+    logger.debug("📅 Calendar popover set %s at %s.", day_label, time_str)
+
+
+def _set_select_schedule_modal(dialog, target: date, hour: int, minute: int) -> None:
+    """Fill legacy X's 6 native <select> dropdowns (Month/Day/Year/Hour/Min/AM-PM)."""
     h12 = hour % 12 or 12
     mer = "AM" if hour < 12 else "PM"
-
-    # The first 6 native selects inside the open dialog are, in order:
-    # Month (value=1..12), Day (value=1..31), Year, Hour (value=1..12),
-    # Minute (value=0..59), AM/PM (value="AM"/"PM").
     fields = [
-        ("Month", str(target.month)),       # value = 1..12
+        ("Month", str(target.month)),
         ("Day", str(target.day)),
         ("Year", str(target.year)),
         ("Hour", str(h12)),
-        ("Minute", str(minute)),            # value is unpadded (0..59) on X
+        ("Minute", str(minute)),
         ("AM/PM", mer),
     ]
-
-    dialog = page.locator('[role="dialog"]').last
     selects = dialog.locator('select')
     nsel = selects.count()
     if nsel < 6:
         raise RuntimeError(f"Schedule modal: expected ≥6 selects, found {nsel}.")
-
     for idx, (label, value) in enumerate(fields):
         sel = selects.nth(idx)
         try:
@@ -341,11 +405,8 @@ def set_schedule_modal(page: Page, target: date, hour: int, minute: int) -> None
             continue
         except Exception:
             pass
-        # Fallback: try by visible label (e.g. Minute may render as "00").
         try:
-            label_value = value
-            if label == "Minute":
-                label_value = f"{int(value):02d}"
+            label_value = f"{int(value):02d}" if label == "Minute" else value
             sel.select_option(label=label_value, timeout=4000)
             logger.debug("📅 [%d] %s ← (label) %s", idx, label, label_value)
             continue
@@ -353,37 +414,48 @@ def set_schedule_modal(page: Page, target: date, hour: int, minute: int) -> None
             raise RuntimeError(f"Could not set Schedule {label}={value}: {err}")
 
 
+def set_schedule_modal(page: Page, target: date, hour: int, minute: int) -> None:
+    """Fill X's Schedule modal (rebuilt calendar + time input or legacy selects)."""
+    dialog = _schedule_popover_dialog(page).last
+    if dialog.count() and dialog.locator('input[type="time"]').count() > 0:
+        _set_calendar_schedule_modal(dialog, page, target, hour, minute)
+        return
+    fallback_dlg = page.locator('[role="dialog"]').last
+    _set_select_schedule_modal(fallback_dlg, target, hour, minute)
+
+
 def click_confirm_in_modal(page: Page) -> None:
-    """Click the bottom-right 'Confirm' in the Schedule modal."""
+    """Click the confirmation button inside the Schedule modal/popover.
+
+    Scoped strictly to the schedule dialog so it cannot click the composer's
+    final primary Schedule button by mistake.
+    """
+    sched_dlg = _schedule_popover_dialog(page).last
+    if not sched_dlg.count():
+        raise RuntimeError("Schedule modal is not open — cannot confirm schedule.")
     candidates = [
-        lambda: page.locator('[data-testid="scheduledConfirmationPrimaryAction"]'),
-        lambda: page.get_by_role("button", name=CONFIRM_BTN_RE),
+        lambda: sched_dlg.locator('[data-testid="scheduledConfirmationPrimaryAction"]'),
+        lambda: sched_dlg.get_by_role("button", name=CONFIRM_BTN_RE),
     ]
     for find in candidates:
         try:
-            loc = find().first
+            loc = find().last
             if loc.count():
                 loc.click(timeout=5000)
                 page.wait_for_timeout(MENU_ITEM_MS)
-                logger.debug("✅ Schedule modal: Confirm clicked.")
+                logger.debug("✅ Schedule modal confirmed.")
                 return
         except Exception:
             continue
-    raise RuntimeError("Could not click Confirm in Schedule modal.")
+    raise RuntimeError("Could not click Confirm/Schedule in Schedule modal.")
 
 
 def click_final_schedule_action(page: Page) -> None:
-    """The composer's primary action button — after Confirm in the schedule
-    modal — reads 'Schedule' instead of 'Post'. Click it.
-
-    Closing the Schedule modal returns focus to the textarea, which reopens the
-    mention typeahead when the caption ends in an ``@handle`` — that dropdown
-    overlays this button, so dismiss it first. The button lives in the same
-    relocated toolbar as the schedule icon, so it gets the same cover-overlay
-    JS-click fallback.
-    """
+    """Click the composer's primary 'Schedule' action button."""
     _dismiss_mention_typeahead(page)
     candidates = [
+        lambda: page.locator('[role="dialog"] [data-testid="tweetButton"]'),
+        lambda: page.locator('[role="dialog"]').first.get_by_role("button", name=FINAL_SCHEDULE_BTN_RE),
         lambda: page.locator('[data-testid="tweetButton"]'),
         lambda: page.locator('button[data-testid="tweetButtonInline"]'),
         lambda: page.get_by_role("button", name=FINAL_SCHEDULE_BTN_RE),
@@ -402,27 +474,38 @@ def click_final_schedule_action(page: Page) -> None:
     raise RuntimeError("Could not click the final Schedule action button.")
 
 
+def _composer_has_text(page: Page) -> bool:
+    """True when an open composer dialog textarea or legacy textbox still has text."""
+    dlg_ta = page.locator('[role="dialog"] textarea').first
+    if dlg_ta.count() > 0:
+        try:
+            if (dlg_ta.input_value(timeout=1000) or "").strip():
+                return True
+        except Exception:
+            return True
+    legacy_ta = page.locator('[data-testid="tweetTextarea_0"]').first
+    if legacy_ta.count() > 0:
+        try:
+            if (legacy_ta.inner_text(timeout=1000) or "").strip():
+                return True
+        except Exception:
+            return True
+    return False
+
+
 def wait_composer_clears(page: Page, timeout_ms: int = 20000) -> bool:
-    """After successful schedule, the inline composer reverts to empty
-    'What's happening?' (no attachments, no banner). Detect by attachments
-    disappearing AND the textarea being empty.
-    """
+    """Wait until the composer closes or reverts to an empty draft."""
     deadline = page.evaluate("() => Date.now()") + timeout_ms
     while page.evaluate("() => Date.now()") < deadline:
         try:
-            atts = page.locator('[data-testid="attachments"]').count()
+            atts = page.locator(
+                '[data-testid="attachments"], '
+                '[role="dialog"] img[src^="blob:"], '
+                '[role="dialog"] video'
+            ).count()
             banner = page.locator('text=/^Will send on/i').count()
-            if atts == 0 and banner == 0:
-                # Also confirm the textarea text is empty (or the modal is closed).
-                ta = page.locator('[data-testid="tweetTextarea_0"]').first
-                if ta.count() == 0:
-                    return True
-                try:
-                    txt = ta.inner_text(timeout=1000) or ""
-                except Exception:
-                    txt = ""
-                if not txt.strip():
-                    return True
+            if atts == 0 and banner == 0 and not _composer_has_text(page):
+                return True
         except Exception:
             pass
         page.wait_for_timeout(CLICK_SETTLE_MS)
@@ -432,14 +515,17 @@ def wait_composer_clears(page: Page, timeout_ms: int = 20000) -> bool:
 def cancel_composer(page: Page) -> None:
     """Best-effort: close any open composer and any 'Save draft?' prompt."""
     try:
-        # Composer's top-left close (X).
-        close = page.locator('[data-testid="app-bar-close"], button[aria-label="Close" i]')
+        close = _first_present(
+            page,
+            '[role="dialog"] button[aria-label="Close" i]',
+            '[data-testid="app-bar-close"]',
+            'button[aria-label="Close" i]',
+        )
         if close.count():
-            close.first.click(timeout=2000)
+            close.click(timeout=2000)
             page.wait_for_timeout(FILL_COMMIT_MS)
     except Exception:
         pass
-    # If a "Save changes?" / "Discard?" dialog appears, pick Discard.
     for name_re in DISCARD_BTN_RES:
         try:
             btn = page.get_by_role("button", name=name_re)
@@ -450,15 +536,49 @@ def cancel_composer(page: Page) -> None:
             pass
 
 
+def primary_action_button_enabled(page: Page) -> bool | None:
+    """Tri-state for the composer dialog's primary Post/Schedule button.
+
+    Returns True if enabled, False if present-but-disabled, None if not found.
+    Scoped to ``[role="dialog"]`` so the home timeline's permanently-disabled
+    inline Post button cannot shadow the modal composer's button.
+    """
+    loc = page.locator(
+        '[role="dialog"] [data-testid="tweetButton"], '
+        '[role="dialog"] [data-testid="tweetButtonInline"]'
+    ).last
+    try:
+        if not loc.count():
+            loc = page.locator('[role="dialog"]').first.get_by_role(
+                "button", name=PRIMARY_ACTION_BTN_RE,
+            ).last
+        if not loc.count():
+            return None
+        aria = loc.get_attribute("aria-disabled")
+        dis = loc.get_attribute("disabled")
+        return aria in (None, "false") and dis is None
+    except Exception:
+        return None
+
+
 def close_schedule_modal(page: Page) -> None:
-    """Dry-run teardown: close the Schedule modal, then the composer."""
+    """Dry-run teardown: close the Schedule popover/modal, then the composer."""
+    closed = False
     for name_re in CANCEL_CLOSE_BTN_RES:
         try:
             btn = page.get_by_role("button", name=name_re)
             if btn.count():
                 btn.first.click(timeout=2000)
                 page.wait_for_timeout(FILL_COMMIT_MS)
+                closed = True
                 break
+        except Exception:
+            pass
+    if not closed:
+        try:
+            if page.locator('[role="dialog"] input[type="time"]').count() > 0:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(FILL_COMMIT_MS)
         except Exception:
             pass
     cancel_composer(page)
@@ -473,6 +593,7 @@ __all__ = [
     "set_schedule_modal",
     "click_confirm_in_modal",
     "click_final_schedule_action",
+    "primary_action_button_enabled",
     "wait_composer_clears",
     "cancel_composer",
     "close_schedule_modal",
