@@ -32,8 +32,8 @@ from datetime import date
 # 'Not now' dismisses the first-load 'Get Meta Verified' upsell modal.
 NOT_NOW_BTN_RE = re.compile(r"^not now$", re.I)
 
-# Dialog-scoped Close (×) fallback for blocking modals.
-CLOSE_BTN_RE = re.compile(r"^close$", re.I)
+# Dialog-scoped Close (×) fallback for blocking modals (EN | ES).
+CLOSE_BTN_RE = re.compile(r"^(close|cerrar)$", re.I)
 
 # 'Discard' / 'Leave' on the composer's unsaved-changes prompt.
 DISCARD_LEAVE_BTN_RE = re.compile(r"^(discard|leave)$", re.I)
