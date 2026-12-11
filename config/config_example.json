@@ -352,7 +352,7 @@
             "illustration_rel": "illustration LI",
             "article_rel": "article LI",
             "post_rel": "post LI",
-            "newsletter_rel": "newsletter",
+            "newsletter_rel": "newsletter LI",
             "post_url": "link LI",
             "caption_text": "text IG"
         },
@@ -363,13 +363,15 @@
             "caption_fallback": "text IG to copy"
         },
         "posts_columns": {
-            "caption_li": "textLI"
+            "caption_li": "textLI",
+            "post_type": "type"
         },
         "carousel": {
             "thread_root": "C:/path/to/carousel/pdfs",
             "subfolders": [
                 "books",
-                "monographic"
+                "monographic",
+                "individual illustrations with parts"
             ],
             "fuzzy_min_ratio": 0.6,
             "doc_title_max_chars": 50
