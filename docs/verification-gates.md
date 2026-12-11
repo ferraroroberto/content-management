@@ -235,3 +235,7 @@ Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.
 ## 13. Personal-data ratchet (`scripts/personal_data_ratchet.py`)
 
 Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Called directly: any non-zero exit fails, so exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/personal-data-ratchet.md` for the rules and keys.
+
+## 14. Start here ratchet (`scripts/start_here_ratchet.py`)
+
+Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Called directly: any non-zero exit fails, so exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](start-here-ratchet.md) for the rules and keys.

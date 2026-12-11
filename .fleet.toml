@@ -24,6 +24,8 @@ ignore_refs = [
 # Vendored byte-for-byte from project-scaffolding. sha = the source repo commit
 # the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
+start_here_ratchet = { src = "scripts/ratchets/start_here_ratchet.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/start_here_ratchet.py" }
+start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
 comment_ratchet = { src = "scripts/ratchets/comment_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/comment_ratchet.py" }
 static_ratchet = { src = "scripts/ratchets/static_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/static_ratchet.py" }
 docs_ratchet = { src = "scripts/ratchets/docs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/docs_ratchet.py" }
@@ -395,3 +397,11 @@ check  = "app-icon-family"
 target = "tools/app/data_structure_view/index.html"
 detail = "no rel=manifest link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | no icon-180.png apple-touch-icon link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | no favicon.ico favicon link: tools/app/data_structure_view/index.html, tools/recorder/static/index.html | missing canonical asset(s): icon-180.png, icon-192.png, icon-512.png, icon-512-maskable.png, favicon.ico | manifest has no distinct purpose 'any' entry | manifest has no distinct purpose 'maskable' entry | manifest does not reference icon-192.png | manifest does not reference icon-512.png | manifest does not reference icon-512-maskable.png | shared brand_gen.render_set generator not adopted"
 reason = "neither page is meant to be installed: the recorder is a per-episode link and the frame lives inside the Streamlit panel"
+
+# [start_here_ratchet] -- scripts/start_here_ratchet.py fails when docs/start-here.md or
+# docs/quick-reference.md is missing, loses the template's shape or still holds template text, or
+# when the README stops linking the first, beyond .ratchets/start-here.json. Exit 3 (a page it
+# could not read) fails the gate.
+[start_here_ratchet]
+enabled  = true
+baseline = ".ratchets/start-here.json"

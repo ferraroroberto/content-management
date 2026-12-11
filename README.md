@@ -482,39 +482,9 @@ flowchart LR
 
 ## Quick Start
 
-### Prerequisites
-
-- Python 3.11+ (tested on 3.14)
-- PostgreSQL database (local or Supabase cloud)
-- API keys for social media platforms (via RapidAPI)
-- Notion API token
-- Real Chrome (used by planning Playwright drivers, channel="chrome")
-
 ### Installation
 
-```powershell
-git clone <repository-url>
-cd content-management
-
-# Create venv and install
-python -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-# Configure
-Copy-Item config\config_example.json config\config.json
-# edit config\config.json: Supabase URL, database ids, handles
-Copy-Item config\.env_example .env
-# API keys, the Notion token and the Supabase key go in .env, not in config.json
-# PostgreSQL connection credentials: see tools/reporting/process/.env_example
-
-# One-time per-platform browser session bootstrap (interactive login):
-& .\.venv\Scripts\python.exe -m tools.planning.linkedin.bootstrap_session
-& .\.venv\Scripts\python.exe -m tools.planning.instagram.bootstrap_session
-& .\.venv\Scripts\python.exe -m tools.planning.twitter.bootstrap_session
-& .\.venv\Scripts\python.exe -m tools.planning.threads.bootstrap_session
-& .\.venv\Scripts\python.exe -m tools.planning.substack.bootstrap_session
-# planning.videos reuses the four sister sessions above — no separate bootstrap.
-```
+Install and run it step by step with [`docs/start-here.md`](docs/start-here.md); how it works behind the screens is in [`docs/quick-reference.md`](docs/quick-reference.md).
 
 ### Daily reporting run
 
@@ -608,6 +578,7 @@ each stage checks, its baseline file, and how to shrink it after a fix:
 & .\.venv\Scripts\python.exe -m scripts.request_budget_ratchet_gate # fixed-rate polls, fast server loops, default pool, timing middleware
 & .\.venv\Scripts\python.exe scripts/glossary_ratchet.py             # no new word the glossaries avoid
 & .\.venv\Scripts\python.exe scripts/personal_data_ratchet.py        # no new personal data in tracked files
+& .\.venv\Scripts\python.exe scripts/start_here_ratchet.py           # start-here and quick-reference pages hold their shape
 ```
 
 ## 📝 License and contact
