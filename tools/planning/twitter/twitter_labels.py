@@ -37,8 +37,16 @@ DISMISS_DIALOG_BTN_RES = (
 # accessible name is "Schedule" or "Schedule post" depending on the build.
 SCHEDULE_TOOLBAR_BTN_RE = re.compile(r"^schedule(\spost)?$", re.I)
 
-# Bottom-right primary action inside the Schedule modal.
-CONFIRM_BTN_RE = re.compile(r"^confirm$", re.I)
+# Bottom-right confirmation action inside the Schedule modal/popover.
+# Rebuilt X labels it "Schedule"; legacy builds label it "Confirm".
+CONFIRM_BTN_RE = re.compile(r"^(confirm|schedule)$", re.I)
+
+# Composer primary action button (before or after a schedule is attached).
+PRIMARY_ACTION_BTN_RE = re.compile(r"^(post|schedule)$", re.I)
+
+# Month navigation buttons inside the rebuilt Schedule calendar popover.
+NEXT_MONTH_BTN_RE = re.compile(r"^next month$", re.I)
+PREV_MONTH_BTN_RE = re.compile(r"^previous month$", re.I)
 
 # The composer's primary action once a schedule is attached reads "Schedule"
 # (instead of "Post"). Distinct from SCHEDULE_TOOLBAR_BTN_RE, which we do NOT
@@ -69,6 +77,9 @@ __all__ = [
     "DISMISS_DIALOG_BTN_RES",
     "SCHEDULE_TOOLBAR_BTN_RE",
     "CONFIRM_BTN_RE",
+    "PRIMARY_ACTION_BTN_RE",
+    "NEXT_MONTH_BTN_RE",
+    "PREV_MONTH_BTN_RE",
     "FINAL_SCHEDULE_BTN_RE",
     "SCHEDULED_FOR_RE",
     "DISCARD_BTN_RES",
