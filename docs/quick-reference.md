@@ -58,4 +58,4 @@ The restart command refuses while a run started from the panel is active ([exit 
 - [README](../README.md#per-folder-readmes): one README per tool, with its commands and gotchas.
 - [data-schema.md](data-schema.md) and [data-source-selection.md](data-source-selection.md): the tables and where each number is read from.
 - [self-healing-scheduler.md](self-healing-scheduler.md): what happens when a platform changes its page.
-- [verification-gates.md](verification-gates.md): the checks to run before shipping.
+- [README, Verification](../README.md#-verification): the Gate to pass before shipping.
