@@ -1,21 +1,26 @@
 """Schedule next week's LinkedIn posts from the Notion editorial database.
 
-Three coexisting routes are dispatched off the WIP-LI rows based purely on
-the editorial-row relation pattern (no read of the linked post page's type):
+Three coexisting routes are dispatched off the WIP-LI rows based on the
+editorial-row relation pattern (checking the linked post page's ``type``
+select only on the hybrid ``illustration LI`` + ``post LI`` shape):
 
-* ``ILL``  — ``illustration LI`` set AND ``article LI`` empty.
-             The original photo-with-caption flow: caption is read from the
+* ``ILL``  — ``illustration LI`` set AND ``article LI`` empty (unless
+             ``post LI`` is a carousel with no ``newsletter LI`` relation).
+             The photo-with-caption flow: caption is read from the
              illustration's earliest ``publishIG`` row (text IG).
 * ``POST`` — ``illustration LI`` set AND ``article LI`` set AND
              ``post LI`` set. Same UI as ILL but the caption comes from the
              linked posts-DB page body (cached into ``textLI``) and is typed
              with ``@mention`` resolution via the LI typeahead.
-* ``CAROUSEL`` — ``illustration LI`` empty AND ``article LI`` empty AND
-             ``post LI`` set AND no ``newsletter`` relation. A different UI
-             entirely: feed → Start a post → More → Add a document → upload
-             the PDF located via fuzzy folder match under
-             ``<thread_root>/<books|monographic>/``, set the document title,
-             type the caption (with mentions), then schedule.
+* ``CAROUSEL`` — ``article LI`` empty AND ``post LI`` set AND no
+             ``newsletter LI`` relation, either with ``illustration LI`` empty
+             OR with ``illustration LI`` set when ``post LI`` has
+             ``type = carrousel`` (multi-part illustrations). Drives
+             feed → Start a post → More → Add a document → upload the PDF
+             located via fuzzy folder match under
+             ``<thread_root>/<books|monographic|individual illustrations with parts>/``,
+             set the document title, type the caption (with mentions), then
+             schedule.
 
 Newsletter rows (any ``newsletter`` relation) are skipped — newsletter
 posting is a separate manual / parallel process.
@@ -164,20 +169,41 @@ class IllustrationData:
     caption_text: str
 
 
+_CAROUSEL_POST_TYPES = frozenset({"carrousel", "carousel"})
+
+
+def _is_carousel_post(
+    notion,
+    post_page_id: str,
+    posts_columns: Optional[dict] = None,
+) -> bool:
+    """Return True when the linked posts-DB page's ``type`` select is a carousel."""
+    type_col = (posts_columns or {}).get("post_type") or "type"
+    page = retrieve_page(notion, post_page_id)
+    prop = page.get("properties", {}).get(type_col, {})
+    select = prop.get("select") if prop.get("type") == "select" else None
+    name = str((select or {}).get("name") or "").strip().lower()
+    return name in _CAROUSEL_POST_TYPES
+
+
 def _classify_route(
     illust_count: int,
     article_count: int,
     post_count: int,
     newsletter_count: int,
+    *,
+    post_is_carousel: bool = False,
 ) -> Optional[Route]:
     """Return the route for the given relation counts, or None to skip.
 
     Pure function — encapsulates the three-way branch documented at the
     top of the module. The caller logs the skip reason.
     """
+    if illust_count and not article_count and post_count and not newsletter_count and post_is_carousel:
+        return "CAROUSEL"
     if illust_count and not article_count:
-        # Existing route: illustration alone (post LI may or may not be set;
-        # the caption still comes from text IG of the earliest publishIG row).
+        # Illustration alone, standalone post without article, or newsletter
+        # companion row: caption comes from text IG of the earliest publishIG row.
         return "ILL"
     if illust_count and article_count and post_count:
         return "POST"
@@ -193,6 +219,7 @@ def fetch_wip_li_rows(
     db_id: str,
     editorial_columns: dict,
     days: Optional[list[date]],
+    posts_columns: Optional[dict] = None,
 ) -> list[ScheduleRow]:
     """Fetch editorial rows where ``Work in Progress LI`` is checked.
 
@@ -226,8 +253,16 @@ def fetch_wip_li_rows(
             props.get(newsletter_col, {}).get("relation", []) or []
             if newsletter_col else []
         )
+        # Only hybrid rows (illustration + post, no article, no newsletter) need
+        # the post page's type select to distinguish carousels from standalone posts.
+        post_is_carousel = (
+            _is_carousel_post(notion, post_rels[0]["id"], posts_columns)
+            if (illust_rels and not article_rels and post_rels and not newsletter_rels)
+            else False
+        )
         route = _classify_route(
             len(illust_rels), len(article_rels), len(post_rels), len(newsletter_rels),
+            post_is_carousel=post_is_carousel,
         )
         if route is None:
             logger.info(
@@ -871,6 +906,7 @@ def main() -> tuple[int, list[dict]]:
         cfg["editorial_db_id"],
         cfg["editorial_columns"],
         target_days,
+        cfg.get("posts_columns"),
     )
 
     if not rows:

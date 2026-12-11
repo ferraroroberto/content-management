@@ -395,10 +395,11 @@ for the post-Schedule upload-complete signal"* sections in
 canonical write-ups.
 
 The LinkedIn scheduler dispatches three routes off each WIP-LI row's
-Notion relation pattern (no read of a `type` property required):
-illustration-only (ILL), illustration + article + post body (POST), and
-post-only with a PDF located by fuzzy folder match (CAROUSEL). Newsletter
-rows are skipped (separate manual process). Full table + selectors in
+Notion relations (checking the post's `type` only on hybrid
+illustration + post rows): illustration-only (ILL), illustration +
+article + post body (POST), and carousel with a PDF located by fuzzy
+folder match (CAROUSEL). Newsletter rows are skipped (separate manual
+process). Full table + selectors in
 [`tools/planning/linkedin/README.md`](tools/planning/linkedin/README.md).
 
 - Each platform is run with `--all-wip` — no date filter, so you can plan

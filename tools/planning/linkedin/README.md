@@ -4,11 +4,12 @@ Plays back the weekly LinkedIn-scheduling routine via Playwright + real Chrome. 
 
 **This is a planner, not a bot.** No likes, comments, follows, or DMs are automated. The script only schedules the user's own pre-written, already-illustrated posts.
 
-Three routes are dispatched off each WIP-LI row purely on the editorial relation pattern (no read of the linked post page's `type` property):
+Three routes are dispatched off each WIP-LI row from its editorial relation pattern (inspecting the linked post page's `type` select only when both `illustration LI` and `post LI` are set without `article LI` or `newsletter LI`):
 
-| illustration LI | article LI | post LI | newsletter | Route |
+| illustration LI | article LI | post LI | newsletter LI | Route |
 |---|---|---|---|---|
-| set | empty | any | any | **ILL** — photo + IG-derived caption (original flow) |
+| set | empty | set (`type = carrousel`) | empty | **CAROUSEL** — Add a document (PDF) + caption from posts-DB body (multi-part illustrations) |
+| set | empty | empty / non-carousel / any with newsletter | any | **ILL** — photo + IG-derived caption |
 | set | set | set | any | **POST** — photo + caption from posts-DB body, with `@mention` resolution |
 | empty | empty | set | empty | **CAROUSEL** — Add a document (PDF) + caption from posts-DB body |
 | empty | empty | set | set | skip — newsletter is a separate manual process |
@@ -36,7 +37,7 @@ flowchart TD
     end
     subgraph CAR ["CAROUSEL — PDF document"]
         C1[Read <b>post LI</b> body + title]
-        C2[Fuzzy-match folder under<br/>thread/books + thread/monographic →<br/>locate single PDF]
+        C2[Fuzzy-match folder under<br/>thread/books + thread/monographic +<br/>individual illustrations with parts →<br/>locate single PDF]
         C3[Feed → Start a post → More →<br/>Add a document → upload PDF →<br/>title → Done → caption → Schedule]
         C4[Wait for background<br/>PDF upload to settle]
     end
@@ -141,7 +142,7 @@ All field names come from `config/config.json` `linkedin.editorial_columns`, `li
 | `illustration_rel` | `illustration LI` | relation | Points to the source illustration row. Used by ILL + POST routes. |
 | `article_rel` | `article LI` | relation | Presence promotes ILL → POST route. |
 | `post_rel` | `post LI` | relation | Points to the posts-DB page holding the body for POST + CAROUSEL routes. |
-| `newsletter_rel` | `newsletter` | relation | Presence disables the CAROUSEL route (newsletter rows are skipped). |
+| `newsletter_rel` | `newsletter LI` | relation | Presence disables the CAROUSEL route (newsletter rows are skipped or stay ILL). |
 | `post_url` | `link LI` | url | Idempotency check; not written by this script. |
 | `caption_text` | `text IG` | rich_text | Per-day IG caption — used as the ILL route's caption source (via the illustration's earliest `publishIG` row). |
 
@@ -150,7 +151,8 @@ All field names come from `config/config.json` `linkedin.editorial_columns`, `li
 | role | column | type | purpose |
 |------|--------|------|---------|
 | (page body) | n/a | heading + `code` block sections | A sequence of heading + `code` block pairs. Only the **first `code` block on the page** is used — see "Page body convention" below. |
-| `caption_li` | `textLI` | rich_text | Cache of the first-code-block text. Written through on first read (chunked into ≤2000-char segments since Notion's per-segment limit is 2000). Auto-invalidated and re-read if the cached value exceeds LI's 3000-char post limit (i.e. left over from a pre-Phase 2 reader). |
+| `caption_li` | `textLI` | rich_text | Cache of the first-code-block text. Written through on first read (chunked into ≤2000-char segments since Notion's per-segment limit is 2000). Auto-invalidated and re-read if the cached value exceeds LI's 3000-char post limit. |
+| `post_type` | `type` | select | Read on hybrid `illustration LI` + `post LI` rows (no `article LI`, no `newsletter LI`): `carrousel` routes to CAROUSEL instead of ILL. |
 
 ### Page body convention (posts DB)
 
@@ -208,7 +210,7 @@ What it does:
 | `linkedin_composer.py` | Shared composer helpers (`fill_caption_with_mentions`, `wait_for_upload_complete`, the dialog locators and `finalize_schedule` — the Confirm → final Schedule → confirmed tail) used by photo + post + carousel + video flows. Lives here (not in `videos/`) because it's an LI-composer concern, not video-only. |
 | `linkedin_schedule_picker.py` | `set_schedule_datetime`: the Schedule dialog's date field and 15-minute time-slot menu, verified against LinkedIn's "Posting at …" summary line. Split out of `linkedin_composer.py`; used by every route between `open_schedule_dialog` and `finalize_schedule`. |
 | `linkedin_posts_body.py` | Loads the LI long caption off a posts-DB page (preferring the `textLI` cache, falling back to the page body, write-through chunked into ≤2000-char rich_text segments). Also pre-flights LI's 3000-char post limit. |
-| `linkedin_carousel_pdf.py` | Pure fuzzy folder matcher: maps a post title like `LI - failure and success 04` to a PDF under `thread/books` + `thread/monographic` via `SequenceMatcher`. `fuzzy_min_ratio` (0.6) is a confidence threshold, not a gate — the best-scoring folder is **always** used; a below-threshold match is taken anyway with a `WARNING` naming the folder + candidates. Only no-candidates / no-PDF hard-fail. |
+| `linkedin_carousel_pdf.py` | Pure fuzzy folder matcher: normalizes common post/folder prefixes (`LI -`, `book thread -`, `monographic thread -`, `book -`) and maps a post title to a PDF under `thread/books`, `thread/monographic`, and `thread/individual illustrations with parts` via `SequenceMatcher`. `fuzzy_min_ratio` (0.6) is a hard floor — below it `locate_pdf` raises `FileNotFoundError` naming the top candidates so an unrelated PDF is never uploaded. |
 | `schedule_linkedin_posts.py` | The scheduler. Queries Notion, classifies each row into ILL / POST / CAROUSEL, drives the appropriate UI, writes back the WIP-LI untick. |
 | `chrome_user_data/` | (auto-created, gitignored) The dedicated Chrome profile. |
 | `README.md` | This file. |

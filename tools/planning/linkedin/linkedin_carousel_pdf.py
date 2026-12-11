@@ -1,19 +1,20 @@
 """Locate the PDF for a LinkedIn carousel post.
 
 A carousel post in Notion points at a folder under
-``<thread_root>/<books|monographic>/``. Folder naming is approximate
-(e.g. the post is ``LI - failure and success 04`` and the folder is
-``monographic thread - failure and success 4``), so we fuzzy-match
-folder basenames against the normalized post title.
+``<thread_root>/<books|monographic|individual illustrations with parts>/``.
+Folder naming is approximate (e.g. the post is ``LI - failure and success 04``
+and the folder is ``monographic thread - failure and success 4``), so we
+strip common thread/book prefixes and fuzzy-match folder basenames against the
+normalized post title.
 
 Public API:
 
 * ``locate_pdf(post_title, carousel_cfg) -> CarouselDoc``
-    - Always resolves to the best-scoring folder; when that best match is
-      below ``fuzzy_min_ratio`` it logs a warning naming the chosen folder
-      and candidates rather than failing. Raises ``FileNotFoundError`` only
-      on genuine hard failures: no candidate folders, or the matched folder
-      contains no PDF.
+    - Resolves to the best-scoring folder when its match ratio meets
+      ``fuzzy_min_ratio``. Raises ``FileNotFoundError`` when no candidate
+      folders exist, when the best match falls below ``fuzzy_min_ratio``
+      (blocking an unrelated PDF upload), or when the matched folder contains
+      no PDF.
 * ``CarouselDoc`` holds the resolved ``pdf_path`` and the ``doc_title``
   (filename stem, truncated to ``doc_title_max_chars`` if needed).
 
@@ -30,9 +31,17 @@ from pathlib import Path
 
 logger = logging.getLogger("linkedin_carousel_pdf")
 
-# Strip the "LI - " / "li - " prefix the user uses on carousel titles so
-# the fuzzy comparison sees the topical part of the name.
-_PREFIX_RE = re.compile(r"^\s*li\s*[-–—:]\s*", re.I)
+# Strip common post/folder prefixes ("LI - ", "book - ", "book thread - ",
+# "monographic thread - ") so fuzzy comparison scores only the topical name.
+_PREFIX_RE = re.compile(
+    r"^\s*(?:(?:li|monographic\s+thread|book\s+thread|book)\s*[-–—:]\s*)+",
+    re.I,
+)
+_DEFAULT_SUBFOLDERS = (
+    "books",
+    "monographic",
+    "individual illustrations with parts",
+)
 
 
 @dataclass
@@ -52,11 +61,11 @@ class CarouselDoc:
 
 
 def _normalize(text: str) -> str:
-    """Lowercase, drop the 'LI - ' prefix, collapse non-alphanumerics."""
+    """Lowercase, strip common prefixes, collapse punctuation and leading zeros."""
     s = _PREFIX_RE.sub("", text or "")
     s = s.lower()
-    s = re.sub(r"[^a-z0-9]+", " ", s)
-    return s.strip()
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return re.sub(r"\b0+(\d+)\b", r"\1", s)
 
 
 def _ratio(a: str, b: str) -> float:
@@ -97,11 +106,12 @@ def locate_pdf(post_title: str, carousel_cfg: dict) -> CarouselDoc:
 
     ``carousel_cfg`` shape (from ``config.json`` ``linkedin.carousel``):
       - ``thread_root``: filesystem path (string) — the parent of the
-        ``books``/``monographic`` branches.
+        ``books``/``monographic``/``individual illustrations with parts``
+        branches.
       - ``subfolders``: list of branch names to scan, e.g.
-        ``["books", "monographic"]``.
-      - ``fuzzy_min_ratio``: float — confidence threshold; below it the best
-        match is still used but logged as a warning (not rejected).
+        ``["books", "monographic", "individual illustrations with parts"]``.
+      - ``fuzzy_min_ratio``: float — hard minimum similarity ratio; below it
+        ``FileNotFoundError`` is raised so an unrelated PDF is never uploaded.
       - ``doc_title_max_chars``: int — LinkedIn truncates very long doc
         titles, so we pre-truncate with a warning.
     """
@@ -112,7 +122,7 @@ def locate_pdf(post_title: str, carousel_cfg: dict) -> CarouselDoc:
     if not root.exists():
         raise FileNotFoundError(f"Carousel thread_root does not exist: {root}")
 
-    subfolders = list(carousel_cfg.get("subfolders") or ["books", "monographic"])
+    subfolders = list(carousel_cfg.get("subfolders") or _DEFAULT_SUBFOLDERS)
     candidates = _candidate_folders(root, subfolders)
     if not candidates:
         raise FileNotFoundError(
@@ -126,18 +136,15 @@ def locate_pdf(post_title: str, carousel_cfg: dict) -> CarouselDoc:
     )
     best_ratio, best_folder = scored[0]
 
-    # Folder naming is approximate by design, so a sub-threshold best match is
-    # usually still the right folder. Always take the best-scoring folder, but
-    # when it falls below the confidence threshold log loudly which folder we
-    # picked and why — so the run record shows what we did. Genuine hard
-    # failures (no candidates / no PDF) still raise below.
+    # Fail loudly below the minimum similarity floor so a missing folder or
+    # unconfigured branch never silently uploads an unrelated PDF.
     min_ratio = float(carousel_cfg.get("fuzzy_min_ratio", 0.6))
     if best_ratio < min_ratio:
         runners_up = ", ".join(f"{c.name} ({r:.2f})" for r, c in scored[:3])
-        logger.warning(
-            "⚠️ Carousel title %r has no folder match above the %.2f confidence "
-            "threshold — taking best match %s (%.2f) anyway. Top candidates: %s",
-            post_title, min_ratio, best_folder.name, best_ratio, runners_up,
+        raise FileNotFoundError(
+            f"Carousel title {post_title!r} has no folder match >= {min_ratio:.2f} "
+            f"under {root} (subfolders={subfolders}); best match "
+            f"{best_folder.name!r} scored {best_ratio:.2f}. Top candidates: {runners_up}"
         )
 
     pdf = _pick_best_pdf(best_folder, post_title)
