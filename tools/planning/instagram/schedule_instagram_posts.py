@@ -274,12 +274,20 @@ def wait_action_button_enabled(
 
 def _wait_composer_closes(page: Page, planner_url: str, *, timeout_ms: int = 25000) -> bool:
     """Wait until the URL leaves /composer/ (meaning the composer finished
-    and Meta navigated back to the planner)."""
+    and Meta navigated back to the planner).
+
+    Meta can pop an upsell modal (such as "Simplify how you earn from
+    Facebook") right after Schedule succeeds, holding the browser on
+    ``/composer`` until the dialog is dismissed.
+    """
     deadline = page.evaluate("() => Date.now()") + timeout_ms
     while page.evaluate("() => Date.now()") < deadline:
         url = (page.url or "").lower()
         if "/composer" not in url and "/composer/?" not in url:
             return True
+        if dismiss_meta_verified_modal(page):
+            logger.info("ℹ️ Dismissed post-Schedule modal while waiting for composer to close.")
+            continue
         page.wait_for_timeout(CLICK_SETTLE_MS)
     return False
 
