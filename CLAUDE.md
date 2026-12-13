@@ -40,6 +40,7 @@ Each is `scripts/<name>_ratchet_gate.py` running the vendored script, configured
 - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/glossary-ratchet.md`.
 - `[start_here_ratchet]`: `docs/start-here-ratchet.md`.
+- `[security_ratchet]`: `docs/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
 ## Restart the control panel
 
 After a merge that the running panel should serve, run this from the primary checkout:

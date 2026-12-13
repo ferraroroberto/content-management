@@ -239,3 +239,7 @@ Fails when a tracked file gains an absolute local user or checkout path, a perso
 ## 14. Start here ratchet (`scripts/start_here_ratchet.py`)
 
 Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Called directly: any non-zero exit fails, so exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](start-here-ratchet.md) for the rules and keys.
+
+## 15. Security ratchet (`scripts/security_ratchet.py`)
+
+Runs ruff's bandit codes, Semgrep (the registry packs plus `scripts/security_rules.yaml`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep and pip-audit are isolated tools on `PATH`, not packages of this venv. Called directly: any non-zero exit fails, so exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See [security-ratchet.md](security-ratchet.md) for the tools and keys.

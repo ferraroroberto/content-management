@@ -580,6 +580,7 @@ each stage checks, its baseline file, and how to shrink it after a fix:
 & .\.venv\Scripts\python.exe scripts/glossary_ratchet.py             # no new word the glossaries avoid
 & .\.venv\Scripts\python.exe scripts/personal_data_ratchet.py        # no new personal data in tracked files
 & .\.venv\Scripts\python.exe scripts/start_here_ratchet.py           # start-here and quick-reference pages hold their shape
+& .\.venv\Scripts\python.exe scripts/security_ratchet.py             # ruff bandit codes, Semgrep, pip-audit (semgrep, pip-audit on PATH)
 ```
 
 ## 📝 License and contact
