@@ -22,6 +22,18 @@ video capture, and a recorder + self-healing scheduler layer — metrics and
 pipeline state live in Postgres/Supabase, synced to Notion where relevant.
 See `README.md` for setup, layout, and usage.
 
+## This repository is public
+
+Whatever reaches the remote is world-readable and indexed: issues, comments, PR descriptions, commit messages, tracked files and attached screenshots.
+
+- Keep these out of all of them: a cloud project reference, a database hostname, a role name with an environment suffix, any part of a key or token (a prefix too), and any `.env`-style value.
+- Name secrets and infrastructure by category ("the database credential", "the service-role key"), with no value.
+- Scrub project references, and URLs that contain them, out of a screenshot before attaching or committing it.
+- `.gitignore` keeps the machine-local `config.json` and each `.env` (the reporting process one included) untracked; their values stay out of tracked files under any name.
+- The global public-repo rule on workplace context (Config & secrets) applies here too.
+
+Guidance, not a guarantee: no check in this repo reads issue or PR text.
+
 ## Gate ratchets
 
 `scripts/run_ratchets.py` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
