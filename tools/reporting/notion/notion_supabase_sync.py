@@ -10,6 +10,7 @@ from typing import Any, List, Optional
 
 import requests
 from dotenv import load_dotenv
+from psycopg2 import sql
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
@@ -230,26 +231,20 @@ class NotionSupabaseSync:
             """, (table_name,))
             table_exists = cursor.fetchone()[0]
             
+            table = sql.Identifier(table_name)
             if not table_exists:
-                # Create table
-                columns_sql = []
-                for col, dtype in column_types.items():
-                    columns_sql.append(f'"{col}" {dtype}')
-                
-                create_sql = f"""
-                    CREATE TABLE "{table_name}" (
-                        {', '.join(columns_sql)},
-                        PRIMARY KEY (notion_id)
-                    );
-                """
-                cursor.execute(create_sql)
+                # Create table. Names come from Notion, so they are quoted as
+                # identifiers; the types are the fixed set _get_postgres_type returns.
+                columns_sql = sql.SQL(", ").join(
+                    sql.SQL("{} {}").format(sql.Identifier(col), sql.SQL(dtype))
+                    for col, dtype in column_types.items()
+                )
+                cursor.execute(sql.SQL("CREATE TABLE {} ({}, PRIMARY KEY (notion_id));").format(table, columns_sql))
                 logger.info(f"✅ Created table {table_name}")
-                
+
                 # Create index on last_edited_time for efficient delta queries
-                cursor.execute(f"""
-                    CREATE INDEX idx_{table_name}_last_edited 
-                    ON "{table_name}" (last_edited_time);
-                """)
+                cursor.execute(sql.SQL("CREATE INDEX {} ON {} (last_edited_time);").format(
+                    sql.Identifier(f"idx_{table_name}_last_edited"), table))
             else:
                 # Get existing columns
                 cursor.execute("""
@@ -262,10 +257,8 @@ class NotionSupabaseSync:
                 # Add missing columns
                 for col, dtype in column_types.items():
                     if col not in existing_columns:
-                        cursor.execute(f"""
-                            ALTER TABLE "{table_name}" 
-                            ADD COLUMN "{col}" {dtype};
-                        """)
+                        cursor.execute(sql.SQL("ALTER TABLE {} ADD COLUMN {} {};").format(
+                            table, sql.Identifier(col), sql.SQL(dtype)))
                         logger.info(f"✅ Added column {col} to {table_name}")
     
     def _upsert_rows(self, connection, table_name: str, rows: List[dict]) -> int:
@@ -277,22 +270,18 @@ class NotionSupabaseSync:
         columns = list(rows[0].keys())
         
         # Prepare SQL
-        columns_str = ', '.join([f'"{col}"' for col in columns])
-        placeholders = ', '.join(['%s'] * len(columns))
-        
-        update_set = ', '.join([
-            f'"{col}" = EXCLUDED."{col}"' 
-            for col in columns 
+        update_set = sql.SQL(", ").join(
+            sql.SQL("{0} = EXCLUDED.{0}").format(sql.Identifier(col))
+            for col in columns
             if col != "notion_id"
-        ])
-        
-        upsert_sql = f"""
-            INSERT INTO "{table_name}" ({columns_str})
-            VALUES ({placeholders})
-            ON CONFLICT (notion_id)
-            DO UPDATE SET {update_set};
-        """
-        
+        )
+        upsert_sql = sql.SQL("INSERT INTO {} ({}) VALUES ({}) ON CONFLICT (notion_id) DO UPDATE SET {};").format(
+            sql.Identifier(table_name),
+            sql.SQL(", ").join(map(sql.Identifier, columns)),
+            sql.SQL(", ").join(sql.Placeholder() * len(columns)),
+            update_set,
+        )
+
         # Convert rows to tuples
         records = []
         for row in rows:

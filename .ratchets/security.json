@@ -1,27 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "semgrep:joblib-load-without-digest:tools/engagement/classify/local_model.py:6a1fc4563eb2", "file": "tools/engagement/classify/local_model.py"},
-    {"key": "semgrep:python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args:config/chrome_profile_lock.py:f04e7f69163e", "file": "config/chrome_profile_lock.py"},
-    {"key": "semgrep:python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args:tools/app/restart_panel.py:0ece410caafe", "file": "tools/app/restart_panel.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:tools/check_ip/imgur.py:5251ac5f092c", "file": "tools/check_ip/imgur.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:tools/check_ip/imgur.py:83ab7cdbfb69", "file": "tools/check_ip/imgur.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:tools/check_ip/run.py:664b48289657", "file": "tools/check_ip/run.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:tools/newsletter/triage/gmail.py:384f2fda03a9", "file": "tools/newsletter/triage/gmail.py"},
-    {"key": "semgrep:python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure:tools/podcast/hub.py:35005650ef4e", "file": "tools/podcast/hub.py"},
-    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:tools/demo_video/examples/facilitation-suite/driver.py:3e433d9259c9", "file": "tools/demo_video/examples/facilitation-suite/driver.py"},
-    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:tools/engagement/linkedin/scrape_comments.py:eccaa478fe44", "file": "tools/engagement/linkedin/scrape_comments.py"},
-    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:tools/newsletter/triage/score.py:26a400abeae5", "file": "tools/newsletter/triage/score.py"},
-    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:tools/podcast/package.py:63c391204e3f", "file": "tools/podcast/package.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:1bf80d772eac", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:984d1691a092", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:e3334b2ff619", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:e3334b2ff619#2", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/migrate.py:e7113aa12d2d", "file": "tools/check_ip/migrate.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/review.py:e7113aa12d2d", "file": "tools/check_ip/review.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/screen.py:e7113aa12d2d", "file": "tools/check_ip/screen.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/screen.py:eba22a93085e", "file": "tools/check_ip/screen.py"},
-    {"key": "semgrep:sql-built-from-values:tools/reporting/notion/notion_supabase_sync.py:e6b5570ee514", "file": "tools/reporting/notion/notion_supabase_sync.py"},
-    {"key": "semgrep:streamlit-unsafe-html:tools/app/app.py:11ad00353dbd", "file": "tools/app/app.py"}
-  ]
+  "entries": []
 }

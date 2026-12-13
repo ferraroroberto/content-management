@@ -353,6 +353,8 @@ def stats(conn: sqlite3.Connection, *, source: Optional[str] = None) -> dict:
     """
     clause, params = db.source_clause(source, "r.source")
     scope = clause or "1 = 1"
+    # security-exempt: fragments come from the db.*_sql helpers and db.source_clause, which binds
+    # the source value through `params`.
     row = conn.execute(
         f"""
         select
@@ -384,6 +386,7 @@ def stats(conn: sqlite3.Connection, *, source: Optional[str] = None) -> dict:
         params,
     ).fetchone()
     out = {k: (row[k] or 0) for k in row.keys()}
+    # security-exempt: `scope` is db.source_clause's predicate; the source value is bound in `params`.
     out["retired"] = conn.execute(
         f"""select count(*) from results r
              where r.duplicate in (0, 2) and r.retired = 1 and {scope}""",

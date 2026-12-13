@@ -52,7 +52,9 @@ def _free_port() -> int:
 
 def _session_id(folder: Path) -> str:
     """facilitation-suite's own id rule (src/sessions/store.py session_id)."""
-    return hashlib.sha1(os.path.normcase(os.path.abspath(str(folder))).encode("utf-8")).hexdigest()[:10]
+    name = os.path.normcase(os.path.abspath(str(folder))).encode("utf-8")
+    # security-exempt: not a security hash; it must equal facilitation-suite's own SHA-1 session id.
+    return hashlib.sha1(name, usedforsecurity=False).hexdigest()[:10]
 
 
 class FacilitationSuiteDriver:

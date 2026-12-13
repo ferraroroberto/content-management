@@ -125,6 +125,7 @@ def build_mailbox(cfg: Optional[Dict[str, Any]] = None) -> TriageMailbox:
             f"No Gmail token — run this app's Google consent once, from the repo folder: "
             f"{google_connection.consent_command(cfg)}")
     if choice.earlier:
+        # security-exempt: logs the consent command (a token file path and a scope), never a token.
         logger.warning("⚠️ no shared-client Gmail token yet — reading with the earlier token; run: %s",
                        google_connection.consent_command(cfg))
     else:

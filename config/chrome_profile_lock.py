@@ -89,6 +89,8 @@ def pids_holding_profile(user_data_dir: Path) -> list[int]:
     )
     try:
         proc = subprocess.run(
+            # security-exempt: list argv, no shell; the executable is Windows PowerShell under the OS's own
+            # SystemRoot, and an environment an attacker controls already controls this process.
             [powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
             capture_output=True, text=True, timeout=20,
             creationflags=NO_WINDOW,

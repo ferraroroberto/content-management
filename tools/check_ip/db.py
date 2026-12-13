@@ -492,6 +492,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         existing = {r["name"] for r in conn.execute("pragma table_info(results)")}
         for column, decl in ADDED_RESULT_COLUMNS:
             if column not in existing:
+                # security-exempt: DDL cannot bind identifiers; both come from the ADDED_RESULT_COLUMNS constant.
                 conn.execute(f"alter table results add column {column} {decl}")
                 logger.info("➕ added results.%s", column)
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -535,6 +536,7 @@ def counts(conn: sqlite3.Connection) -> dict:
     for table in ("images", "results", "api_history", "screen_history"):
         out[table] = conn.execute(f"select count(*) as n from {table}").fetchone()["n"]
     annotated = " or ".join(f"{c} is not null" for c in OWNER_COLUMNS)
+    # security-exempt: the predicate is built from the OWNER_COLUMNS constant only.
     out["annotated"] = conn.execute(
         f"select count(*) as n from results where {annotated}"
     ).fetchone()["n"]
@@ -572,6 +574,7 @@ def mark_duplicates(conn: sqlite3.Connection) -> dict:
     """
     conn.create_function("canonical_link", 1, canonical_link_for, deterministic=True)
     annotated = " or ".join(f"{c} is not null" for c in OWNER_COLUMNS)
+    # security-exempt: the predicate is built from the OWNER_COLUMNS constant only.
     conn.execute(
         f"""
         with keyed as (
@@ -670,17 +673,18 @@ def refresh_image_counts(conn: sqlite3.Connection) -> int:
     return similar matches before they were retired.
     """
     conn.execute(
-        f"""
+        """
         update images set
             total_links         = (select count(*) from results r where r.local_image = images.filename),
-            exact_match_count   = (select count(*) from results r where r.local_image = images.filename and r.match_type = '{process.EXACT_MATCH}'),
-            similar_match_count = (select count(*) from results r where r.local_image = images.filename and r.match_type = '{process.SIMILAR_MATCH}'),
+            exact_match_count   = (select count(*) from results r where r.local_image = images.filename and r.match_type = ?),
+            similar_match_count = (select count(*) from results r where r.local_image = images.filename and r.match_type = ?),
             linkedin_count      = (select count(*) from results r where r.local_image = images.filename and r.source = 'LinkedIn'),
             instagram_count     = (select count(*) from results r where r.local_image = images.filename and r.source = 'Instagram'),
             twitter_count       = (select count(*) from results r where r.local_image = images.filename and r.source = 'Twitter/X'),
             facebook_count      = (select count(*) from results r where r.local_image = images.filename and r.source = 'Facebook'),
             pinterest_count     = (select count(*) from results r where r.local_image = images.filename and r.source = 'Pinterest')
-        """
+        """,
+        (process.EXACT_MATCH, process.SIMILAR_MATCH),
     )
     conn.commit()
     return conn.execute("select count(*) as n from images").fetchone()["n"]

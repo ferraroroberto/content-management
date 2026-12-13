@@ -40,7 +40,8 @@ class LensClient:
                                     params={"engine": "google", "q": "test", "api_key": self.api_key},
                                     timeout=60)
         except requests.RequestException as err:
-            logger.error("❌ could not reach SerpAPI: %s", err)
+            # The class only: a requests message quotes the URL, which carries the API key.
+            logger.error("❌ could not reach SerpAPI: %s", type(err).__name__)
             return False
         if response.status_code == 200:
             logger.info("✅ SerpAPI key accepted")
@@ -66,7 +67,7 @@ class LensClient:
         try:
             response = pooled_request("GET", self.endpoint, params=params, timeout=180)
         except requests.RequestException as err:
-            logger.error("❌ %s search failed for %s: %s", search_type, local_image, err)
+            logger.error("❌ %s search failed for %s: %s", search_type, local_image, type(err).__name__)
             return None
 
         if response.status_code != 200:

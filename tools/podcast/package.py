@@ -97,7 +97,9 @@ def _clean_chunk(cfg: dict, rec: StageRecord, chunk: list[str], labels: tuple[st
     """
     source = "\n\n".join(chunk)
     raw = parse_clean(source, labels)
-    cached = cache_dir / f"{hashlib.sha1(source.encode('utf-8')).hexdigest()[:16]}.json"
+    # security-exempt: not a security hash; a cache file name that must keep matching cached edits.
+    digest = hashlib.sha1(source.encode("utf-8"), usedforsecurity=False).hexdigest()
+    cached = cache_dir / f"{digest[:16]}.json"
     if cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
     for attempt in range(1, attempts + 1):

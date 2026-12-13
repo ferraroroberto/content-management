@@ -41,11 +41,13 @@ class ImgurClient:
             response = pooled_request("GET", "https://api.imgur.com/3/account/me",
                                     headers=self.headers, timeout=30)
         except requests.RequestException as err:
-            logger.warning("⚠️ could not reach Imgur to validate credentials: %s", err)
+            # security-exempt: logs the exception class only; its message can quote the auth header.
+            logger.warning("⚠️ could not reach Imgur to validate credentials: %s", type(err).__name__)
             return False
         if response.status_code == 200:
             logger.info("✅ Imgur credentials accepted")
             return True
+        # security-exempt: logs the HTTP status code only, no credential value.
         logger.warning("⚠️ Imgur rejected the credentials: HTTP %s", response.status_code)
         return False
 
@@ -65,7 +67,7 @@ class ImgurClient:
                                              files={"image": handle}, timeout=120)
             except requests.RequestException as err:
                 logger.warning("⚠️ network error uploading %s (attempt %s/%s): %s",
-                               image_path.name, attempt, retries, err)
+                               image_path.name, attempt, retries, type(err).__name__)
             else:
                 if response.status_code == 200:
                     url = response.json()["data"]["link"]
