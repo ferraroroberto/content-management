@@ -277,6 +277,7 @@ def overview(conn: sqlite3.Connection) -> dict:
     """
     permanent = db.permanent_sql("")
     workable = "duplicate in (0, 2) and retired = 0"      # what screen.stats() and the queue see
+    # security-exempt: every fragment is SQL from a literal or from the db.*_sql helpers over constants.
     row = conn.execute(
         f"""
         select

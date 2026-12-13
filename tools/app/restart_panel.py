@@ -85,6 +85,8 @@ def take_snapshot(port: int) -> Optional[Snapshot]:
     try:
         powershell = Path(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
         done = subprocess.run(
+            # security-exempt: list argv, no shell; the executable is Windows PowerShell under the OS's own
+            # SystemRoot, and the only value placed in the script is the port as an int.
             [str(powershell), "-NoProfile", "-NonInteractive", "-Command",
              _SNAPSHOT_PS.replace("__PORT__", str(int(port)))],
             capture_output=True,

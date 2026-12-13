@@ -58,7 +58,9 @@ class LLMCache(JsonFileCache):
 
     @staticmethod
     def key(model: str, *parts: str) -> str:
-        return hashlib.sha1(("\x1f".join([model, *parts])).encode("utf-8", "ignore")).hexdigest()
+        joined = "\x1f".join([model, *parts]).encode("utf-8", "ignore")
+        # security-exempt: not a security hash; a cache key that must keep matching cached answers.
+        return hashlib.sha1(joined, usedforsecurity=False).hexdigest()
 
     def use_version(self, alias: str, version: Optional[str]) -> str:
         """Record the version served for ``alias``; with none (couldn't be read) keep keying by the alias."""

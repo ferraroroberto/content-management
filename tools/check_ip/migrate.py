@@ -36,6 +36,7 @@ def _duplicate_shape(conn: sqlite3.Connection) -> dict:
     exists but no longer shows anywhere.
     """
     annotated = " or ".join(f"{c} is not null" for c in db.OWNER_COLUMNS)
+    # security-exempt: the predicate is built from the db.OWNER_COLUMNS constant only.
     row = conn.execute(
         f"""
         select

@@ -333,6 +333,8 @@ def _load_model_cached():
         warnings.simplefilter("always", InconsistentVersionWarning)
         try:
             import joblib
+            # security-exempt: only train() in this module writes the artefact, into a git-ignored local
+            # folder; a digest stored beside it could be rewritten by whoever can rewrite the model.
             model = joblib.load(model_path)
         except Exception as err:
             logger.warning("⚠️ local_model load failed: %s", err)

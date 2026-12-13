@@ -82,6 +82,7 @@ _current_bg = THEMES[st.session_state.theme_name]["theme.backgroundColor"]
 
 # Hide the deploy button, tighten metric labels, reclaim the default top
 # gap, and pin the section nav so scrolled content can't bleed over it.
+# security-exempt: static CSS; the one interpolated value is a colour from the THEMES constant.
 st.markdown(
     f"""
 <style>

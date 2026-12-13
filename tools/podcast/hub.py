@@ -32,6 +32,7 @@ def ask(cfg: dict, rec: StageRecord, role: str, prompt: str | list, *,
         usage = {**usage, "input_tokens": (len(str(prompt)) + len(system or "")) // CHARS_PER_TOKEN,
                  "output_tokens": len(text) // CHARS_PER_TOKEN, "estimated": True}
     rec.add_llm(model, usage, elapsed)
+    # security-exempt: the "tokens" here are LLM usage counts, not credentials.
     logger.info("ℹ️ %s via %s: %d in / %d out tokens%s, %.1fs", role, model, usage["input_tokens"],
                 usage["output_tokens"], " (estimated)" if usage.get("estimated") else "", elapsed)
     return text

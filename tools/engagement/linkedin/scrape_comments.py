@@ -422,7 +422,9 @@ def _extract_comment_id(component_key: Optional[str], fallback_seed: str) -> str
         if m:
             return m.group(0)
     import hashlib
-    return "fallback:" + hashlib.sha1(fallback_seed.encode("utf-8", errors="replace")).hexdigest()[:24]
+    seed = fallback_seed.encode("utf-8", errors="replace")
+    # security-exempt: not a security hash; a dedupe id that must stay equal to the ids already stored.
+    return "fallback:" + hashlib.sha1(seed, usedforsecurity=False).hexdigest()[:24]
 
 
 def _my_handle_from_config() -> str:

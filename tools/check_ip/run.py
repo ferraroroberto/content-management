@@ -214,6 +214,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     creds = db.credentials()
     missing = [k for k, v in creds.items() if not v]
     if missing:
+        # security-exempt: `missing` holds the names of the unset credentials, never their values.
         logger.error("❌ missing credential(s): %s — set them in config.json's "
                      "check_ip.api_keys or in the environment", ", ".join(missing))
         return 1
