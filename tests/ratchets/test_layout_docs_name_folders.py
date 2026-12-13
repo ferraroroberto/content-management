@@ -50,6 +50,12 @@ class LayoutDocsNameFoldersTests(unittest.TestCase):
         missing = [name for name in _root_folders() if f"`{name}/`" not in self.layout]
         self.assertEqual([], missing, "docs/layout.md does not name these root folders")
 
+    def test_layout_names_every_tool_package(self) -> None:
+        tools = sorted(p.name for p in (REPO_ROOT / "tools").iterdir() if (p / "__init__.py").is_file())
+        self.assertTrue(tools, "no tool package was found")
+        missing = [name for name in tools if f"`tools/{name}/`" not in self.layout]
+        self.assertEqual([], missing, "docs/layout.md does not name these tool packages")
+
     def test_readme_tree_names_every_root_folder(self) -> None:
         missing = [name for name in _root_folders() if f"── {name}/ " not in self.readme]
         self.assertEqual([], missing, "the README project tree does not list these root folders")

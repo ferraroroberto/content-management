@@ -24,6 +24,7 @@ ignore_refs = [
 # Vendored byte-for-byte from project-scaffolding. sha = the source repo commit
 # the copy was taken from; /propagate-vendored hash-verifies + bumps.
 [vendored]
+run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "b7faf613f8203f45b02579aa2250c144dbd4e936", dest = "scripts/run_ratchets.py" }
 security_ratchet = { src = "scripts/ratchets/security_ratchet.py", sha = "b7faf613f8203f45b02579aa2250c144dbd4e936", dest = "scripts/security_ratchet.py" }
 security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "b7faf613f8203f45b02579aa2250c144dbd4e936", dest = "scripts/security_rules.yaml" }
 security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "b7faf613f8203f45b02579aa2250c144dbd4e936", dest = "docs/security-ratchet.md" }

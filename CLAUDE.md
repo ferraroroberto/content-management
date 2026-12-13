@@ -24,7 +24,7 @@ See `README.md` for setup, layout, and usage.
 
 ## Gate ratchets
 
-Each is `scripts/<name>_ratchet_gate.py` running the vendored script, configured in its `.fleet.toml` table; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
+`scripts/run_ratchets.py` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
 
 - `[static_ratchet]`: `docs/static-ratchet.md`.
 - `[comment_ratchet]`: `docs/comment-ratchet.md`.
