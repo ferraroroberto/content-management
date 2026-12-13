@@ -1,74 +1,24 @@
-"""The pre-ship gate's usage-track-ratchet stage and the vendored script behind it.
+"""The vendored usage track ratchet turns red on a seeded violation.
 
-Pinned here: the wrapper fails exit 3 (a file git or the scanner could not read) as
-NOT CONFIRMED rather than skipping it; the README runs the wrapper, not the script;
-the real tree is green with the usage log wired; and a seeded untracked control,
-sheet or built id, and a tree with no mount, each turn the real script red by rule
-name until reverted. The seeding runs inside a throwaway git repo.
+The real script on a throwaway git repo: no network, never the real database or config.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_usage_track_ratchet_gate -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_usage_track_ratchet -v
 """
 
 from __future__ import annotations
 
-import io
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-from scripts import usage_track_ratchet_gate as gate  # noqa: E402
-from tests.ratchets import test_structure_ratchet_gate as sibling  # noqa: E402
+from tests.ratchets import test_structure_ratchet as sibling  # noqa: E402
 
-
-class ExitMappingTests(unittest.TestCase):
-    def test_only_exit_zero_passes_and_exit_three_is_not_confirmed_never_a_skip(self) -> None:
-        verdicts = {code: gate.classify_exit(code) for code in (0, 1, 2, 3, 4, -1)}
-        self.assertEqual([code for code, (ok, _) in verdicts.items() if ok], [gate.EXIT_PASS])
-        self.assertIn("NOT CONFIRMED", verdicts[gate.EXIT_NOT_CONFIRMED][1])
-        self.assertTrue(all("skip" not in label.lower() for _, label in verdicts.values()))
-
-    def test_a_script_that_cannot_finish_is_not_confirmed(self) -> None:
-        cases = {"could not start": OSError("no interpreter"), "did not finish": subprocess.TimeoutExpired("x", 1)}
-        for phrase, exc in cases.items():
-            with self.subTest(phrase=phrase), patch.object(subprocess, "run", side_effect=exc):
-                out = io.StringIO()
-                with redirect_stdout(out):
-                    code = gate.run()
-                self.assertEqual(code, 1)
-                self.assertIn("FAIL: usage track ratchet", out.getvalue())
-                self.assertIn(phrase, out.getvalue())
-
-
-class WiringTests(unittest.TestCase):
-    def test_the_readme_gate_calls_the_wrapper_not_the_script(self) -> None:
-        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        commands = [line for line in readme.splitlines() if "usage_track_ratchet" in line and "-m " in line]
-        self.assertTrue(any("-m scripts.usage_track_ratchet_gate" in line for line in commands))
-        self.assertFalse(any("scripts/usage_track_ratchet.py" in line for line in commands))
-
-    def test_the_ratchet_is_declared_with_all_four_rules_and_the_pieces_are_vendored(self) -> None:
-        fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
-        table = fleet["usage_track_ratchet"]
-        self.assertIs(table["enabled"], True)
-        self.assertEqual(table["rules"], ["untracked-control", "untracked-sheet", "dynamic-id", "usage-log-wired"])
-        self.assertTrue((REPO_ROOT / table["baseline"]).is_file())
-        for key in ("usage-log", "usage_log", "usage_track_ratchet", "usage_track_scan", "ratchet_baseline"):
-            with self.subTest(key=key):
-                self.assertTrue((REPO_ROOT / fleet["vendored"][key]["dest"]).exists())
-
-    def test_the_committed_baseline_is_current_and_the_log_is_wired(self) -> None:
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.assertEqual(gate.run(), 0)
-        self.assertIn("usage-log-wired", out.getvalue())
+SCRIPT = REPO_ROOT / "scripts" / "usage_track_ratchet.py"
 
 
 class SeededViolationTurnsTheGateRedTests(unittest.TestCase):

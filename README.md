@@ -211,7 +211,7 @@ content-management/                   # repo root
 │   ├── build_info.py                 # vendored build identity the control panel serves on /api/version
 │   ├── restart_check.py              # vendored new-process-serves-HEAD check behind the panel restart
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
-├── scripts/                          # vendored ratchets (*_ratchet.py) and their gate wrappers (*_ratchet_gate.py)
+├── scripts/                          # vendored ratchets (*_ratchet.py) and their runner (run_ratchets.py)
 ├── results/                          # outputs — planning summaries + raw API JSON
 ├── logs/                             # per-module .log files
 ├── docs/                             # durable topic reference docs (tracked)
@@ -555,33 +555,19 @@ suite command.
 
 ## ✅ Verification
 
-No CI pipeline — run the test suite locally before shipping, then every
-ratchet stage in order. Each ratchet compares the repo against its own
-committed baseline and fails on anything new; a detector that could not run
-is **NOT CONFIRMED** (a failure, never a pass or a skip). Detail on what
-each stage checks, its baseline file, and how to shrink it after a fix:
-[`docs/verification-gates.md`](docs/verification-gates.md).
+No CI pipeline — run the gate locally before shipping, from the repo root:
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts/runtime_write_ratchet.py --snapshot $env:TEMP\rw-snapshot.json  # what already sits under the code folders
-& .\.venv\Scripts\python.exe -m unittest discover tests -v          # tests/
-& .\.venv\Scripts\python.exe scripts/runtime_write_ratchet.py --probe $env:TEMP\rw-snapshot.json     # fails on a file the tests left there
-& .\.venv\Scripts\python.exe -m scripts.static_ratchet_gate         # unused code, duplication, ruff B/S
-& .\.venv\Scripts\python.exe -m scripts.docs_ratchet_gate           # README size cap, history markers
-& .\.venv\Scripts\python.exe -m scripts.comment_ratchet_gate        # #NNN issue refs and history phrases in comments and docstrings
-& .\.venv\Scripts\python.exe -m scripts.structure_ratchet_gate      # file/function/directory size caps
-& .\.venv\Scripts\python.exe -m scripts.instruction_ratchet_gate    # prompt-audit rules on CLAUDE.md/SKILL.md
-& .\.venv\Scripts\python.exe -m scripts.doc_refs_ratchet_gate       # dangling repo paths/links in docs
-& .\.venv\Scripts\python.exe -m scripts.dead_code_ratchet_gate      # unreferenced functions/classes/methods
-& .\.venv\Scripts\python.exe -m scripts.conventions_ratchet_gate    # no-window, logging-not-print, no-drive-path, subprocess-timeout
-& .\.venv\Scripts\python.exe -m scripts.runtime_write_ratchet_gate  # writes resolving under a code folder
-& .\.venv\Scripts\python.exe -m scripts.usage_track_ratchet_gate    # recorder controls tracked, usage log wired
-& .\.venv\Scripts\python.exe -m scripts.request_budget_ratchet_gate # fixed-rate polls, fast server loops, default pool, timing middleware
-& .\.venv\Scripts\python.exe scripts/glossary_ratchet.py             # no new word the glossaries avoid
-& .\.venv\Scripts\python.exe scripts/personal_data_ratchet.py        # no new personal data in tracked files
-& .\.venv\Scripts\python.exe scripts/start_here_ratchet.py           # start-here and quick-reference pages hold their shape
-& .\.venv\Scripts\python.exe scripts/security_ratchet.py             # ruff bandit codes, Semgrep, pip-audit (semgrep, pip-audit on PATH)
+& .\.venv\Scripts\python.exe scripts/run_ratchets.py --tests .\.venv\Scripts\python.exe -m unittest discover tests -v
 ```
+
+The runner runs every ratchet `.fleet.toml` enables, then the tests between a
+runtime write snapshot and probe, and ends with one summary line per stage.
+Each ratchet compares the repo against its own committed baseline and fails on
+anything new; a detector that could not run is **NOT CONFIRMED** (a failure,
+never a pass or a skip). The security ratchet needs `semgrep` and `pip-audit`
+on `PATH`. Detail on what each stage checks, its baseline file, and how to
+shrink it after a fix: [`docs/verification-gates.md`](docs/verification-gates.md).
 
 ## 📝 License and contact
 

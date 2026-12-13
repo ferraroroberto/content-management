@@ -140,7 +140,7 @@ runtime-data root (`src/runtime_data.py`), outside git.
 - A server started without a usage database serves no `/api/usage/...` route;
   the tests pass a temp file, never the real database.
 - Every control on the page carries a `data-track` id, and the usage track
-  ratchet (`scripts/usage_track_ratchet_gate.py`) fails the gate on a new one
+  ratchet (`scripts/usage_track_ratchet.py`) fails the gate on a new one
   without it.
 
 ## Config (`config.json` → `podcast.recorder`)
