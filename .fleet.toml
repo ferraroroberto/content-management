@@ -31,7 +31,7 @@ security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "b7faf613f8203f
 start_here_ratchet = { src = "scripts/ratchets/start_here_ratchet.py", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "scripts/start_here_ratchet.py" }
 start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
 comment_ratchet = { src = "scripts/ratchets/comment_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/comment_ratchet.py" }
-static_ratchet = { src = "scripts/ratchets/static_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/static_ratchet.py" }
+static_ratchet = { src = "scripts/ratchets/static_ratchet.py", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "scripts/static_ratchet.py" }
 docs_ratchet = { src = "scripts/ratchets/docs_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/docs_ratchet.py" }
 structure_ratchet = { src = "scripts/ratchets/structure_ratchet.py", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "scripts/structure_ratchet.py" }
 structure_layout = { src = "scripts/structure_layout.py", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "scripts/structure_layout.py" }
@@ -102,7 +102,7 @@ instruction_ratchet_doc = { src = "docs/instruction-ratchet.md", sha = "9a69719c
 personal_data_ratchet_doc = { src = "docs/personal-data-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/personal-data-ratchet.md" }
 request_budget_ratchet_doc = { src = "docs/request-budget-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/request-budget-ratchet.md" }
 runtime_write_ratchet_doc = { src = "docs/runtime-write-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/runtime-write-ratchet.md" }
-static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/static-ratchet.md" }
+static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "docs/static-ratchet.md" }
 structure_ratchet_doc = { src = "docs/structure-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/structure-ratchet.md" }
 usage_track_ratchet_doc = { src = "docs/usage-track-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/usage-track-ratchet.md" }
 
