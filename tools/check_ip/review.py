@@ -107,6 +107,7 @@ def images(conn: sqlite3.Connection, *, source: Optional[str] = None) -> list[di
     """
     clause, params = db.source_clause(source, "r.source")
     where = f"where {clause} and r.retired = 0" if clause else "where r.retired = 0"
+    # security-exempt: source_clause returns fixed text over the literal column; the platform is bound.
     rows = conn.execute(
         f"""
         select i.filename,

@@ -521,6 +521,7 @@ def refresh_poster_keys(conn: sqlite3.Connection, *, only_missing: bool = True) 
     where = "found_link is not null"
     if only_missing:
         where += " and poster_key is null"
+    # security-exempt: `where` is built from the two literals above; no value enters the SQL text.
     rows = conn.execute(f"select id, found_link from results where {where}").fetchall()
     updates = [(poster_key_for(r["found_link"]), r["id"]) for r in rows]
     updates = [(key, row_id) for key, row_id in updates if key is not None]
@@ -534,6 +535,7 @@ def counts(conn: sqlite3.Connection) -> dict:
     """Row counts per table — the before/after check the migration lane reports on."""
     out = {}
     for table in ("images", "results", "api_history", "screen_history"):
+        # security-exempt: an identifier cannot be bound; `table` iterates the literal tuple above.
         out[table] = conn.execute(f"select count(*) as n from {table}").fetchone()["n"]
     annotated = " or ".join(f"{c} is not null" for c in OWNER_COLUMNS)
     # security-exempt: the predicate is built from the OWNER_COLUMNS constant only.
