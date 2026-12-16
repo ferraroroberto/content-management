@@ -358,10 +358,8 @@ class NotionSupabaseSync:
                     return None
                 
                 # Get max last_edited_time
-                cursor.execute(f"""
-                    SELECT MAX(last_edited_time) 
-                    FROM "{table_name}";
-                """)
+                cursor.execute(sql.SQL("SELECT MAX(last_edited_time) FROM {};").format(
+                    sql.Identifier(table_name)))
                 result = cursor.fetchone()
                 
                 if result and result[0]:

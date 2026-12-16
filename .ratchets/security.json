@@ -1,9 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:262ba702e6f0", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/db.py:c8ccf3ec7f4a", "file": "tools/check_ip/db.py"},
-    {"key": "semgrep:sql-built-from-values:tools/check_ip/review.py:3fceb68b32ed", "file": "tools/check_ip/review.py"},
-    {"key": "semgrep:sql-built-from-values:tools/reporting/notion/notion_supabase_sync.py:e6b5570ee514", "file": "tools/reporting/notion/notion_supabase_sync.py"}
-  ]
+  "entries": []
 }
