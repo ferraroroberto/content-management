@@ -60,6 +60,7 @@ No new secrets needed — uses `config.supabase.service_role_key` and `config.no
 
 - **Selectors are unvalidated on first run.** The LinkedIn comment-area DOM was never used by the planning composer. `scrape_comments.py` hooks the comment list via two `data-testid` selectors (`SEL_COMMENT_LIST_CONTAINER`, `SEL_COMMENT_TEXT_NODES`). If a post returns 0 comments, `_dump_debug` writes an HTML + full-page PNG snapshot to `results/engagement/debug/`, and a DOM shape miss surfaces as the `no_list_container` structural error (tracked separately from a genuinely comment-free post — `_evaluate_scrape_health` only flags the run `"broken"` when every post structurally failed). Use the dump + structural-error signal to debug, not a selector-match log.
 - **The schema is applied by hand, so the code can ship ahead of the database.** `schema.sql` has no migration runner; step 2 above is a human action. When `post_posted_at` was added to the code but never applied, every scheduled scrape logged in, walked the posts, extracted the comments — and then died on its final upsert with `PGRST204`, throwing the whole run away. Twenty consecutive runs failed that way before anyone noticed. `verify_schema()` runs before Chrome launches and fails in about a second, naming every missing column and pointing back at step 2. If it cannot reach the database at all it reports `unverified` and lets the run continue — an unanswered question is never reported as a pass.
+- **A dropped connection is retried, an HTTP error is not.** The Notion post query and the Supabase writes go through `call_with_connection_retry` (`linkedin/connection_retry.py`): a failure to open the connection (`httpx.ConnectError`, `httpx.ConnectTimeout`, including a DNS blip) is retried twice after 5 s and 15 s, with one info line per retry. When all three attempts fail the run stops with `ConnectionRetryExhausted`, whose message says `name resolution failed after 3 attempts` or `connection failed after 3 attempts`. A 4xx/5xx response, or a timeout after the request was sent, propagates on the first attempt. `verify_schema()` is not retried: it reports `unverified` and the run continues.
 - **Headful by default.** Headless would be brittle for first-run selector debugging. Use `--headless` once selectors are validated.
 - **Idempotent.** Both tables are upserted on `(platform, comment_id)` and `(platform, account_url)` respectively — safe to re-run on the same posts.
 - **Relative time parsing is approximate.** LinkedIn shows `2h`, `5m`, `1d`. We reconstruct an absolute timestamp from scrape time, so `posted_at` drifts up to ~one tick of the LI display unit. Fine for cadence rules.
@@ -77,7 +78,8 @@ tools/engagement/
 ├── __init__.py
 ├── README.md                         # this file
 ├── linkedin/
-│   └── scrape_comments.py            # Notion → LI post URLs → comment DOM → Supabase
+│   ├── scrape_comments.py            # Notion → LI post URLs → comment DOM → Supabase
+│   └── connection_retry.py           # bounded retry for a dropped connection on the scrape's remote calls
 ├── classify/
 │   ├── rules.py                      # rule pipeline + verdict writer; calls local_model + llm_fallback on unknowns
 │   ├── local_model.py                # sklearn logreg, trained on accumulated wl/bl labels

@@ -36,6 +36,7 @@ sys.path.append(str(REPO_ROOT))
 from common.runtime_files import ensure_folder
 from config.console import force_utf8_stdio  # noqa: E402
 from config.logger_config import setup_logger  # noqa: E402
+from tools.engagement.linkedin.connection_retry import call_with_connection_retry  # noqa: E402
 from tools.engagement.db.client import (  # noqa: E402
     load_config,
     mark_replied_as_ignored,
@@ -80,7 +81,9 @@ def fetch_recent_li_posts(days: int) -> list[dict]:
             {"property": date_col, "date": {"on_or_after": earliest.isoformat()}},
         ]
     }
-    rows = query_rows_by_filter(notion, db_id, filter_obj)
+    rows = call_with_connection_retry(
+        lambda: query_rows_by_filter(notion, db_id, filter_obj), label="Notion post query",
+    )
     out: list[dict] = []
     for row in rows:
         url = get_field(row, "post_url", columns)
@@ -682,13 +685,23 @@ def _persist(persistable_comments: list[dict], all_commenters: dict[str, dict]) 
     # classifications and statuses carry over to the URN-keyed row that
     # the upsert is about to write. Idempotent — only runs where a new URN
     # exists AND a matching fallback row is present.
-    migrate_fallback_ids_to_urn(platform="linkedin", new_comments=persistable_comments)
+    call_with_connection_retry(
+        lambda: migrate_fallback_ids_to_urn(platform="linkedin", new_comments=persistable_comments),
+        label="database id migration",
+    )
     persistable_comments = _dedupe_comments_by_id(persistable_comments)
-    upsert_commenters(list(all_commenters.values()))
-    upsert_comments(persistable_comments)
+    # Both writes are upserts, so running one again after a dropped connection is safe.
+    call_with_connection_retry(
+        lambda: upsert_commenters(list(all_commenters.values())), label="database commenter upsert",
+    )
+    call_with_connection_retry(
+        lambda: upsert_comments(persistable_comments), label="database comment upsert",
+    )
     # Auto-mark "I already replied" rows as ignored so the triage inbox
     # only contains comments that actually need my attention.
-    flipped = mark_replied_as_ignored(platform="linkedin")
+    flipped = call_with_connection_retry(
+        lambda: mark_replied_as_ignored(platform="linkedin"), label="database replied-row update",
+    )
     if flipped:
         logger.info("✓ auto-marked %d already-replied row(s) as ignored", flipped)
     # Chain: apply the rule classifier so new comments from whitelist/
