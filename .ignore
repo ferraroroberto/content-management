@@ -45,6 +45,7 @@
 /scripts/usage_track_ratchet.py
 /scripts/usage_track_scan.py
 /src/build_info.py
+/src/fleet_paths.py
 /src/fleet_root.py
 /src/google_connection_routes.py
 /src/google_oauth
