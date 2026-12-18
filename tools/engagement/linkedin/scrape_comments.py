@@ -36,7 +36,6 @@ sys.path.append(str(REPO_ROOT))
 from common.runtime_files import ensure_folder
 from config.console import force_utf8_stdio  # noqa: E402
 from config.logger_config import setup_logger  # noqa: E402
-from tools.engagement.linkedin.connection_retry import call_with_connection_retry  # noqa: E402
 from tools.engagement.db.client import (  # noqa: E402
     load_config,
     mark_replied_as_ignored,
@@ -45,6 +44,7 @@ from tools.engagement.db.client import (  # noqa: E402
     upsert_comments,
     verify_schema,
 )
+from tools.engagement.linkedin.connection_retry import call_with_connection_retry  # noqa: E402
 from tools.planning.linkedin.linkedin_session import (  # noqa: E402
     LinkedInSession,
     LoginRequiredError,
