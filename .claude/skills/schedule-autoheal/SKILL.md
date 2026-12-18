@@ -94,7 +94,10 @@ Send the ping through the **fleet-wide bot helper** (provided by `fleet-config`,
 install at `~/.claude/hooks/notify_send.py`):
 
 ```
-& E:/automation/fleet-config/.venv/Scripts/python.exe "$HOME/.claude/hooks/notify_send.py" --category attention --text "<message>"
+$py = "$env:USERPROFILE/.fleet/config/.venv/Scripts/python.exe"
+# machine-path-exempt: legacy fallback while ~/.fleet is not yet written on every machine
+if (-not (Test-Path $py)) { $py = "E:/automation/fleet-config/.venv/Scripts/python.exe" }
+& $py "$HOME/.claude/hooks/notify_send.py" --category attention --text "<message>"
 ```
 
 - Do **not** pass a chat id; the fleet's `hooks/projects.toml` owns the destination. `--category attention` is the

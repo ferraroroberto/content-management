@@ -9,7 +9,7 @@ niche asc → title asc), emits HTML to
 prompts for the "must-read" topic and copies the composed line to the
 clipboard.
 
-Originally from ``E:\\automation\\automation\\notion\\build_newsletter.py``;
+Originally ``notion/build_newsletter.py`` in the earlier ``automation`` repo;
 migrated into the newsletter package. Config now
 comes from ``config/config.json`` (Notion token, articles + newsletter DB
 ids); HTML output landed under ``results/newsletter/`` instead of next to

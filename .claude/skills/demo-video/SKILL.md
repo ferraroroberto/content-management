@@ -48,7 +48,7 @@ Run and report in one block; fix and re-check until all pass:
 
 1. `node --version` (20+). `tools/demo_video/remotion/node_modules` exists — if not, `npm install --no-audit --no-fund` there (a fresh checkout or worktree has none).
 2. `ffmpeg -version` and `ffprobe -version` resolve.
-3. The app's checkout and its `.venv` interpreter exist (ask for the path if it isn't a sibling under `E:\automation`).
+3. The app's checkout and its `.venv` interpreter exist (ask for the path if it isn't a sibling repo under the fleet root: `~/.fleet/root`, or `fleet_root` from `python -m src.fleet_paths --json`).
 4. The demo folder is outside this repo. With `demo.json` present: `demo_video_pipeline.py "<folder>" --status` — read it out.
 
 ## 1. The message brief [human]

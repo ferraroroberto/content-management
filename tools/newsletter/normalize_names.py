@@ -10,7 +10,7 @@ each title into sentence case while preserving:
 - Acronym dot patterns like ``U.S.A.``
 - spaCy-detected PERSON entities (optional, on by default)
 
-Originally from ``E:\\automation\\automation\\notion\\normalize_names.py``;
+Originally ``notion/normalize_names.py`` in the earlier ``automation`` repo;
 migrated into the newsletter package. Config now comes
 from this project's ``config/config.json`` (Notion token + articles DB id)
 plus a sidecar ``normalize_names_words.json`` for the proper-name whitelist
