@@ -8,7 +8,7 @@ those use query strings to identify the video / tweet).
 Optionally also pings each cleaned URL (HEAD then GET fallback) to confirm
 the page still resolves.
 
-Originally from ``E:\\automation\\automation\\notion\\normalize_url.py``;
+Originally ``notion/normalize_url.py`` in the earlier ``automation`` repo;
 migrated into the newsletter package. Config now comes
 from ``config/config.json`` (Notion token, articles DB id, and
 ``newsletter_archive.url_preserve_domains``).
