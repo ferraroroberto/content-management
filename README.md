@@ -203,6 +203,7 @@ content-management/                   # repo root
 │   ├── google_oauth/                 # vendored: shared-client Google consent, Gmail + Calendar, status
 │   ├── google_connection_routes.py   # vendored connection payload behind the ⚙️ settings section
 │   ├── fleet_root.py                 # vendored fleet-folder resolver (locates the shared client's config)
+│   ├── fleet_paths.py                # vendored resolver for the config repo, its Python and the fleet root
 │   ├── usage_log.py                  # vendored fleet usage log (+ usage_log_starlette.py, its Starlette mount)
 │   ├── runtime_data.py               # vendored runtime-data root resolver
 │   ├── pooled_http.py                # vendored keep-alive HTTP pool
