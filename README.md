@@ -211,6 +211,8 @@ content-management/                   # repo root
 │   ├── request_timing.py             # vendored request-timing middleware (the recorder's Server-Timing)
 │   ├── build_info.py                 # vendored build identity the control panel serves on /api/version
 │   ├── restart_check.py              # vendored new-process-serves-HEAD check behind the panel restart
+│   ├── safe_outbound.py              # vendored SSRF-safe fetch the security ratchet's outbound rule points to
+│   ├── webhook_replay.py             # vendored webhook replay guard (seen ids plus a freshness window)
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
 ├── scripts/                          # vendored ratchets (*_ratchet.py) and their runner (run_ratchets.py)
 ├── results/                          # outputs — planning summaries + raw API JSON
