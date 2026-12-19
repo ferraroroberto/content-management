@@ -19,6 +19,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from common import hub_client  # noqa: E402
+from src.safe_outbound import OutboundRefused  # noqa: E402
 from tools.engagement.classify import llm_fallback  # noqa: E402
 from tools.newsletter import llm  # noqa: E402
 
@@ -100,6 +101,17 @@ class HubClientTests(unittest.TestCase):
         with self.assertLogs("common.hub_client", "WARNING") as logs:
             self.assertEqual(llm.call(base_url=hub.url, model="claude_haiku", prompt="hi", feature="probe"), "ok")
         self.assertIn("not confirmed", logs.output[0])
+
+    def test_a_hub_url_that_names_the_lan_is_refused_without_a_request(self) -> None:
+        # a private address is refused before any connection, so no timeout is waited out
+        with self.assertRaises(OutboundRefused) as raised:
+            hub_client.listed_model_ids("http://192.168.0.10:8000", feature="probe")
+        self.assertEqual(raised.exception.reason, "private_address")
+
+    def test_an_error_status_from_the_model_list_raises(self) -> None:
+        hub = self._hub([], list_status=500)
+        with self.assertRaises(RuntimeError):
+            hub_client.listed_model_ids(hub.url, feature="probe")
 
     def test_the_engagement_classifier_names_itself_and_skips_an_unlisted_model(self) -> None:
         for models, posts in ((["claude_haiku"], 1), (["other"], 0)):
