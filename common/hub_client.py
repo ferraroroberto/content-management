@@ -7,10 +7,11 @@ and neither hub serves a fixed set of models, so both are settled here.
 
 from __future__ import annotations
 
+import json
 import logging
 from functools import lru_cache
 
-import httpx
+from src.safe_outbound import fetch
 
 logger = logging.getLogger("common.hub_client")
 
@@ -27,10 +28,16 @@ def hub_headers(feature: str) -> dict[str, str]:
 
 
 def listed_model_ids(base_url: str, *, feature: str, timeout: float = 10) -> list[str]:
-    """The ids on the hub's ``GET /v1/models``, in the hub's order. Raises when the list cannot be read."""
-    resp = httpx.get(f"{base_url.rstrip('/')}/v1/models", headers=hub_headers(feature), timeout=timeout)
-    resp.raise_for_status()
-    ids = [str(m.get("id", "")) for m in resp.json()["data"] if isinstance(m, dict)]
+    """The ids on the hub's ``GET /v1/models``, in the hub's order. Raises when the list cannot be read.
+
+    The hub is a sibling service on this PC, so the fetch allows loopback and nothing else: a configured
+    URL that names the LAN or a public host is refused rather than followed.
+    """
+    resp = fetch(f"{base_url.rstrip('/')}/v1/models", headers=hub_headers(feature), timeout=timeout,
+                 allow_loopback=True)
+    if resp.status >= 400:
+        raise RuntimeError(f"the hub answered {resp.status} to its model list")
+    ids = [str(m.get("id", "")) for m in json.loads(resp.body)["data"] if isinstance(m, dict)]
     if not ids:
         raise ValueError("the hub listed no models")
     return ids
