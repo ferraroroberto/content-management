@@ -72,3 +72,5 @@ python-docx
 # (scripts/static_ratchet.py runs it as `python -m ruff`; exact pin so a new
 # release can't change what the baseline counts).
 ruff==0.17.1
+# Dev-only: tests/security/_security_contract.py (vendored) imports it.
+pytest
