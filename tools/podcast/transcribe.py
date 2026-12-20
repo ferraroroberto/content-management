@@ -99,6 +99,8 @@ def whisper_segments(url: str, wav: Path, rec: StageRecord, *, language: str = "
     """POST a WAV to the whisper server; return ``verbose_json`` segments."""
     t0 = time.perf_counter()
     with open(wav, "rb") as fh:
+        # security-exempt: url is the whisper_url setting the owner writes, a whisper server on this PC or the
+        # hub; no input names it
         resp = pooled_request(
             "POST", url,
             headers=hub_headers("podcast-transcribe"),

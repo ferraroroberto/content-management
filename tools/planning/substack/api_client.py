@@ -47,6 +47,8 @@ import requests
 from substack import Api
 from substack.post import Post, parse_inline
 
+from src import safe_outbound
+
 PACKAGE_DIR = Path(__file__).resolve().parent
 SESSION_FILE = PACKAGE_DIR / "api_session.json"
 BASE_URL = "https://substack.com/api/v1"
@@ -195,6 +197,7 @@ def fetch_own_notes(
     cursor: Optional[str] = None
     for _ in range(NOTES_PAGE_CAP):
         page_url = url if cursor is None else f"{url}&cursor={cursor}"
+        # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
         data = _check(session.get(page_url, timeout=30)).json()
         for item in data.get("items") or []:
             comment = item.get("comment")
@@ -284,6 +287,7 @@ class VideoTranscodeError(RuntimeError):
 # server hands back URLs for is correct regardless of the server's own
 # internal chunk-size convention (verified live with a real 2-part upload).
 VIDEO_PART_UPLOAD_TIMEOUT_S = 180
+_PART_RESPONSE_CAP = 64 * 1024  # S3 answers a part PUT with an empty body; an error page is small
 VIDEO_TRANSCODE_POLL_INTERVAL_S = 3
 VIDEO_TRANSCODE_TIMEOUT_S = 300
 
@@ -328,13 +332,19 @@ def _upload_video(session: requests.Session, video_path: Path, duration_seconds:
     etags = []
     for i, part_url in enumerate(urls):
         chunk = file_bytes[i * part_size:(i + 1) * part_size]
-        put_resp = session.put(part_url, data=chunk, timeout=VIDEO_PART_UPLOAD_TIMEOUT_S)
-        put_resp.raise_for_status()
-        etag = put_resp.headers.get("ETag")
+        # The part URLs come back in Substack's response, not from this code, so each goes through the
+        # safe fetch: a URL naming this PC or its network, or a redirect there, is refused.
+        put_resp = safe_outbound.fetch(
+            part_url, method="PUT", body=chunk, timeout=VIDEO_PART_UPLOAD_TIMEOUT_S, max_body=_PART_RESPONSE_CAP
+        )
+        if put_resp.status >= 400:
+            raise RuntimeError(f"S3 part {i + 1}/{n_parts} upload failed: HTTP {put_resp.status}.")
+        etag = put_resp.headers.get("etag")
         if not etag:
             raise RuntimeError(f"S3 part {i + 1}/{n_parts} upload returned no ETag header.")
         etags.append(etag)
 
+    # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
     _check(session.post(
         f"{BASE_URL}/video/upload/{media_upload_id}/transcode",
         json={
@@ -356,6 +366,7 @@ def _wait_for_video_transcode(
     """Poll ``GET /video/upload/{id}`` until Mux reports ``state == "transcoded"``."""
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
+        # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
         data = _check(session.get(f"{BASE_URL}/video/upload/{media_upload_id}", timeout=30)).json()
         state = data.get("state")
         if state == "transcoded":
@@ -458,6 +469,7 @@ def publish_note(
 def delete_note(note_id, *, session_file: Path = SESSION_FILE) -> None:
     """Delete a published Note. Used to clean up throwaway verification notes."""
     session, _ = load_session(session_file)
+    # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
     _check(session.delete(f"{BASE_URL}/comment/{note_id}", timeout=30))
 
 
@@ -471,6 +483,7 @@ def react_to_note(note_id, *, session_file: Path = SESSION_FILE) -> None:
     unchanged (verified live: two consecutive POSTs both return 200, count
     stays at 1)."""
     session, _ = load_session(session_file)
+    # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
     _check(session.post(
         f"{BASE_URL}/comment/{note_id}/reaction",
         json={"reaction": NOTE_REACTION_HEART},
@@ -482,6 +495,7 @@ def unreact_to_note(note_id, *, session_file: Path = SESSION_FILE) -> None:
     """Remove a reaction from a Note. Idempotent — un-reacting when not
     reacted is a no-op (verified live, same as the double-POST case)."""
     session, _ = load_session(session_file)
+    # security-exempt: the host is the pinned Substack API; the path is built here from an id this code holds
     _check(session.delete(
         f"{BASE_URL}/comment/{note_id}/reaction",
         json={"reaction": NOTE_REACTION_HEART},
@@ -663,6 +677,8 @@ class SubstackAPI:
         return archive
 
     def _get_post_by_id(self, post_id: int) -> dict:
+        # security-exempt: the host is the owner's publish_url setting for their own Substack publication; the
+        # path is built here from a post id
         resp = self._api._session.get(
             f"{self._api.publication_url}/posts/by-id/{post_id}", timeout=30
         )

@@ -147,6 +147,8 @@ def _preflight(base_url: str) -> None:
     import requests
 
     try:
+        # security-exempt: the base URL is the operator's own control-panel address from --base-url or the
+        # default loopback; nothing outside the operator names it
         pooled_request("GET", base_url, timeout=5)
     except requests.RequestException as exc:
         raise SystemExit(

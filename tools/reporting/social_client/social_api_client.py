@@ -191,6 +191,8 @@ def get_api_data(platform_key: str, config: Optional[dict[str, Any]], reference_
         try:
             logger.debug(f"📡 Making API request to {url} (attempt {attempt+1}/{retries})")
             logger.debug(f"🔑 Using query parameters: {querystring}")
+            # security-exempt: api_url is the owner's own config.json entry naming a RapidAPI host, which the
+            # API key is bound to; no mail, page or request supplies it
             response = pooled_request("GET", url, headers=headers, params=querystring, timeout=RAPIDAPI_TIMEOUT_S)
             response.raise_for_status()  # Raise an exception for bad status codes
             data = response.json()

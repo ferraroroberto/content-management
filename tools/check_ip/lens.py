@@ -36,6 +36,8 @@ class LensClient:
     def validate(self) -> bool:
         """Confirm the key works before a run spends a thousand calls on it."""
         try:
+            # security-exempt: the endpoint is the search_endpoint setting the owner writes, default the
+            # pinned SerpAPI host; no mail, page or request supplies it
             response = pooled_request("GET", self.endpoint,
                                     params={"engine": "google", "q": "test", "api_key": self.api_key},
                                     timeout=60)
@@ -65,6 +67,8 @@ class LensClient:
             "no_cache": True,  # a cached hit would hide new reuse, which is the point
         }
         try:
+            # security-exempt: same owner-set SerpAPI endpoint as validate(); the image URL goes in the query
+            # string, not the fetched host
             response = pooled_request("GET", self.endpoint, params=params, timeout=180)
         except requests.RequestException as err:
             logger.error("❌ %s search failed for %s: %s", search_type, local_image, type(err).__name__)

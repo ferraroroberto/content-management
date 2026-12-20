@@ -199,7 +199,9 @@ observing the sequence:
    **already-presigned** S3 PUT URL per part. No AWS credentials or
    client-side SigV4 signing needed — Substack signs the URLs server-side.
 2. `PUT` the file's bytes directly to each presigned URL (S3 multipart
-   upload), collecting the response `ETag` header per part.
+   upload), collecting the response `ETag` header per part. The URLs come from
+   Substack's response, so each PUT goes through `src.safe_outbound.fetch`, which
+   refuses a URL (or a redirect) naming this PC or its network.
 3. `POST /video/upload/{id}/transcode` with the source duration + the
    multipart upload id + the collected ETags. This both completes the S3
    multipart upload and kicks off Mux transcoding.
