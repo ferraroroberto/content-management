@@ -82,8 +82,12 @@ class NotionSupabaseSync:
         
         try:
             if method == "GET":
+                # security-exempt: the host is the pinned Notion API; only the path after /v1/ varies, from
+                # Notion's own ids
                 response = pooled_request("GET", url, headers=self.headers, timeout=NOTION_REQUEST_TIMEOUT)
             elif method == "POST":
+                # security-exempt: the host is the pinned Notion API; only the path after /v1/ varies, from
+                # Notion's own ids
                 response = pooled_request(
                     "POST", url, headers=self.headers, json=data, timeout=NOTION_REQUEST_TIMEOUT
                 )

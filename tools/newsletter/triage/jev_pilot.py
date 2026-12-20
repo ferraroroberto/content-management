@@ -214,6 +214,8 @@ class RingRecorder:
 
     def _poll(self) -> None:
         try:
+            # security-exempt: base_url is the local hub the operator passes on the command line; this pilot
+            # is a local measurement script
             recs = pooled_request("GET", self.url, headers=hub_headers(HUB_FEATURE), timeout=5).json().get("requests", [])
         except (requests.RequestException, ValueError):
             self.polls_failed += 1
@@ -244,6 +246,8 @@ class RingRecorder:
 def hub_counters(base_url: str) -> Dict[str, Dict[str, Any]]:
     try:
         url = base_url.rstrip("/") + "/admin/api/hub/counters"
+        # security-exempt: base_url is the local hub the operator passes on the command line; this pilot is a
+        # local measurement script
         rows = pooled_request("GET", url, headers=hub_headers(HUB_FEATURE), timeout=5).json().get("counters", [])
     except (requests.RequestException, ValueError):
         return {}
@@ -433,6 +437,8 @@ def capture_requests(items: Sequence[Dict[str, Any]], criteria: Dict[str, Any], 
     body = {"model": jev_model, "state": jx.build_state(items[0]["input"]), "questions": jx.build_questions(criteria)}
     t0 = time.monotonic()
     try:
+        # security-exempt: base_url is the local hub the operator passes on the command line; this pilot is a
+        # local measurement script
         r = pooled_request("POST", base_url.rstrip("/") + jx.ROUTE, json=body, headers=hub_headers(HUB_FEATURE),
                            timeout=jx.DEFAULT_TIMEOUT_S)
         jresp: Dict[str, Any] = {"status": r.status_code, "body": r.json()}
