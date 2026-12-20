@@ -79,20 +79,17 @@ class CommandTests(unittest.TestCase):
 
 class TabTests(unittest.TestCase):
     def test_a_demo_folder_shows_its_cuts_and_the_stage_buttons(self) -> None:
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            for f in ("demo.json", "marks.json", "roster.txt"):
-                shutil.copy(EXAMPLE / f, tmp / f)
-            at = AppTest.from_function(_tab_script)
-            at.session_state["demo-video-folder"] = str(tmp)
-            at.run()
-            self.assertFalse(at.exception)
-            self.assertEqual(len(at.dataframe), 1)
-            labels = [b.label for b in at.button]
-            self.assertEqual(labels[:len(tab_demo_video.ACTIONS)], list(tab_demo_video.ACTIONS))  # then the log panel's own
-            self.assertIn("en-portrait", at.selectbox[0].options)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for f in ("demo.json", "marks.json", "roster.txt"):
+            shutil.copy(EXAMPLE / f, tmp / f)
+        at = AppTest.from_function(_tab_script)
+        at.session_state["demo-video-folder"] = str(tmp)
+        at.run()
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.dataframe), 1)
+        labels = [b.label for b in at.button]
+        self.assertEqual(labels[:len(tab_demo_video.ACTIONS)], list(tab_demo_video.ACTIONS))  # then the log panel's own
+        self.assertIn("en-portrait", at.selectbox[0].options)
 
     def test_a_folder_without_demo_json_warns(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

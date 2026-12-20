@@ -35,11 +35,8 @@ def _raw() -> dict:
 
 class StoryboardTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         shutil.copy(EXAMPLE / "marks.json", self.tmp / "marks.json")
-
-    def tearDown(self) -> None:
-        shutil.rmtree(self.tmp, ignore_errors=True)
 
     def _write(self, raw: dict) -> Demo:
         (self.tmp / "demo.json").write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
@@ -131,25 +128,19 @@ class StoryboardTests(unittest.TestCase):
 
 class PipelineStatusTests(unittest.TestCase):
     def test_status_writes_nothing_and_exits_2_on_missing_media(self) -> None:
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            for f in ("demo.json", "marks.json"):
-                shutil.copy(EXAMPLE / f, tmp / f)
-            before = sorted(p.name for p in tmp.rglob("*"))
-            self.assertEqual(demo_video_pipeline.main([str(tmp), "--status"]), 2)
-            self.assertEqual(sorted(p.name for p in tmp.rglob("*")), before)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for f in ("demo.json", "marks.json"):
+            shutil.copy(EXAMPLE / f, tmp / f)
+        before = sorted(p.name for p in tmp.rglob("*"))
+        self.assertEqual(demo_video_pipeline.main([str(tmp), "--status"]), 2)
+        self.assertEqual(sorted(p.name for p in tmp.rglob("*")), before)
 
     def test_an_invalid_storyboard_exits_2(self) -> None:
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            raw = copy.deepcopy(_raw())
-            raw["cuts"] = []
-            (tmp / "demo.json").write_text(json.dumps(raw), encoding="utf-8")
-            self.assertEqual(demo_video_pipeline.main([str(tmp), "--status"]), 2)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        raw = copy.deepcopy(_raw())
+        raw["cuts"] = []
+        (tmp / "demo.json").write_text(json.dumps(raw), encoding="utf-8")
+        self.assertEqual(demo_video_pipeline.main([str(tmp), "--status"]), 2)
 
 
 if __name__ == "__main__":

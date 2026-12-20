@@ -29,10 +29,7 @@ def _raw() -> dict:
 
 class _Folder(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp())
-
-    def tearDown(self) -> None:
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
     def demo(self, raw: dict, marks: dict | None = None) -> Demo:
         (self.tmp / "demo.json").write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
