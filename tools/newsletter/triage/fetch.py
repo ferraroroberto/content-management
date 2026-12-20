@@ -26,8 +26,10 @@ import requests
 from lxml import html as lxml_html
 from readability import Document
 
+from src.safe_outbound import OutboundRefused
 from tools.newsletter.cache import host_matches
 from tools.newsletter.extractor import _AUTHOR_META_NAMES, _meta, _normalise_author
+from tools.newsletter.outbound import FETCH_ERRORS, fetch_untrusted
 from tools.newsletter.triage.json_cache import JsonFileCache
 
 logger = logging.getLogger("newsletter_triage.fetch")
@@ -38,7 +40,15 @@ FETCH_CACHE = REPO_ROOT / "results" / "newsletter" / "triage" / "fetch_cache.jso
 _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/128.0 Safari/537.36")
 MAX_BYTES = 3_000_000
+# What one page may weigh on the wire: room for a large PDF, which is recognised by its type and never parsed.
+_MAX_WIRE_BYTES = 16_000_000
+_MAX_REDIRECTS = 5
 EXCERPT_CHARS = 3000
+_HEADERS = {
+    "User-Agent": _UA,
+    "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 METERED_OK = ("hbr.org", "nytimes.com", "wsj.com", "ft.com", "economist.com", "theatlantic.com",
               "newyorker.com", "wired.com", "bloomberg.com", "technologyreview.com", "inc.com", "fastcompany.com")
@@ -143,32 +153,26 @@ def fetch_one(session: requests.Session, url: str, *, timeout: float = 15.0) -> 
         return Fetched(url=url, kind="post", final_url=url, ok=True, paywalled=False, error="not-fetched:x.com")
     f = Fetched(url=url)
     try:
-        r = session.get(url, timeout=timeout, stream=True, allow_redirects=True)
-        f.status, f.final_url = r.status_code, r.url
-        ctype = (r.headers.get("Content-Type") or "").lower()
+        r = fetch_untrusted(url, headers=_HEADERS, timeout=timeout, max_redirects=_MAX_REDIRECTS,
+                            max_body=_MAX_WIRE_BYTES)
+        f.status, f.final_url = r.status, r.url
+        ctype = (r.headers.get("content-type") or "").lower()
         if "pdf" in ctype or f.final_url.lower().endswith(".pdf"):
-            r.close()
             f.kind, f.ok, f.paywalled = "pdf", True, False
             f.title = urlsplit(f.final_url).path.rsplit("/", 1)[-1]
             return f
-        if r.status_code >= 400:
-            r.close()
-            f.error = f"http {r.status_code}"
+        if r.status >= 400:
+            f.error = f"http {r.status}"
             return f
-        chunks, size = [], 0
-        for chunk in r.iter_content(65536):
-            chunks.append(chunk)
-            size += len(chunk)
-            if size > MAX_BYTES:
-                break
-        r.close()
-        raw = b"".join(chunks)
-        enc = r.encoding or "utf-8"
+        enc = requests.utils.get_encoding_from_headers(r.headers) or "utf-8"
         try:
-            html = raw.decode(enc, "replace")
+            html = r.body[:MAX_BYTES].decode(enc, "replace")
         except LookupError:
-            html = raw.decode("utf-8", "replace")
-    except requests.RequestException as exc:
+            html = r.body[:MAX_BYTES].decode("utf-8", "replace")
+    except OutboundRefused as exc:
+        f.error = f"refused:{exc.reason}"
+        return f
+    except FETCH_ERRORS as exc:
         f.error = type(exc).__name__
         return f
     try:
@@ -210,9 +214,7 @@ class FetchCache(JsonFileCache):
 
 def _session(pool: int) -> requests.Session:
     s = requests.Session()
-    s.headers["User-Agent"] = _UA
-    s.headers["Accept"] = "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8"
-    s.headers["Accept-Language"] = "en-US,en;q=0.9"
+    s.headers.update(_HEADERS)
     adapter = requests.adapters.HTTPAdapter(pool_connections=pool, pool_maxsize=pool)
     s.mount("https://", adapter)
     s.mount("http://", adapter)

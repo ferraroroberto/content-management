@@ -31,11 +31,11 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
-import requests
-
 from config.loader import load_block
 from src.google_oauth import GmailLabel, GmailMailbox, GmailSearch, build_gmail_client
+from src.safe_outbound import OutboundRefused
 from tools.newsletter.cache import canonicalize_url
+from tools.newsletter.outbound import FETCH_ERRORS, fetch_untrusted
 from tools.newsletter.triage import google_connection
 from tools.newsletter.triage.json_cache import JsonFileCache
 
@@ -531,66 +531,55 @@ _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/128.0 Safari/537.36")
 
 
-def _session(pool_size: int = 16) -> requests.Session:
-    s = requests.Session()
-    s.headers["User-Agent"] = _UA
-    s.max_redirects = 10
-    adapter = requests.adapters.HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
-    s.mount("https://", adapter)
-    s.mount("http://", adapter)
-    return s
-
-
+# A DNS failure and an over-cap body say nothing definitive about the link, so they are retried next run.
+_TRANSIENT_REFUSALS = frozenset({"resolve_failed", "body_too_large"})
 _MAX_HOPS = 10
+# The final answer of a GET is read to its end, so the cap bounds what one hostile link can make this process hold.
+_MAX_BODY = 1_000_000
 
 
-def _follow(session: requests.Session, method: str, url: str, *, timeout: float,
-            deadline: float) -> Tuple[int, str]:
-    """Follow ``Location`` hops manually — bodies are never read.
+def _follow(method: str, url: str, *, timeout: float, deadline: float) -> Tuple[int, str]:
+    """Follow ``Location`` hops through ``safe_outbound`` — every hop re-checked, never a private address.
 
-    ``requests``' own ``allow_redirects`` consumes every intermediate body, and
-    a single endless / huge response (streaming endpoint, gzip bomb, bot wall
-    page) then pins a CPU core forever with no timeout firing. Here each hop is
-    a streamed request closed immediately, bounded by ``_MAX_HOPS`` and a wall-
-    clock ``deadline``. Returns ``(status_code, final_url)``.
+    A redirect hop's body is discarded unread past the cap and the final body is capped, so a single
+    endless / huge response (streaming endpoint, bot wall page) cannot pin a CPU core; the wall-clock
+    ``deadline`` bounds the HEAD-then-GET pair. Returns ``(status_code, final_url)``; a redirect loop
+    or an over-long chain comes back as 599.
     """
-    cur = url
-    for _ in range(_MAX_HOPS):
-        if time.monotonic() > deadline:
-            raise requests.Timeout("resolve deadline exceeded")
-        resp = session.request(method, cur, allow_redirects=False, timeout=timeout, stream=True)
-        try:
-            status = resp.status_code
-            loc = resp.headers.get("Location")
-        finally:
-            resp.close()
-        if status in (301, 302, 303, 307, 308) and loc:
-            cur = requests.compat.urljoin(cur, loc)
-            continue
-        return status, cur
-    return 599, cur  # too many redirects — treated as a failure
+    if time.monotonic() > deadline:
+        raise TimeoutError("resolve deadline exceeded")
+    try:
+        resp = fetch_untrusted(url, method=method, headers={"User-Agent": _UA}, timeout=timeout,
+                               max_redirects=_MAX_HOPS, max_body=_MAX_BODY)
+    except OutboundRefused as exc:
+        if exc.reason == "too_many_redirects":
+            return 599, url  # a redirect loop is a definitive failure
+        raise
+    return resp.status, resp.url
 
 
-def resolve_one(session: requests.Session, href: str, *, timeout: float = 10.0) -> Tuple[str, str]:
+def resolve_one(href: str, *, timeout: float = 10.0) -> Tuple[str, str]:
     """Follow redirects; return ``(final_url, status)`` where status ∈ http|http-fail|http-error.
 
-    ``http-fail`` is a definitive answer (a 4xx, a redirect loop); ``http-error`` is
-    transient (timeout, connection error, 5xx) and must not be cached as a result.
+    ``http-fail`` is a definitive answer (a 4xx, a redirect loop, a refused private target);
+    ``http-error`` is transient (timeout, connection error, DNS, 5xx) and must not be cached as a result.
 
-    HEAD first; GET (streamed, body never read) when HEAD is refused (405/404
-    on e2ma/firstround-style redirectors) or when HEAD did not leave the
-    redirector. A URL that simply answers for itself is its own target.
+    HEAD first; GET when HEAD is refused (405/404 on e2ma/firstround-style redirectors) or when HEAD
+    did not leave the redirector. A URL that simply answers for itself is its own target.
     """
     deadline = time.monotonic() + 3 * timeout
     try:
-        status, final = _follow(session, "HEAD", href, timeout=timeout, deadline=deadline)
+        status, final = _follow("HEAD", href, timeout=timeout, deadline=deadline)
         if status < 400 and (final != href or not is_redirector(final)):
             return final, "http"
-        status, final = _follow(session, "GET", href, timeout=timeout, deadline=deadline)
+        status, final = _follow("GET", href, timeout=timeout, deadline=deadline)
         if status < 400:
             return final, "http"
         return "", ("http-error" if 500 <= status < 599 else "http-fail")
-    except (requests.RequestException, ValueError) as exc:
+    except OutboundRefused as exc:
+        logger.info("ℹ️ link not resolved (%s) for %s", exc.reason, href[:80])
+        return "", ("http-error" if exc.reason in _TRANSIENT_REFUSALS else "http-fail")
+    except FETCH_ERRORS as exc:
         logger.debug("resolve failed for %s: %s", href[:80], type(exc).__name__)
         return "", "http-error"
 
@@ -625,11 +614,10 @@ def resolve_links(links: Iterable[Link], cache: RedirectCache, *, workers: int =
         keys = keys[:budget]
     if not keys:
         return stats
-    session = _session(pool_size=max(16, workers))
     started = time.monotonic()
 
     def work(key: str) -> Tuple[str, str, str]:
-        final, status = resolve_one(session, by_key[key][0].href, timeout=timeout)
+        final, status = resolve_one(by_key[key][0].href, timeout=timeout)
         return key, final, status
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

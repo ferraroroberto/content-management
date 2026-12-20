@@ -26,13 +26,15 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse, urlunparse
 
-import requests
-
 from config.loader import load_full_config
 from config.logger_config import configure_root_logging
-from src.pooled_http import pooled_request
+from src.safe_outbound import OutboundRefused
 from tools.newsletter._normalizer_base import NotionArticleNormalizer, run_cli
 from tools.newsletter.cache import host_matches
+from tools.newsletter.outbound import FETCH_ERRORS, fetch_untrusted
+
+# The GET fallback reads the page to its end; this bounds what one link can make the process hold.
+_MAX_BODY = 2_000_000
 
 
 class NotionURLNormalizer(NotionArticleNormalizer):
@@ -81,13 +83,16 @@ class NotionURLNormalizer(NotionArticleNormalizer):
                     "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
                 )
             }
-            r = pooled_request("HEAD", url, headers=headers, allow_redirects=True, timeout=10)
-            if r.status_code == 405:
-                r = pooled_request("GET", url, headers=headers, stream=True, timeout=10)
-            if 200 <= r.status_code < 400:
-                return True, f"OK ({r.status_code})"
-            return False, f"Error: {r.status_code}"
-        except requests.RequestException as e:
+            r = fetch_untrusted(url, method="HEAD", headers=headers, timeout=10, max_redirects=5,
+                                max_body=_MAX_BODY)
+            if r.status == 405:
+                r = fetch_untrusted(url, headers=headers, timeout=10, max_redirects=5, max_body=_MAX_BODY)
+            if 200 <= r.status < 400:
+                return True, f"OK ({r.status})"
+            return False, f"Error: {r.status}"
+        except OutboundRefused as e:
+            return False, f"Refused: {e.reason}"
+        except FETCH_ERRORS as e:
             return False, f"Failed: {type(e).__name__}"
 
     @staticmethod

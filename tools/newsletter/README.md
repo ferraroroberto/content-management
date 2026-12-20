@@ -279,6 +279,7 @@ never inventing people.
 - `bootstrap_chrome.bat` — thin wrapper that runs `python -m tools.newsletter.bootstrap_chrome`.
 - `bootstrap_session.py` — one-time Gmail-login flow into the dedicated profile.
 - `chrome_tabs.py` — CDP attach, list, skip filter, tab close.
+- `outbound.py` — the one door for fetching a URL taken from an email or a Notion row (triage redirect hops and page fetch, the `normalize_url --testing` check): it calls the vendored `src/safe_outbound.py`, which refuses private, loopback and metadata addresses on every redirect hop.
 - `extractor.py` — Playwright + readability-lxml + meta-tag fallback.
 - `llm.py` — local-llm-hub `/v1/messages` wrapper.
 - `topics.py` — the three canonical topic labels + the tolerant matcher shared by the archive classifier and triage scoring.
@@ -318,7 +319,7 @@ The ground-truth build lives under `tools/newsletter/triage/`:
   noise filter (unsubscribe / share / social / app-store / …), tracking-redirect
   decoding: local first (ConvertKit/Kit/HBR base64 path, Substack `redirect/2/`
   JSON, McKinsey host rewrite, Substack `post_id` dedupe), then a bounded, cached
-  HTTP hop (`results/newsletter/triage/redirects.json`) for opaque redirectors
+  HTTP hop through `outbound.py` (`results/newsletter/triage/redirects.json`) for opaque redirectors
   (Substack `redirect/`, beehiiv, SendGrid, Mailchimp, ActiveCampaign, …).
 - `history.py` — pulls the label over N weeks (incremental, HTML cached gzipped
   under `results/newsletter/triage/history/raw/`), loads the Notion positives

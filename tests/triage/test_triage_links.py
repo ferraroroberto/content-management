@@ -11,11 +11,13 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.safe_outbound import OutboundRefused, Response  # noqa: E402
 from tools.newsletter.triage import gmail as gm  # noqa: E402
 
 
@@ -170,51 +172,58 @@ class RuleTests(unittest.TestCase):
             self.assertIsNone(again.get("missing"))
 
 
-class _StubResp:
-    def __init__(self, status, location=None):
-        self.status_code = status
-        self.headers = {"Location": location} if location else {}
-    def close(self): pass
+def _answer(status, url):
+    return Response(status, {}, b"", url)
 
 
-class _StubSession:
-    """Scripted redirect chains keyed by (method, url)."""
+class _StubFetch:
+    """Stands in for ``fetch_untrusted``: scripted answers keyed by (method, url); the helper itself follows redirects."""
     def __init__(self, table): self.table, self.calls = table, []
-    def request(self, method, url, **kw):
+    def __call__(self, url, *, method="GET", **kw):
         self.calls.append((method, url))
-        assert kw.get("allow_redirects") is False and kw.get("stream") is True
-        return self.table.get((method, url)) or self.table.get(("*", url)) or _StubResp(404)
+        hit = self.table.get((method, url)) or self.table.get(("*", url)) or _answer(404, url)
+        if isinstance(hit, Exception):
+            raise hit
+        return hit
 
 
 class ResolveTests(unittest.TestCase):
-    def test_manual_redirect_following_never_reads_bodies(self) -> None:
-        sess = _StubSession({
-            ("*", "https://link.mail.beehiiv.com/v2/c/abc"): _StubResp(302, "https://pub.beehiiv.com/p/post?x=1"),
-            ("*", "https://pub.beehiiv.com/p/post?x=1"): _StubResp(200),
-        })
-        final, status = gm.resolve_one(sess, "https://link.mail.beehiiv.com/v2/c/abc", timeout=1)
-        self.assertEqual((final, status), ("https://pub.beehiiv.com/p/post?x=1", "http"))
-        self.assertEqual([m for m, _ in sess.calls], ["HEAD", "HEAD"])
+    def _resolve(self, table, href):
+        stub = _StubFetch(table)
+        with mock.patch.object(gm, "fetch_untrusted", stub):
+            return gm.resolve_one(href, timeout=1), stub
+
+    def test_redirector_resolves_to_final_url(self) -> None:
+        href = "https://link.mail.beehiiv.com/v2/c/abc"
+        result, stub = self._resolve({("*", href): _answer(200, "https://pub.beehiiv.com/p/post?x=1")}, href)
+        self.assertEqual(result, ("https://pub.beehiiv.com/p/post?x=1", "http"))
+        self.assertEqual([m for m, _ in stub.calls], ["HEAD"])
 
     def test_head_refused_falls_back_to_get(self) -> None:
-        sess = _StubSession({
-            ("HEAD", "https://t.e2ma.net/click/a/b/c"): _StubResp(404),
-            ("GET", "https://t.e2ma.net/click/a/b/c"): _StubResp(302, "/relative/path"),
-            ("GET", "https://t.e2ma.net/relative/path"): _StubResp(200),
-        })
-        final, status = gm.resolve_one(sess, "https://t.e2ma.net/click/a/b/c", timeout=1)
-        self.assertEqual((final, status), ("https://t.e2ma.net/relative/path", "http"))
+        href = "https://t.e2ma.net/click/a/b/c"
+        result, stub = self._resolve({
+            ("HEAD", href): _answer(404, href),
+            ("GET", href): _answer(200, "https://t.e2ma.net/relative/path"),
+        }, href)
+        self.assertEqual(result, ("https://t.e2ma.net/relative/path", "http"))
+        self.assertEqual([m for m, _ in stub.calls], ["HEAD", "GET"])
 
-    def test_redirect_loop_is_bounded(self) -> None:
-        sess = _StubSession({("*", "https://go.example.com/x"): _StubResp(302, "https://go.example.com/x")})
-        final, status = gm.resolve_one(sess, "https://go.example.com/x", timeout=1)
-        self.assertEqual(status, "http-fail")
-        self.assertLessEqual(len(sess.calls), 2 * gm._MAX_HOPS)
+    def test_redirect_loop_is_a_definitive_failure(self) -> None:
+        href = "https://go.example.com/x"
+        result, _ = self._resolve({("*", href): OutboundRefused("too_many_redirects", "more than 10")}, href)
+        self.assertEqual(result, ("", "http-fail"))
 
     def test_self_answering_url_is_its_own_target(self) -> None:
-        sess = _StubSession({("*", "https://news.ycombinator.com/item?id=1"): _StubResp(200)})
-        final, status = gm.resolve_one(sess, "https://news.ycombinator.com/item?id=1", timeout=1)
-        self.assertEqual((final, status), ("https://news.ycombinator.com/item?id=1", "http"))
+        href = "https://news.ycombinator.com/item?id=1"
+        result, _ = self._resolve({("*", href): _answer(200, href)}, href)
+        self.assertEqual(result, (href, "http"))
+
+    def test_private_target_is_definitive_and_dns_failure_is_transient(self) -> None:
+        href = "https://go.example.com/x"
+        refused, _ = self._resolve({("*", href): OutboundRefused("private_address", "go.example.com")}, href)
+        self.assertEqual(refused, ("", "http-fail"))
+        no_dns, _ = self._resolve({("*", href): OutboundRefused("resolve_failed", "go.example.com")}, href)
+        self.assertEqual(no_dns, ("", "http-error"))
 
 
 class ResolveCacheTests(unittest.TestCase):
@@ -223,10 +232,9 @@ class ResolveCacheTests(unittest.TestCase):
     HREF = "https://go.example.com/x"
 
     def _resolve(self, response, cache):
-        from unittest import mock
-        sess = _StubSession({("*", self.HREF): response, ("*", "https://pub.example.com/p"): _StubResp(200)})
+        stub = _StubFetch({("*", self.HREF): response, ("*", "https://pub.example.com/p"): _answer(200, "https://pub.example.com/p")})
         link = gm.Link(href=self.HREF)
-        with mock.patch.object(gm, "_session", return_value=sess):
+        with mock.patch.object(gm, "fetch_untrusted", stub):
             stats = gm.resolve_links([link], cache, workers=1)
         return link, stats
 
@@ -234,23 +242,22 @@ class ResolveCacheTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             cache = gm.RedirectCache(Path(td) / "r.json")
-            link, stats = self._resolve(_StubResp(503), cache)
+            link, stats = self._resolve(_answer(503, self.HREF), cache)
             self.assertEqual((link.via, stats["failed"]), ("http-fail", 1))
             self.assertIsNone(cache.get(self.HREF))
-            link, _ = self._resolve(_StubResp(302, "https://pub.example.com/p"), cache)  # next run succeeds
+            link, _ = self._resolve(_answer(200, "https://pub.example.com/p"), cache)  # next run succeeds
             self.assertEqual((link.target, cache.get(self.HREF)), ("https://pub.example.com/p",) * 2)
 
     def test_connection_error_is_transient(self) -> None:
-        import requests
-        sess = _StubSession({})
-        sess.request = lambda *a, **kw: (_ for _ in ()).throw(requests.ConnectionError("down"))
-        self.assertEqual(gm.resolve_one(sess, self.HREF, timeout=1), ("", "http-error"))
+        stub = _StubFetch({("*", self.HREF): ConnectionError("down")})
+        with mock.patch.object(gm, "fetch_untrusted", stub):
+            self.assertEqual(gm.resolve_one(self.HREF, timeout=1), ("", "http-error"))
 
     def test_definitive_404_is_cached(self) -> None:
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             cache = gm.RedirectCache(Path(td) / "r.json")
-            self._resolve(_StubResp(404), cache)
+            self._resolve(_answer(404, self.HREF), cache)
             self.assertEqual(cache.get(self.HREF), "")
 
 
