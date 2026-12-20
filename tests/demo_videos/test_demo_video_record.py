@@ -151,7 +151,7 @@ class ExampleTests(unittest.TestCase):
         data = json.loads((EXAMPLE / "demo.json").read_text(encoding="utf-8"))
         rec = Recording.model_validate(data["recording"])
         self.assertEqual([t.id for t in rec.takes], ["app-tour", "live", "results"])
-        repo = Path(tempfile.mkdtemp())
+        repo = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (repo / "tools" / "app" / "webapp").mkdir(parents=True)
         driver = load_driver(EXAMPLE / rec.driver, {"repo": str(repo)})
         for method in ("boot", "stop", "act", "chat", "tick"):

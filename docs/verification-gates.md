@@ -22,6 +22,17 @@ The suite holds undefined names at zero:
 the whole tree, with no baseline. Such a name raises only when its line runs,
 so a browser driver no test executes would otherwise ship it.
 
+A test run leaves nothing in the temp folder.
+`tests/ratchets/test_temp_leak_guard.py`, imported by discovery before any test
+runs, points `TEMP`, `TMP`, `TMPDIR` and `tempfile.tempdir` at one fresh
+per-run folder; when the run ends, any entry left in it (bar the `pytest-of-*`,
+`node-compile-cache` and `semgrep-mcp` tool caches) fails the run and is listed
+with its first children, which names the test that made it. The folder is
+removed at exit, read-only files included, so a failing run adds nothing to the
+host's temp folder. A test that needs a folder uses
+`self.enterContext(tempfile.TemporaryDirectory())` and never ignores a cleanup
+error; a test that starts a child process waits for it before it ends.
+
 The runner brackets the run with the runtime write probe:
 `scripts/runtime_write_ratchet.py --snapshot <file>` before it records what
 already sits untracked or ignored under the code folders, and `--probe <file>`

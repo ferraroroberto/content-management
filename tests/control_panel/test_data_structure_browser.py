@@ -88,7 +88,7 @@ class DataStructureInThePanelTests(unittest.TestCase):
             from playwright.sync_api import sync_playwright  # noqa: PLC0415
         except ImportError:
             self.skipTest("playwright not installed")
-        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         # A closed WAL database with a row in it: the case where a careless read
