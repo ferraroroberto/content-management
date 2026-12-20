@@ -77,7 +77,7 @@ modal = { src = "app/webapp/static/_vendored/modal", sha = "01922b364a39ee759cf0
 button = { src = "app/webapp/static/_vendored/button", sha = "480893038d0adb33031aa7cb388617cce0f39ea7", dest = "tools/app/data_structure_view/_vendored/button" }
 icon-button = { src = "app/webapp/static/_vendored/icon-button", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/icon-button" }
 segmented = { src = "app/webapp/static/_vendored/segmented", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/segmented" }
-settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "ea2111492c559e6800cc1c6c9f43e0dfa0f23cb4", dest = "tools/app/data_structure_view/_vendored/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "978ef661f001567a1df31c29a7f7a885b69de1a2", dest = "tools/app/data_structure_view/_vendored/settings-group" }
 color-scheme = { src = "app/webapp/static/_vendored/color-scheme", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/color-scheme" }
 icons = { src = "app/webapp/static/_vendored/icons", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "tools/app/data_structure_view/_vendored/icons" }
 # The recorder page's copies; a component the data-structure frame already holds takes a
