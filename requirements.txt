@@ -14,6 +14,9 @@ python-dotenv
 psycopg2-binary
 # Browser automation for the Substack pipeline (note posting + follower scraping)
 playwright
+# PDF page counting for LinkedIn carousels (tools/planning/linkedin/linkedin_carousel_pdf.py):
+# a carousel is refused unless the local PDF reads whole and LinkedIn shows the same count.
+pypdf
 # Native Substack HTTP API (cookie-auth) — follower count + draft create/publish,
 # the lighter alternative to the Playwright path. Unofficial/reverse-engineered:
 # pinned so an upstream release can't silently break the private endpoints we use.

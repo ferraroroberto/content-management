@@ -17,17 +17,26 @@ Public API:
       no PDF.
 * ``CarouselDoc`` holds the resolved ``pdf_path`` and the ``doc_title``
   (filename stem, truncated to ``doc_title_max_chars`` if needed).
+* ``load_pdf_pages(doc) -> CarouselDoc`` reads the whole PDF, refuses one that
+  is still an online-only cloud placeholder, truncated or pageless, and
+  returns the doc with ``pdf_bytes`` and ``page_count`` filled. The scheduler
+  uploads exactly those bytes and checks LinkedIn's count against
+  ``page_count``.
 
 Pure module — no I/O outside the local filesystem.
 """
 
 from __future__ import annotations
 
+import io
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Optional
+
+from pypdf import PdfReader
 
 logger = logging.getLogger("linkedin_carousel_pdf")
 
@@ -37,6 +46,15 @@ _PREFIX_RE = re.compile(
     r"^\s*(?:(?:li|monographic\s+thread|book\s+thread|book)\s*[-–—:]\s*)+",
     re.I,
 )
+# Windows file attributes a cloud-sync client (iCloud Drive, OneDrive) sets on
+# an online-only placeholder: OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS.
+# Reading such a file asks the client to download it, and a stalled client
+# can hand back fewer bytes than the file holds.
+_CLOUD_PLACEHOLDER_ATTRS = 0x1000 | 0x40000 | 0x400000
+# A PDF ends with an ``%%EOF`` marker; readers look for it near the end, so a
+# copy cut short of it is truncated.
+_EOF_MARKER = b"%%EOF"
+_EOF_SEARCH_BYTES = 1024
 _DEFAULT_SUBFOLDERS = (
     "books",
     "monographic",
@@ -58,6 +76,8 @@ class CarouselDoc:
     folder_match_ratio: float
     matched_folder: Path
     truncated: bool
+    pdf_bytes: Optional[bytes] = None
+    page_count: Optional[int] = None
 
 
 def _normalize(text: str) -> str:
@@ -171,4 +191,60 @@ def locate_pdf(post_title: str, carousel_cfg: dict) -> CarouselDoc:
     )
 
 
-__all__ = ["CarouselDoc", "locate_pdf"]
+def _placeholder_attrs(path: Path) -> int:
+    """The cloud-placeholder attribute bits set on ``path`` (always 0 off Windows)."""
+    return getattr(path.stat(), "st_file_attributes", 0) & _CLOUD_PLACEHOLDER_ATTRS
+
+
+def count_pdf_pages(data: bytes, name: str) -> int:
+    """Return the page count of the PDF in ``data``; raise ``RuntimeError`` if it has none.
+
+    Refuses a file cut short of its ``%%EOF`` marker before parsing, because a
+    lenient parser can still count the pages of a truncated copy.
+    """
+    if _EOF_MARKER not in data[-_EOF_SEARCH_BYTES:]:
+        raise RuntimeError(
+            f"Carousel PDF {name!r} ({len(data)} bytes) has no %%EOF marker at its end: "
+            f"the file is truncated or not a PDF. Refusing to upload it."
+        )
+    try:
+        pages = len(PdfReader(io.BytesIO(data)).pages)
+    except Exception as err:
+        raise RuntimeError(
+            f"Carousel PDF {name!r} could not be read ({type(err).__name__}: {err}). "
+            f"Refusing to upload it."
+        ) from err
+    if pages < 1:
+        raise RuntimeError(f"Carousel PDF {name!r} has 0 pages. Refusing to upload it.")
+    return pages
+
+
+def load_pdf_pages(doc: CarouselDoc) -> CarouselDoc:
+    """Read ``doc.pdf_path`` whole and return ``doc`` with its bytes and page count.
+
+    The read is what downloads an online-only cloud file, so the placeholder
+    attributes are checked again after it: still set, or fewer bytes read than
+    the file's size, means the local copy is not complete.
+    """
+    path = doc.pdf_path
+    if _placeholder_attrs(path):
+        logger.info("☁️ %s is online-only; reading it downloads a local copy.", path.name)
+    data = path.read_bytes()
+    size = path.stat().st_size
+    if len(data) != size:
+        raise RuntimeError(
+            f"Carousel PDF {path.name!r} read {len(data)} of {size} bytes: the local copy "
+            f"is incomplete. Refusing to upload it."
+        )
+    if _placeholder_attrs(path):
+        raise RuntimeError(
+            f"Carousel PDF {path.name!r} is still online-only after reading it: the cloud "
+            f"client did not download it. Make it available offline, then re-run."
+        )
+    pages = count_pdf_pages(data, path.name)
+    logger.info("📄 Carousel PDF %s: %d pages, %d bytes, local copy complete.",
+                path.name, pages, size)
+    return replace(doc, pdf_bytes=data, page_count=pages)
+
+
+__all__ = ["CarouselDoc", "count_pdf_pages", "load_pdf_pages", "locate_pdf"]

@@ -128,6 +128,12 @@ CHOOSE_FILE_BTN_RE = re.compile(
     re.I,
 )
 
+# Page count LinkedIn shows for an attached document once it has processed it:
+# '17 pages' in the Share-a-document dialog, '<title> • 17 pages' on the
+# composer card. Only the composer reading is trusted: the published feed card
+# has been seen to read '0 pages' on documents whose every page renders.
+DOCUMENT_PAGES_RE = re.compile(r"\b(\d+)\s*(?:pages?|p[aá]ginas?)\b", re.I)
+
 # 'Done' closes a sub-dialog (document title, etc.). ES variants vary across
 # LinkedIn builds — both 'Listo' and 'Hecho' have been observed.
 #
