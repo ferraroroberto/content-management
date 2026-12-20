@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import contextlib
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tools.planning.linkedin import linkedin_composer as lc
@@ -249,11 +250,17 @@ class _DocDialogPage:
 class ShareDocumentTests(unittest.TestCase):
 
     def test_pdf_goes_through_the_choose_file_chooser(self):
-        """Regression: a stray file input took the PDF, which then uploaded nowhere."""
+        """Regression: a stray file input took the PDF, which then uploaded nowhere.
+
+        The chooser gets the page-checked bytes, not the path, so the browser
+        uploads exactly what was counted.
+        """
         page = _DocDialogPage()
-        sl._share_document_choose_file(page, "doc.pdf")
+        doc = mock.Mock(pdf_path=Path("doc.pdf"), pdf_bytes=b"%PDF-1.7 checked")
+        sl._share_document_choose_file(page, doc)
         self.assertEqual(page.choose_clicks, 1)
-        page.chooser.set_files.assert_called_once_with("doc.pdf")
+        page.chooser.set_files.assert_called_once_with(
+            {"name": "doc.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.7 checked"})
         page.stray.set_input_files.assert_not_called()
 
 

@@ -79,6 +79,7 @@ from tools.planning._session_base import (
 from tools.planning._wip_rows import iter_wip_pages, resolve_image_path  # noqa: E402
 from tools.planning.linkedin.linkedin_carousel_pdf import (  # noqa: E402
     CarouselDoc,
+    load_pdf_pages,
     locate_pdf,
 )
 from tools.planning.linkedin.linkedin_composer import (  # noqa: E402
@@ -93,6 +94,7 @@ from tools.planning.linkedin.linkedin_composer import (  # noqa: E402
     open_feed_file_chooser,
     open_schedule_dialog,
 )
+from tools.planning.linkedin.linkedin_document_pages import assert_document_page_count  # noqa: E402
 from tools.planning.linkedin.linkedin_labels import (  # noqa: E402
     ADD_BTN_RE,
     ALT_TEXT_BTN_RE,
@@ -520,20 +522,25 @@ def _click_add_a_document(page: Page) -> None:
         raise RuntimeError(f"Could not click the Document content type: {err}")
 
 
-def _share_document_choose_file(page: Page, pdf_path: Path) -> None:
+def _share_document_choose_file(page: Page, doc: CarouselDoc) -> None:
     """Push the PDF through the 'Share a document' dialog's file chooser.
 
     Clicks 'Choose file' and takes the chooser it opens. Never "the first
     ``input[type=file]`` on the page": a feed click swallowed during hydration
     can leave a stray input behind, and a PDF pushed at it uploads nowhere —
     the dialog keeps showing 'Choose file' and the title field never appears.
+
+    Pushes ``doc.pdf_bytes``, the bytes ``load_pdf_pages`` already counted,
+    rather than the path: the browser would otherwise re-read a cloud-synced
+    file that can change state between the check and the upload.
     """
     # Wait briefly for the Share-a-document dialog to mount.
     page.wait_for_timeout(DIALOG_MOUNT_MS)
     try:
         with page.expect_file_chooser(timeout=10000) as fc_info:
             dialog_button(page, CHOOSE_FILE_BTN_RE).first.click(timeout=5000)
-        fc_info.value.set_files(str(pdf_path))
+        fc_info.value.set_files({"name": doc.pdf_path.name, "mimeType": "application/pdf",
+                                 "buffer": doc.pdf_bytes})
     except Exception as err:
         raise RuntimeError(f"Could not push PDF to 'Share a document' dialog: {err}")
 
@@ -770,6 +777,8 @@ def schedule_one_carousel_row(
     """CAROUSEL route: feed → Start a post → More → Add a document → upload
     → title → Done → caption (with mentions) → Schedule.
     """
+    if not doc.pdf_bytes or not doc.page_count:
+        raise RuntimeError(f"Carousel PDF {doc.pdf_path.name!r} was not page-checked — refusing to upload.")
     page = session.page
     day_label = row.day_title
 
@@ -781,7 +790,7 @@ def schedule_one_carousel_row(
     page.wait_for_timeout(DIALOG_MOUNT_MS)
     _click_add_a_document(page)
     page.wait_for_timeout(SHEET_OPEN_MS)
-    _share_document_choose_file(page, doc.pdf_path)
+    _share_document_choose_file(page, doc)
     # Title first: 'Done' gates on the title as well as on PDF processing, so
     # waiting for it before typing one would deadlock (see _wait_for_pdf_upload).
     _fill_document_title(page, doc.doc_title)
@@ -789,6 +798,7 @@ def schedule_one_carousel_row(
     _wait_for_pdf_upload(page)
     _click_document_done(page)
     page.wait_for_timeout(PANEL_LOAD_MS)
+    assert_document_page_count(page, doc.page_count)
 
     if not caption:
         raise RuntimeError("Carousel caption is empty — refusing to schedule.")
@@ -860,9 +870,9 @@ def schedule_one_row(
     if row.route == "CAROUSEL":
         payload = load_post_payload(notion, row.post_page_id, cfg["posts_columns"])
         assert_caption_within_linkedin_limit(payload)
-        doc = locate_pdf(payload.title, cfg["carousel"])
-        logger.info("📎 %s CAROUSEL: post=%r pdf=%s doc_title=%r caption_len=%d",
-                    row.day_title, payload.title, doc.pdf_path.name,
+        doc = load_pdf_pages(locate_pdf(payload.title, cfg["carousel"]))
+        logger.info("📎 %s CAROUSEL: post=%r pdf=%s pages=%d doc_title=%r caption_len=%d",
+                    row.day_title, payload.title, doc.pdf_path.name, doc.page_count,
                     doc.doc_title, len(payload.caption))
         return schedule_one_carousel_row(
             session, cfg, row, doc, payload.caption, dry_run=dry_run,

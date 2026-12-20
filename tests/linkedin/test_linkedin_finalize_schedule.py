@@ -145,7 +145,7 @@ PHOTO_STEPS = ("_click_add_photo", "_upload_photo", "_set_alt_text",
                "_click_next_after_photo_editor", "_fill_caption") + SCHEDULE_DIALOG
 CAROUSEL_STEPS = ("_click_start_a_post", "_click_more", "_click_add_a_document",
                   "_share_document_choose_file", "_fill_document_title",
-                  "_wait_for_pdf_upload", "_click_document_done",
+                  "_wait_for_pdf_upload", "_click_document_done", "assert_document_page_count",
                   "fill_caption_with_mentions") + SCHEDULE_DIALOG
 VIDEO_STEPS = ("_click_video_button", "_upload_video", "_wait_for_video_ready",
                "_click_video_next", "_fill_caption_with_mentions") + SCHEDULE_DIALOG
