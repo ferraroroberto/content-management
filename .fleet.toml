@@ -26,7 +26,7 @@ ignore_refs = [
 [vendored]
 run_ratchets = { src = "scripts/ratchets/run_ratchets.py", sha = "b7faf613f8203f45b02579aa2250c144dbd4e936", dest = "scripts/run_ratchets.py" }
 security_ratchet = { src = "scripts/ratchets/security_ratchet.py", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "scripts/security_ratchet.py" }
-security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "e57295be17e9dc717f7844c338fb2caff84b65e9", dest = "scripts/security_rules.yaml" }
+security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "scripts/security_rules.yaml" }
 webhook_replay = { src = "src/webhook_replay.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/webhook_replay.py" }
 security_contract_template = { src = "tests/security/test_security_contract.py.template", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "tests/security/test_security_contract.py.template" }
 security_contract = { src = "tests/security/_security_contract.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "tests/security/_security_contract.py" }
@@ -55,7 +55,7 @@ usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "a04abc7b3af8
 usage_log = { src = "src/usage_log.py", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "src/usage_log.py" }
 usage_log_starlette = { src = "src/usage_log_starlette.py", sha = "ea4e1e80f83c4f5a1a6b33e8a029e46ca63150c5", dest = "src/usage_log_starlette.py" }
 runtime_data = { src = "src/runtime_data.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/runtime_data.py" }
-pooled_http = { src = "src/pooled_http.py", sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "src/pooled_http.py" }
+pooled_http = { src = "src/pooled_http.py", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "src/pooled_http.py" }
 usage_track_ratchet = { src = "scripts/ratchets/usage_track_ratchet.py", sha = "ba5188e179daeb5032a0141cad6375731ed4fd5a", dest = "scripts/usage_track_ratchet.py" }
 usage_track_scan = { src = "scripts/usage_track_scan.py", sha = "a04abc7b3af872cbac974401dd0945587eac6cef", dest = "scripts/usage_track_scan.py" }
 instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "e55de9619b9625c5499e1b9077350f9860e6037b", dest = "scripts/instruction_frontmatter.py" }
