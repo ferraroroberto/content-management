@@ -214,7 +214,6 @@ content-management/                   # repo root
 │   ├── safe_outbound.py              # vendored SSRF-safe fetch the security ratchet's outbound rule points to
 │   ├── webhook_replay.py             # vendored webhook replay guard (seen ids plus a freshness window)
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
-├── scripts/                          # vendored ratchets (*_ratchet.py) and their runner (run_ratchets.py)
 ├── results/                          # outputs — planning summaries + raw API JSON
 ├── logs/                             # per-module .log files
 ├── docs/                             # durable topic reference docs (tracked)
@@ -561,7 +560,7 @@ suite command.
 No CI pipeline — run the gate locally before shipping, from the repo root:
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts/run_ratchets.py --tests .\.venv\Scripts\python.exe -m unittest discover tests -v
+& .\.venv\Scripts\python.exe -m fleet_ratchets.run_ratchets --tests .\.venv\Scripts\python.exe -m unittest discover tests -v
 ```
 
 The runner runs every ratchet `.fleet.toml` enables, then the tests between a

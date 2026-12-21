@@ -17,9 +17,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from config.no_window import NO_WINDOW  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "docs_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "docs_ratchet.py"
 
 
 class AddedReferenceTurnsTheGateRedTests(unittest.TestCase):

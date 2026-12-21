@@ -16,9 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from tests.ratchets import test_structure_ratchet as sibling  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "usage_track_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "usage_track_ratchet.py"
 
 
 class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
@@ -44,7 +48,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
         for name in ("usage_track_ratchet.py", "usage_track_scan.py", "ratchet_baseline.py"):
-            (self.repo / "scripts" / name).write_bytes((REPO_ROOT / "scripts" / name).read_bytes())
+            (self.repo / "scripts" / name).write_bytes((_RATCHETS / name).read_bytes())
         (self.repo / "site").mkdir()
         self.page = self.repo / "site" / "index.html"
         self.page.write_text(self.PAGE, encoding="utf-8")

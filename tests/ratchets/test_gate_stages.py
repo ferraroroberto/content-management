@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.run_ratchets import enabled_stages  # noqa: E402
+from fleet_ratchets.run_ratchets import enabled_stages  # noqa: E402
 
 STAGES = [
     "static",
@@ -74,7 +74,7 @@ class GateStagesTests(unittest.TestCase):
 
     def test_the_readme_gate_runs_the_runner_around_the_tests(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        commands = [line for line in readme.splitlines() if line.startswith("& ") and "run_ratchets.py" in line]
+        commands = [line for line in readme.splitlines() if line.startswith("& ") and "-m fleet_ratchets.run_ratchets" in line]
         self.assertEqual(len(commands), 1, commands)
         self.assertIn("--tests", commands[0])
         self.assertIn("-m unittest discover tests", commands[0])

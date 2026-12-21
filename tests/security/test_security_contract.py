@@ -1,6 +1,6 @@
 """Remote-control security contract: this app's redirect, replay and ticket behaviour.
 
-The checks live in tests/security/_security_contract.py; the contract is docs/security-ratchet.md
+The checks live in fleet_ratchets.security_contract; the contract is docs/security-ratchet.md
 ("Safe remote control"). The redirect control drives the one outbound path that fetches a
 configured URL, the hub model list. Replay and ticket carry a reasoned exemption below.
 """
@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import unittest
 
+from fleet_ratchets.security_contract import assert_redirect_to_metadata_refused
+
 from common.hub_client import listed_model_ids
 from src.safe_outbound import OutboundRefused
-from tests.security._security_contract import assert_redirect_to_metadata_refused
 
 
 class SecurityContractTests(unittest.TestCase):

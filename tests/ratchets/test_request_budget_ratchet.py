@@ -16,9 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from tests.ratchets.test_structure_ratchet import GrowthTurnsTheGateRedTests  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "request_budget_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "request_budget_ratchet.py"
 
 
 class SeededPollTurnsTheGateRedTests(unittest.TestCase):
@@ -37,7 +41,7 @@ class SeededPollTurnsTheGateRedTests(unittest.TestCase):
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
         for name in ("request_budget_ratchet.py", "request_budget_scan.py", "ratchet_baseline.py"):
-            (self.repo / "scripts" / name).write_bytes((REPO_ROOT / "scripts" / name).read_bytes())
+            (self.repo / "scripts" / name).write_bytes((_RATCHETS / name).read_bytes())
         (self.repo / "site").mkdir()
         self.page = self.repo / "site" / "page.js"
         self.page.write_text(self.CLEAN, encoding="utf-8")

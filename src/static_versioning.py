@@ -72,6 +72,7 @@ def stamp_assets(body: str, asset_hash: str) -> str:
     return _ASSET_URL.sub(lambda m: f"{m[1]}{m[2]}?v={asset_hash}{m[1]}", body)
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class CachingStaticFiles(StaticFiles):
     """``StaticFiles`` that sends an explicit ``Cache-Control`` per suffix and stamps
     the asset URLs inside each served ``.js``."""

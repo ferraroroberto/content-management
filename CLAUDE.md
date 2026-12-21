@@ -36,7 +36,7 @@ Guidance, not a guarantee: no check in this repo reads issue or PR text.
 
 ## Gate ratchets
 
-`scripts/run_ratchets.py` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
+`fleet_ratchets.run_ratchets` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
 
 - `[static_ratchet]`: `docs/static-ratchet.md`.
 - `[comment_ratchet]`: `docs/comment-ratchet.md`.
@@ -73,4 +73,4 @@ After a merge that the running panel should serve, run this from the primary che
 
 ## Naming
 
-Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`fleet_ratchets.glossary_ratchet`) in the gate fails a new use of a word either lists under _Avoid_.
