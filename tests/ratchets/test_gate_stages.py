@@ -74,7 +74,7 @@ class GateStagesTests(unittest.TestCase):
 
     def test_the_readme_gate_runs_the_runner_around_the_tests(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        commands = [line for line in readme.splitlines() if line.startswith("& ") and "run_ratchets.py" in line]
+        commands = [line for line in readme.splitlines() if line.startswith("& ") and "-m fleet_ratchets.run_ratchets" in line]
         self.assertEqual(len(commands), 1, commands)
         self.assertIn("--tests", commands[0])
         self.assertIn("-m unittest discover tests", commands[0])

@@ -41,7 +41,7 @@ class SeededPollTurnsTheGateRedTests(unittest.TestCase):
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
         for name in ("request_budget_ratchet.py", "request_budget_scan.py", "ratchet_baseline.py"):
-            (self.repo / "scripts" / name).write_bytes((REPO_ROOT / "scripts" / name).read_bytes())
+            (self.repo / "scripts" / name).write_bytes((_RATCHETS / name).read_bytes())
         (self.repo / "site").mkdir()
         self.page = self.repo / "site" / "page.js"
         self.page.write_text(self.CLEAN, encoding="utf-8")

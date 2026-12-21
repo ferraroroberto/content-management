@@ -48,7 +48,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
         for name in ("usage_track_ratchet.py", "usage_track_scan.py", "ratchet_baseline.py"):
-            (self.repo / "scripts" / name).write_bytes((REPO_ROOT / "scripts" / name).read_bytes())
+            (self.repo / "scripts" / name).write_bytes((_RATCHETS / name).read_bytes())
         (self.repo / "site").mkdir()
         self.page = self.repo / "site" / "index.html"
         self.page.write_text(self.PAGE, encoding="utf-8")
