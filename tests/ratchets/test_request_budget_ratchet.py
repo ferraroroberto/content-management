@@ -54,7 +54,7 @@ class SeededPollTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "request_budget_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "request_budget_ratchet.py"), *args)
 
     def test_a_tree_with_no_new_hit_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

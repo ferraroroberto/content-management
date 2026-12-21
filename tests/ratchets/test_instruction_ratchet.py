@@ -50,7 +50,7 @@ class RuleHitTurnsTheGateRedTests(unittest.TestCase):
     _git = sibling.GrowthTurnsTheGateRedTests._git
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "instruction_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "instruction_ratchet.py"), *args)
 
     def test_a_clean_instruction_file_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

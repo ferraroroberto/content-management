@@ -68,7 +68,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "usage_track_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "usage_track_ratchet.py"), *args)
 
     def test_a_clean_wired_tree_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

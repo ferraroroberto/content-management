@@ -34,11 +34,11 @@ class GrowthTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        shutil.copy(SCRIPT, _RATCHETS / "structure_ratchet.py")
+        shutil.copy(SCRIPT, self.repo / "scripts" / "structure_ratchet.py")
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), _RATCHETS / "ratchet_baseline.py")
-        shutil.copy(SCRIPT.with_name("structure_layout.py"), _RATCHETS / "structure_layout.py")
-        shutil.copy(SCRIPT.with_name("structure_band.py"), _RATCHETS / "structure_band.py")
+        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), self.repo / "scripts" / "ratchet_baseline.py")
+        shutil.copy(SCRIPT.with_name("structure_layout.py"), self.repo / "scripts" / "structure_layout.py")
+        shutil.copy(SCRIPT.with_name("structure_band.py"), self.repo / "scripts" / "structure_band.py")
         (self.repo / "tests").mkdir()
         (self.repo / "tests" / "test_x.py").write_text("def test_x() -> None:\n    pass\n", encoding="utf-8")
         self.giant = self.repo / "tool.py"
@@ -63,7 +63,7 @@ class GrowthTurnsTheGateRedTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "structure_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "structure_ratchet.py"), *args)
 
     def test_a_baselined_file_passes_at_its_size(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

@@ -40,12 +40,12 @@ class MissingPathTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        (_RATCHETS / "doc_refs_ratchet.py").write_bytes(SCRIPT.read_bytes())
+        (self.repo / "scripts" / "doc_refs_ratchet.py").write_bytes(SCRIPT.read_bytes())
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        (_RATCHETS / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
+        (self.repo / "scripts" / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
         # the ratchet loads this sibling to read fenced layout trees
         (self.repo / "scripts" / "doc_refs").mkdir()
-        (_RATCHETS / "doc_refs/doc_refs_trees.py").write_bytes(
+        (self.repo / "scripts" / "doc_refs" / "doc_refs_trees.py").write_bytes(
             (SCRIPT.parent / "doc_refs" / "doc_refs_trees.py").read_bytes())
         self.readme = self.repo / "README.md"
         self.readme.write_text(self.CLEAN, encoding="utf-8")
@@ -55,7 +55,7 @@ class MissingPathTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "doc_refs_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "doc_refs_ratchet.py"), *args)
 
     def test_a_doc_naming_existing_paths_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

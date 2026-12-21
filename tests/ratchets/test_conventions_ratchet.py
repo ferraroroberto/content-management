@@ -47,9 +47,9 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        (_RATCHETS / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
+        (self.repo / "scripts" / "conventions_ratchet.py").write_bytes(SCRIPT.read_bytes())
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        (_RATCHETS / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
+        (self.repo / "scripts" / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
         # the ratchet loads its sibling modules from beside itself
         for sibling_name in ("conventions_readers.py", "conventions_state.py"):
             sibling = SCRIPT.with_name(sibling_name)
@@ -67,7 +67,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(_RATCHETS / "conventions_ratchet.py"), *args)
+        return self._sh(sys.executable, str(self.repo / "scripts" / "conventions_ratchet.py"), *args)
 
     def test_a_clean_tree_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)
