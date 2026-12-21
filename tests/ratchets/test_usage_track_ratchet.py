@@ -16,9 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from tests.ratchets import test_structure_ratchet as sibling  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "usage_track_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "usage_track_ratchet.py"
 
 
 class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
@@ -64,7 +68,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(self.repo / "scripts" / "usage_track_ratchet.py"), *args)
+        return self._sh(sys.executable, str(_RATCHETS / "usage_track_ratchet.py"), *args)
 
     def test_a_clean_wired_tree_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

@@ -16,9 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from tests.ratchets import test_structure_ratchet as sibling  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "dead_code_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "dead_code_ratchet.py"
 
 
 class UncalledFunctionTurnsTheGateRedTests(unittest.TestCase):
@@ -36,9 +40,9 @@ class UncalledFunctionTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        (self.repo / "scripts" / "dead_code_ratchet.py").write_bytes(SCRIPT.read_bytes())
+        (_RATCHETS / "dead_code_ratchet.py").write_bytes(SCRIPT.read_bytes())
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        (self.repo / "scripts" / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
+        (_RATCHETS / "ratchet_baseline.py").write_bytes(SCRIPT.with_name("ratchet_baseline.py").read_bytes())
         self.module = self.repo / "tool.py"
         self.module.write_text(self.CLEAN, encoding="utf-8")
         (self.repo / ".fleet.toml").write_text("[dead_code_ratchet]\nenabled = true\n", encoding="utf-8")
@@ -47,7 +51,7 @@ class UncalledFunctionTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(self.repo / "scripts" / "dead_code_ratchet.py"), *args)
+        return self._sh(sys.executable, str(_RATCHETS / "dead_code_ratchet.py"), *args)
 
     def test_a_tree_where_every_definition_is_called_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

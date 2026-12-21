@@ -2,7 +2,7 @@
 
 No CI pipeline — run the gate locally before shipping. `README.md`'s
 [Verification](../README.md#-verification) section has the one command,
-`scripts/run_ratchets.py --tests <test command>`; this page is the per-stage
+`fleet_ratchets.run_ratchets --tests <test command>`; this page is the per-stage
 detail (what each checks, its baseline file, and how to shrink it).
 
 The runner (vendored from project-scaffolding, never edited here) runs each
@@ -34,12 +34,12 @@ host's temp folder. A test that needs a folder uses
 error; a test that starts a child process waits for it before it ends.
 
 The runner brackets the run with the runtime write probe:
-`scripts/runtime_write_ratchet.py --snapshot <file>` before it records what
+`fleet_ratchets.runtime_write_ratchet --snapshot <file>` before it records what
 already sits untracked or ignored under the code folders, and `--probe <file>`
 after it fails on any file the tests left there. Runtime output belongs outside
 the code folders.
 
-## 1. Static-analysis ratchet (`scripts/static_ratchet.py`)
+## 1. Static-analysis ratchet (`fleet_ratchets.static_ratchet`)
 
 Compares the repo's unused imports, unused variables, duplicated blocks and a
 curated set of ruff bug (`B`) and security (`S`) findings (an HTTP call
@@ -51,10 +51,10 @@ first run downloads it) and `ruff` in the venv
 could not run as **NOT CONFIRMED** (a failure, never a pass or a skip).
 
 After removing baselined debt, shrink the baseline in the same PR with
-`scripts/static_ratchet.py --update-baseline`. See the
+`fleet_ratchets.static_ratchet --update-baseline`. See the
 scaffold's `docs/static-ratchet.md` for the exit codes and keys.
 
-## 2. Comment ratchet (`scripts/comment_ratchet.py`)
+## 2. Comment ratchet (`fleet_ratchets.comment_ratchet`)
 
 Counts `#NNN` issue references inside product-code comments per file (a
 comment states the present-tense why; history lives in git, PRs and issues)
@@ -62,13 +62,13 @@ and fails when a file's count rises above `.comment-ratchet-baseline.json`.
 The script reports a file it could not scan as **NOT CONFIRMED**.
 
 After rewording a reference away, shrink the baseline in the same PR with
-`scripts/comment_ratchet.py --update-baseline`. `history_phrases = true` also counts
+`fleet_ratchets.comment_ratchet --update-baseline`. `history_phrases = true` also counts
 the curated history phrases (`used to be`, `formerly`, `had drifted`, ...) in comments
 and docstrings; `docstrings = true` also counts `#NNN` references inside module, class and
 function docstrings (baseline keys end `::docstring`). See the
 scaffold's `docs/comment-ratchet.md` for the exit codes and keys.
 
-## 3. Docs ratchet (`scripts/docs_ratchet.py`)
+## 3. Docs ratchet (`fleet_ratchets.docs_ratchet`)
 
 Fails when `README.md` grows past 40 KiB or past its baselined size, or when
 `README.md` or a `docs/**/*.md` file gains a history marker (an issue
@@ -78,10 +78,10 @@ present tense; history lives in git, PRs and issues. The script reports a
 doc it could not read as **NOT CONFIRMED**.
 
 After rewording a marker away, shrink the baseline in the same PR with
-`scripts/docs_ratchet.py --update-baseline`. See the scaffold's
+`fleet_ratchets.docs_ratchet --update-baseline`. See the scaffold's
 `docs/docs-ratchet.md` for the exit codes and keys.
 
-## 4. Structure ratchet (`scripts/structure_ratchet.py`)
+## 4. Structure ratchet (`fleet_ratchets.structure_ratchet`)
 
 Fails when a file passes 1,000 lines, a function 100 lines or a directory 40
 modules and is new or above its size in `.structure-ratchet-baseline.json`,
@@ -90,11 +90,11 @@ or when the tracked root folders stop matching `shape` and `extra_roots` in
 CONFIRMED**.
 
 After splitting a baselined file or function, shrink the baseline in the
-same PR with `scripts/structure_ratchet.py --update-baseline`; only
+same PR with `fleet_ratchets.structure_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the
 scaffold's `docs/structure-ratchet.md` for the exit codes and keys.
 
-## 5. Instruction ratchet (`scripts/instruction_ratchet.py`)
+## 5. Instruction ratchet (`fleet_ratchets.instruction_ratchet`)
 
 Runs the weekly prompt audit's deterministic rules over the instruction files
 (`CLAUDE.md`, `AGENTS.md`, every `.claude/skills/*/SKILL.md` and the docs a
@@ -108,11 +108,11 @@ workflow files needs a `CI expectations` section in `CLAUDE.md`), `agents_pointe
 The 120-line `CLAUDE.md` cap is for app repos and is not set here.
 
 After rewording a hit away, shrink the baseline in the same PR with
-`scripts/instruction_ratchet.py --update-baseline`; only `--allow-additions`
+`fleet_ratchets.instruction_ratchet --update-baseline`; only `--allow-additions`
 adds an entry. See the scaffold's `docs/instruction-ratchet.md` for the
 rules, exit codes and keys.
 
-## 6. Doc-references ratchet (`scripts/doc_refs_ratchet.py`)
+## 6. Doc-references ratchet (`fleet_ratchets.doc_refs_ratchet`)
 
 Reads `README.md`, `CLAUDE.md` and `docs/**/*.md` and fails when one names a
 repo path, a `python -m` module or a relative link that does not exist and
@@ -123,11 +123,11 @@ or git it could not read as **NOT CONFIRMED**.
 Point a reference at what exists now, or drop it; a path a doc names on
 purpose goes in `allow_refs` in the `[doc_refs_ratchet]` table of
 `.fleet.toml`. After fixing a baselined reference, shrink the baseline in
-the same PR with `scripts/doc_refs_ratchet.py --update-baseline`; only
+the same PR with `fleet_ratchets.doc_refs_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the scaffold's
 `docs/doc-refs-ratchet.md` for the exit codes and keys.
 
-## 7. Dead-code ratchet (`scripts/dead_code_ratchet.py`)
+## 7. Dead-code ratchet (`fleet_ratchets.dead_code_ratchet`)
 
 Fails when a new function, class or method appears that nothing in the repo
 refers to and that is not recorded in `.dead-code-ratchet-baseline.json`.
@@ -142,11 +142,11 @@ CONFIRMED**.
 Delete the definition or call it; a real entry point the rules miss goes in
 `entry_decorators` or `allow` in the `[dead_code_ratchet]` table of
 `.fleet.toml`. After deleting a baselined definition, shrink the baseline in
-the same PR with `scripts/dead_code_ratchet.py --update-baseline`; only
+the same PR with `fleet_ratchets.dead_code_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the scaffold's
 `docs/dead-code-ratchet.md` for the exit codes and keys.
 
-## 8. Conventions ratchet (`scripts/conventions_ratchet.py`)
+## 8. Conventions ratchet (`fleet_ratchets.conventions_ratchet`)
 
 Holds fleet conventions as `ast` rules and fails when a file's count
 of hits for one rises above `.conventions-ratchet-baseline.json`. The
@@ -173,11 +173,11 @@ recorder's `/static` mount keeps going through `CachingStaticFiles`.
 
 Follow the convention; a call that must break it keeps a reasoned
 `# <rule>-exempt: <reason>` marker on one of its lines. Only
-`scripts/conventions_ratchet.py --update-baseline --allow-additions` adds an
+`fleet_ratchets.conventions_ratchet --update-baseline --allow-additions` adds an
 entry. See the scaffold's `docs/conventions-ratchet.md` for the exit codes
 and keys.
 
-## 9. Runtime write ratchet (`scripts/runtime_write_ratchet.py`)
+## 9. Runtime write ratchet (`fleet_ratchets.runtime_write_ratchet`)
 
 Fails when a Python file's count of write targets (open for writing,
 `Path.write_*`, `mkdir`, a log `FileHandler`, `sqlite3.connect`, a copy
@@ -186,7 +186,7 @@ destination) resolving under a code folder rises above
 `config/` and the tool packages, set in `code_folders` of
 `[runtime_write_ratchet]`. A target the resolver cannot place is counted
 as `unresolved`, and a new one is **NOT CONFIRMED**. The script imports its
-vendored sibling, `scripts/runtime_write_resolve.py`.
+vendored sibling, `fleet_ratchets.runtime_write_resolve`.
 
 Move the write under `data/` or the runtime root. A write into a folder the caller
 supplies (an operator-named episode or demo folder, an `--out` path) goes through
@@ -195,11 +195,11 @@ before any write that resolves under a `code_folders` entry (its `CODE_FOLDERS` 
 is kept equal to the config by a test); mark any other
 deliberate write `# runtime-write-exempt: <reason>` with the outside contract that
 fixes its path, then shrink the baseline in the same PR with
-`scripts/runtime_write_ratchet.py --update-baseline`; only `--allow-additions`
+`fleet_ratchets.runtime_write_ratchet --update-baseline`; only `--allow-additions`
 adds. See the scaffold's `docs/runtime-write-ratchet.md` for the exit codes and
 keys.
 
-## 10. Usage track ratchet (`scripts/usage_track_ratchet.py`)
+## 10. Usage track ratchet (`fleet_ratchets.usage_track_ratchet`)
 
 Holds the recorder page (`tools/recorder/static/**`) to the fleet usage log and fails
 when a file's count for a rule rises above `.usage-track-ratchet-baseline.json`,
@@ -211,15 +211,15 @@ The fourth rule, `usage-log-wired`, is never baselined: it fails when the
 no page script calls `initUsageLog(`, or no tracked Python file calls
 `usage_router(`. The script reports git or a page file it could not read as
 **NOT CONFIRMED**. The script imports its vendored sibling,
-`scripts/usage_track_scan.py`.
+`fleet_ratchets.usage_track_scan`.
 
 Give a new control its `data-track` id; a control that must stay untracked keeps
 a reasoned `<rule>-exempt: <reason>` marker. Only
-`scripts/usage_track_ratchet.py --update-baseline --allow-additions` adds an
+`fleet_ratchets.usage_track_ratchet --update-baseline --allow-additions` adds an
 entry. See the scaffold's `docs/usage-track-ratchet.md` for the rules, exit codes
 and keys.
 
-## 11. Request budget ratchet (`scripts/request_budget_ratchet.py`)
+## 11. Request budget ratchet (`fleet_ratchets.request_budget_ratchet`)
 
 Holds the recorder page (`tools/recorder/static/**`) and the Python under `src/`,
 `tools/`, `common/` and `config/` to the fleet request budget and fails when a file's
@@ -233,7 +233,7 @@ request handlers, `handler_dirs = ["tools/recorder"]`), `default-pool` (a submit
 event loop's shared default pool) and `timing-middleware` (the recorder's Starlette app
 does not add `RequestTimingMiddleware`). `bare-exempt` is on too, with no baselined hit.
 The script reports git or a file it could not read as **NOT CONFIRMED**. The script
-imports its vendored sibling, `scripts/request_budget_scan.py`.
+imports its vendored sibling, `fleet_ratchets.request_budget_scan`.
 
 The recorder app adds the vendored `RequestTimingMiddleware` (`src/request_timing.py`),
 and its page refreshes through the vendored `poll` helper
@@ -243,23 +243,23 @@ A server loop that must run unviewed is declared in `.fleet.toml` under
 `[[request_budget.loops]]` with its interval and why; the declarations are the list of
 such loops. A single hit that must stay carries a reasoned
 `request-budget-exempt: <reason>` marker (the store's one cold folder read does). Only
-`scripts/request_budget_ratchet.py --update-baseline --allow-additions` adds a baseline
+`fleet_ratchets.request_budget_ratchet --update-baseline --allow-additions` adds a baseline
 entry, and it is a reviewed decision.
 See the scaffold's `docs/request-budget-ratchet.md` for the exit codes and keys and its
 polling-budget page for the reasons behind the rules.
 
-## 12. Personal-data ratchet (`scripts/personal_data_ratchet.py`)
+## 12. Personal-data ratchet (`fleet_ratchets.personal_data_ratchet`)
 
 Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/personal-data-ratchet.md` for the rules and keys.
 
-## 13. Glossary ratchet (`scripts/glossary_ratchet.py`)
+## 13. Glossary ratchet (`fleet_ratchets.glossary_ratchet`)
 
 Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.md`) or `GLOSSARY.md` lists under _Avoid_, beyond `.ratchets/glossary.json`, or when a glossary entry is malformed. Exit 3 (could not read what it needed) is NOT CONFIRMED. Shrink the baseline with `--update-baseline`.
 
-## 14. Start here ratchet (`scripts/start_here_ratchet.py`)
+## 14. Start here ratchet (`fleet_ratchets.start_here_ratchet`)
 
 Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](start-here-ratchet.md) for the rules and keys.
 
-## 15. Security ratchet (`scripts/security_ratchet.py`)
+## 15. Security ratchet (`fleet_ratchets.security_ratchet`)
 
-Runs ruff's bandit codes, Semgrep (the registry packs plus `scripts/security_rules.yaml`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep and pip-audit are isolated tools on `PATH`, not packages of this venv. Exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. It also fails when `tests/security/test_security_contract.py` is missing, holds a `FILL:` line, or leaves one of redirect, replay and ticket neither checked nor marked `security-contract-exempt` with a reason (`require_contract = true`). See [security-ratchet.md](security-ratchet.md) for the tools and keys.
+Runs ruff's bandit codes, Semgrep (the registry packs plus `the package's security_rules.yaml`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep and pip-audit are isolated tools on `PATH`, not packages of this venv. Exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. It also fails when `tests/security/test_security_contract.py` is missing, holds a `FILL:` line, or leaves one of redirect, replay and ticket neither checked nor marked `security-contract-exempt` with a reason (`require_contract = true`). See [security-ratchet.md](security-ratchet.md) for the tools and keys.

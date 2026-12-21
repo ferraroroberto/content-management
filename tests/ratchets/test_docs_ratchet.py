@@ -17,9 +17,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from config.no_window import NO_WINDOW  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "docs_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "docs_ratchet.py"
 
 
 class AddedReferenceTurnsTheGateRedTests(unittest.TestCase):
@@ -30,9 +34,9 @@ class AddedReferenceTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        shutil.copy(SCRIPT, self.repo / "scripts" / "docs_ratchet.py")
+        shutil.copy(SCRIPT, _RATCHETS / "docs_ratchet.py")
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), self.repo / "scripts" / "ratchet_baseline.py")
+        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), _RATCHETS / "ratchet_baseline.py")
         (self.repo / "docs").mkdir()
         (self.repo / "README.md").write_text("# Demo\n\nStates what is true.\n", encoding="utf-8")
         (self.repo / "docs" / "guide.md").write_text("# Guide\n\nStates why.\n", encoding="utf-8")
@@ -49,7 +53,7 @@ class AddedReferenceTurnsTheGateRedTests(unittest.TestCase):
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(self.repo / "scripts" / "docs_ratchet.py"), *args], cwd=self.repo,
+            [sys.executable, str(_RATCHETS / "docs_ratchet.py"), *args], cwd=self.repo,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, check=False,
         )

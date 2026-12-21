@@ -1,6 +1,6 @@
 # Layout
 
-This is a multi-tool `pipeline-cli` repo: each tool is one package under `tools/`. The structure ratchet (`scripts/structure_ratchet.py`, config in `.fleet.toml`) checks that the tracked root folders match `shape`, and that no file passes 1,000 lines, no function 100 lines and no directory 40 modules above `.structure-ratchet-baseline.json`. A new tool is a new package under `tools/`, with a line here; new code inside a tool goes in its existing package, in a subpackage once a directory nears 40 modules.
+This is a multi-tool `pipeline-cli` repo: each tool is one package under `tools/`. The structure ratchet (`fleet_ratchets.structure_ratchet`, config in `.fleet.toml`) checks that the tracked root folders match `shape`, and that no file passes 1,000 lines, no function 100 lines and no directory 40 modules above `.structure-ratchet-baseline.json`. A new tool is a new package under `tools/`, with a line here; new code inside a tool goes in its existing package, in a subpackage once a directory nears 40 modules.
 
 ## Root folders
 

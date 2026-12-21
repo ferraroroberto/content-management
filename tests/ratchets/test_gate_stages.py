@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.run_ratchets import enabled_stages  # noqa: E402
+from fleet_ratchets.run_ratchets import enabled_stages  # noqa: E402
 
 STAGES = [
     "static",

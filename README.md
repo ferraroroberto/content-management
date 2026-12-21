@@ -561,7 +561,7 @@ suite command.
 No CI pipeline — run the gate locally before shipping, from the repo root:
 
 ```powershell
-& .\.venv\Scripts\python.exe scripts/run_ratchets.py --tests .\.venv\Scripts\python.exe -m unittest discover tests -v
+& .\.venv\Scripts\python.exe -m fleet_ratchets.run_ratchets --tests .\.venv\Scripts\python.exe -m unittest discover tests -v
 ```
 
 The runner runs every ratchet `.fleet.toml` enables, then the tests between a

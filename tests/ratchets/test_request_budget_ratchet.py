@@ -16,9 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from tests.ratchets.test_structure_ratchet import GrowthTurnsTheGateRedTests  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "request_budget_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "request_budget_ratchet.py"
 
 
 class SeededPollTurnsTheGateRedTests(unittest.TestCase):
@@ -50,7 +54,7 @@ class SeededPollTurnsTheGateRedTests(unittest.TestCase):
         self._ratchet("--init")
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(self.repo / "scripts" / "request_budget_ratchet.py"), *args)
+        return self._sh(sys.executable, str(_RATCHETS / "request_budget_ratchet.py"), *args)
 
     def test_a_tree_with_no_new_hit_passes(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)

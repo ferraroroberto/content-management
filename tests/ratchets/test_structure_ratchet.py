@@ -17,9 +17,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+import fleet_ratchets
+
 from config.no_window import NO_WINDOW  # noqa: E402
 
-SCRIPT = REPO_ROOT / "scripts" / "structure_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "structure_ratchet.py"
 
 
 class GrowthTurnsTheGateRedTests(unittest.TestCase):
@@ -30,11 +34,11 @@ class GrowthTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        shutil.copy(SCRIPT, self.repo / "scripts" / "structure_ratchet.py")
+        shutil.copy(SCRIPT, _RATCHETS / "structure_ratchet.py")
         # every ratchet loads this sibling to find its baseline in .ratchets/
-        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), self.repo / "scripts" / "ratchet_baseline.py")
-        shutil.copy(SCRIPT.with_name("structure_layout.py"), self.repo / "scripts" / "structure_layout.py")
-        shutil.copy(SCRIPT.with_name("structure_band.py"), self.repo / "scripts" / "structure_band.py")
+        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), _RATCHETS / "ratchet_baseline.py")
+        shutil.copy(SCRIPT.with_name("structure_layout.py"), _RATCHETS / "structure_layout.py")
+        shutil.copy(SCRIPT.with_name("structure_band.py"), _RATCHETS / "structure_band.py")
         (self.repo / "tests").mkdir()
         (self.repo / "tests" / "test_x.py").write_text("def test_x() -> None:\n    pass\n", encoding="utf-8")
         self.giant = self.repo / "tool.py"
@@ -59,7 +63,7 @@ class GrowthTurnsTheGateRedTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
 
     def _ratchet(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return self._sh(sys.executable, str(self.repo / "scripts" / "structure_ratchet.py"), *args)
+        return self._sh(sys.executable, str(_RATCHETS / "structure_ratchet.py"), *args)
 
     def test_a_baselined_file_passes_at_its_size(self) -> None:
         self.assertEqual(self._ratchet().returncode, 0)
