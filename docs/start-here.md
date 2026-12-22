@@ -35,7 +35,7 @@ Create the two local files from their samples. An existing file is left as it is
 
 ```powershell
 if (-not (Test-Path config\config.json)) { Copy-Item config\config_example.json config\config.json }
-if (-not (Test-Path .env)) { Copy-Item config\.env_example .env }
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 In `config/config.json`, replace the placeholder values for the tools you use: `supabase.url`, the Notion database ids, your handles, the `illustrations_folder` paths, and the `podcast` block for episodes. What each block holds: [config/README.md](../config/README.md).
@@ -45,7 +45,7 @@ In `config/config.json`, replace the placeholder values for the tools you use: `
 
 ## 4. Secrets (human)
 
-Open `.env` in an editor and type the values for the tools you use. Never print or commit them.
+Open `.env` in an editor and type the values for the tools you use. Never print or commit them. A comment above each name in `.env` says what it is and where to get it.
 
 | Key | Unlocks |
 |---|---|
@@ -55,7 +55,7 @@ Open `.env` in an editor and type the values for the tools you use. Never print 
 | `SERPAPI_KEY`, `IMGUR_CLIENT_ID`, `IMGUR_ACCESS_TOKEN` | the illustration copyright check |
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | the recorder's call relay, for guests on strict networks |
 | `RECORDER_TURN_USERNAME`, `RECORDER_TURN_CREDENTIAL` | the same relay on another provider's fixed credential |
-| the `db_*` names in [tools/reporting/process/.env_example](../tools/reporting/process/.env_example) | the daily upload to PostgreSQL; add them to the same `.env` |
+| the `db_*_cloud` names (or `db_*_local` for a server on this PC) | the daily upload to PostgreSQL |
 
 - **Check:** run the step 3 check again. Its `names unset variable(s)` warning no longer lists the keys you filled in, and no value is printed. The `db_*` names are not part of that warning: the daily upload reports them when it connects.
 - **If it fails:** a key still listed is empty or misspelled in `.env`, which sits in the repo root next to `README.md`.
