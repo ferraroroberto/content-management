@@ -27,7 +27,7 @@ ignore_refs = [
 security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
 start_here_ratchet_doc = { src = "docs/start-here-ratchet.md", sha = "adbee1bb5cb91ec62955d6aa37a9fce6c3636b32", dest = "docs/start-here-ratchet.md" }
 rec-wave = { src = "app/webapp/static/_vendored/rec-wave", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tools/recorder/static/_vendored/rec-wave" }
-page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "652795c20771a9d2eb91c4285eac404a53ca1830", dest = "tools/recorder/static/_vendored/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/page-foot", sha = "b8125296cfde467c881f1811a01a9925042b748c", dest = "tools/recorder/static/_vendored/page-foot" }
 usage-log = { src = "app/webapp/static/_vendored/usage-log", sha = "a04abc7b3af872cbac974401dd0945587eac6cef", dest = "tools/recorder/static/_vendored/usage-log" }
 poll = { src = "app/webapp/static/_vendored/poll", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "tools/recorder/static/_vendored/poll" }
 data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "tools/app/data_structure_view/_vendored/data-structure" }
