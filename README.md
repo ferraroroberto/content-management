@@ -199,20 +199,8 @@ content-management/                   # repo root
 │   ├── atomic_write.py               # the one atomic file writer
 │   ├── hub_client.py                 # X-Client-Id header + served-model check for local LLM hub calls
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
-├── src/                              # vendored modules plus one repo-owned helper
-│   ├── google_oauth/                 # vendored: shared-client Google consent, Gmail + Calendar, status
-│   ├── google_connection_routes.py   # vendored connection payload behind the ⚙️ settings section
-│   ├── fleet_root.py                 # vendored fleet-folder resolver (locates the shared client's config)
-│   ├── fleet_paths.py                # vendored resolver for the config repo, its Python and the fleet root
-│   ├── usage_log.py                  # vendored fleet usage log (+ usage_log_starlette.py, its Starlette mount)
-│   ├── runtime_data.py               # vendored runtime-data root resolver
-│   ├── pooled_http.py                # vendored keep-alive HTTP pool
-│   ├── schema_routes.py              # vendored read-only SQLite structure reader (settings > Data structure)
-│   ├── request_timing.py             # vendored request-timing middleware (the recorder's Server-Timing)
-│   ├── build_info.py                 # vendored build identity the control panel serves on /api/version
-│   ├── restart_check.py              # vendored new-process-serves-HEAD check behind the panel restart
-│   ├── safe_outbound.py              # vendored SSRF-safe fetch the security ratchet's outbound rule points to
-│   ├── webhook_replay.py             # vendored webhook replay guard (seen ids plus a freshness window)
+├── src/                              # shared helpers (pinned package) plus one repo-owned helper
+│   ├── __init__.py                   # puts the pinned fleet-helpers package on `src`
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
 ├── results/                          # outputs — planning summaries + raw API JSON
 ├── logs/                             # per-module .log files
