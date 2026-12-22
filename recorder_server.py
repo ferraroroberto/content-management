@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 sys.path.append(str(Path(__file__).parent))
 from config.console import force_utf8_stdio  # noqa: E402
@@ -29,8 +31,23 @@ from tools.podcast.episode import load_podcast_config  # noqa: E402
 from tools.recorder.paths import usage_db_path  # noqa: E402
 from tools.recorder.server import create_app, ensure_links, ice_servers  # noqa: E402
 from tools.recorder.store import ChunkStore  # noqa: E402
+from tools.recorder.turn import CloudflareTurn, RelayUnavailable, from_env  # noqa: E402
 
 DEFAULT_PORT = 8470
+
+
+def relay_status(turn: Optional[CloudflareTurn], ice: list[dict]) -> str:
+    """The start-up line on the call's relay. Mints once, so a wrong key shows
+    before anyone joins."""
+    if turn:
+        try:
+            turn.mint()
+        except RelayUnavailable as exc:
+            return f"⚠️ call relay: Cloudflare TURN is NOT working, strict networks may not connect: {exc}"
+        return "✅ call relay: Cloudflare TURN (a test credential was minted)"
+    if len(ice) > 1:
+        return "ℹ️ call relay: the TURN server in podcast.recorder.turn"
+    return "⚠️ call relay: none, STUN only (no TURN configured: strict networks may not connect)"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -57,12 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     for token, side in sorted(links.items(), key=lambda kv: kv[1]):
         logger.info("🔗 %s link: %s/r/%s", side, base, token)
     logger.info("ℹ️ recordings go to %s; chunks are staged in %s", folder / "video editing", staging)
-    ice = ice_servers(rcfg)
-    logger.info("ℹ️ call relay: %s", "STUN + TURN" if len(ice) > 1 else "STUN only (no TURN configured: strict "
-                "networks may not connect)")
+    ice, turn = ice_servers(rcfg), from_env(os.environ)
+    logger.info("%s", relay_status(turn, ice))
     usage_db = usage_db_path(create=True)
     logger.info("ℹ️ usage log: %s", usage_db)
-    app = create_app(folder, ChunkStore(staging), links, ice, usage_db=usage_db)
+    app = create_app(folder, ChunkStore(staging), links, ice, usage_db=usage_db, turn=turn)
     uvicorn.run(app, host=host, port=port, log_level="warning")
     return 0
 

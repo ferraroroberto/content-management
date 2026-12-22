@@ -26,6 +26,7 @@ const MIMES = [
 ];
 const TIMESLICE_MS = 1000;
 const REFRESH_MS = 2000;           // the page's refresh and upload-retry spacing
+const ICE_RETRY_MS = 60000;        // how soon a failed relay refresh is tried again
 const MAX_BACKOFF_MS = 5000;
 const CALL_HEIGHT = 720;           // the call's picture; the recording keeps full resolution
 const CALL_BPS = 1_500_000;
@@ -314,6 +315,8 @@ function stopRef() {
 let pc = null;
 let ws = null;
 let iceServers = [];
+let iceTimer = 0;
+let relayDown = false;  // the server has a relay but could not get a credential for it
 let remote = null;
 let polite = false;      // the guest: answers the host's offer, yields on a later collision
 let makingOffer = false;
@@ -327,9 +330,28 @@ function send(message) {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
 }
 
+// Relay credentials expire, so the server says when to fetch new ones. A call
+// that is up keeps its connection; its next ICE restart uses the new ones.
+async function loadIce() {
+  const ice = await call("/ice");
+  iceServers = ice.iceServers;
+  relayDown = ice.relay === "unavailable";
+  if (pc) pc.setConfiguration({ iceServers });
+  clearTimeout(iceTimer);
+  if (ice.refresh_s) iceTimer = setTimeout(refreshIce, ice.refresh_s * 1000);
+}
+
+function refreshIce() {
+  if (!wsAlive) return;
+  loadIce().catch((err) => {
+    console.warn("[recorder] relay refresh", err);
+    iceTimer = setTimeout(refreshIce, ICE_RETRY_MS);
+  });
+}
+
 async function connectSignalling() {
   try {
-    ({ iceServers } = await call("/ice"));
+    await loadIce();
   } catch {
     setTimeout(connectSignalling, 3000);
     return;
@@ -540,7 +562,8 @@ async function render() {
   $("net").textContent = online ? "" : `connection lost, retrying (${lastError})`;
   $("net").className = online ? "meta" : "meta err";
   const live = callState === "connected";
-  showParts($("call"), icon, [live ? ["circle-check", "connected"] : [null, callState]]);
+  showParts($("call"), icon, [live ? ["circle-check", "connected"] : [null, callState],
+    ...(relayDown && !live ? [["triangle-alert", "relay unavailable"]] : [])]);
   $("call").className = `badge ${live ? "ok" : wsAlive ? "warn" : ""}`;
   const finished = recs.filter((r) => r.result);
   window.__recorder = { recording: !!recording, recorded, pending, call: callState,
