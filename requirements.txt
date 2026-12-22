@@ -68,6 +68,8 @@ google-auth-httplib2>=0.2
 google-auth-oauthlib>=1.2
 # Podcast episode pipeline (tools/podcast/): numpy for the per-track bleed gate,
 # Pillow for the covers, python-docx for the episode document.
+# CVE-2026-137940 (Pillow, no fixed release) is accepted in the security baseline because ImageMath,
+# the affected module, is not used here. Drop the entry and this note once a fixed release ships.
 numpy
 Pillow
 python-docx
