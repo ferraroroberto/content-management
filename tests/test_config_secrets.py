@@ -17,6 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import fleet_helpers
+
 from config import loader
 from tools.reporting.notion._client import load_project_config
 
@@ -42,6 +44,20 @@ def tracked_code() -> list[Path]:
     """The repo's own Python outside ``tests/``, never a virtual environment or a worktree."""
     folders = [REPO_ROOT / name for name in ("common", "config", "src", "tools")]
     return [*REPO_ROOT.glob("*.py"), *(path for folder in folders for path in folder.rglob("*.py"))]
+
+
+def imported_helpers() -> list[Path]:
+    """The shared helpers this repo imports, and those they import, as the pinned fleet-helpers package serves them."""
+    root = Path(fleet_helpers.MODULES)
+    parts = {path.stem: [path] if path.is_file() else sorted(path.rglob("*.py")) for path in root.iterdir()}
+    todo, found = tracked_code(), {}
+    while todo:
+        lines = [line for line in todo.pop().read_text(encoding="utf-8").splitlines() if "import " in line]
+        for name in parts.keys() - found.keys():
+            if any(re.search(rf"\b{name}\b", line) and re.search(r"\bsrc\b|from \.", line) for line in lines):
+                found[name] = parts[name]
+                todo += parts[name]
+    return [path for paths in found.values() for path in paths]
 
 
 class ReadConfigTests(unittest.TestCase):
@@ -112,7 +128,7 @@ class ExampleFilesTests(unittest.TestCase):
 
     def test_every_variable_the_code_reads_is_in_the_env_example(self) -> None:
         read: set[str] = set()
-        for path in tracked_code():
+        for path in [*tracked_code(), *imported_helpers()]:
             source = path.read_text(encoding="utf-8")
             for pattern in ENV_READ_RES:
                 for groups in pattern.findall(source):
