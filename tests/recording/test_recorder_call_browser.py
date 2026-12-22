@@ -195,6 +195,21 @@ class CallInTheBrowserTests(unittest.TestCase):
         page.wait_for_function("!document.querySelector('#wave[data-rec-wave]')", timeout=TIMEOUT_S * 1000)
         page.wait_for_function("window.__contexts.every((c) => c.state === 'closed')", timeout=TIMEOUT_S * 1000)
 
+    def test_the_page_reports_a_missing_relay_then_picks_up_a_fresh_credential(self) -> None:
+        relay = {"urls": ["turn:127.0.0.1:9"], "username": "fresh", "credential": "c"}
+        answers = [{"iceServers": ICE, "relay": "unavailable", "refresh_s": 3},
+                   {"iceServers": [*ICE, relay], "relay": "ready", "refresh_s": 3600}]
+        page = self.browser.new_context().new_page()
+        page.route("**/ice", lambda route: route.fulfill(json=answers.pop(0) if len(answers) > 1 else answers[0]))
+        page.goto(f"http://127.0.0.1:{self.web.port}/r/{self.token['host']}")
+        page.wait_for_function("document.getElementById('call').textContent.includes('relay unavailable')",
+                               timeout=TIMEOUT_S * 1000)
+        page.evaluate("startPeer()")
+        page.wait_for_function("pc.getConfiguration().iceServers.some((s) => s.username === 'fresh')",
+                               timeout=TIMEOUT_S * 1000)
+        page.wait_for_function("!document.getElementById('call').textContent.includes('relay unavailable')",
+                               timeout=TIMEOUT_S * 1000)
+
     def test_the_page_ends_with_one_build_footer(self) -> None:
         page = self._open("host")
         page.wait_for_function("document.getElementById('buildReadout').textContent.startsWith('Build: ')",

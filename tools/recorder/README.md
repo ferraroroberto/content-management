@@ -76,10 +76,20 @@ credential, so share each link only with its participant.
 gets most home connections through, but some networks (mobile carriers,
 corporate firewalls) allow no direct peer-to-peer path, and then the media
 must go through a relay. Funnel carries only HTTPS, so it cannot be that
-relay. Use a hosted TURN service: put its URLs in `podcast.recorder.turn.urls`
-(e.g. `turn:<host>:443?transport=tcp`) and its credential in `.env` as
-`RECORDER_TURN_USERNAME` / `RECORDER_TURN_CREDENTIAL`. Without TURN the
-server says so at start, and some guests may not connect.
+relay. The recorder uses **Cloudflare Realtime TURN**: create a TURN key in the
+Cloudflare dashboard (Realtime, TURN Server) and put its id and API token in
+`.env` as `CLOUDFLARE_TURN_KEY_ID` / `CLOUDFLARE_TURN_API_TOKEN`. They never
+leave this machine. The server mints a separate credential for each side
+(`tools/recorder/turn.py`), valid for 6 hours, and the page fetches a new one
+every 3 hours. At start the server mints a test credential and says whether the
+relay works. If a mint fails later, the call falls back to STUN and the page
+shows "relay unavailable" until it connects.
+
+Another TURN provider with a fixed credential also works: its URLs go in
+`podcast.recorder.turn.urls` and its credential in `.env` as
+`RECORDER_TURN_USERNAME` / `RECORDER_TURN_CREDENTIAL`. The Cloudflare key wins
+when both are set. Without either the server says so at start, and some guests
+may not connect.
 
 ## How it works
 
@@ -151,8 +161,8 @@ runtime-data root (`src/runtime_data.py`), outside git.
 | `port` | `8470` | port |
 | `public_url` | (none) | HTTPS base for the printed links (see above) |
 | `staging_dir` | system temp | where chunks wait before the join |
-| `stun_urls` | Google's public STUN | STUN servers for the call |
-| `turn.urls` / `.username` / `.credential` | (none) | hosted TURN relay; the credential belongs in `.env` (`RECORDER_TURN_USERNAME`, `RECORDER_TURN_CREDENTIAL`), which wins over the config |
+| `stun_urls` | Google's public STUN | STUN servers for the call (Cloudflare's own replace them when its relay is on) |
+| `turn.urls` / `.username` / `.credential` | (none) | a TURN relay with a fixed credential, not needed with the Cloudflare key; the credential belongs in `.env` (`RECORDER_TURN_USERNAME`, `RECORDER_TURN_CREDENTIAL`), which wins over the config |
 
 ## Limits
 
@@ -162,8 +172,7 @@ runtime-data root (`src/runtime_data.py`), outside git.
 - Safari is untested: the page records MP4 there in principle, but there are
   reports of long-session problems. Ask guests to use Chrome or Edge.
 - Two participants per episode (one link per side); no screen sharing or chat.
-- The hosted TURN relay and a call across real networks (one side on mobile
-  data) are still unproven.
+- A call across real networks (one side on mobile data) is still unproven.
 
 ## Verify
 
@@ -172,6 +181,9 @@ runtime-data root (`src/runtime_data.py`), outside git.
   arbitrary bytes and rejoined to their duration), the server (token refusal,
   upload/resume/finish, the reference file's name) and the signalling (bad
   link or peer id refused, presence, relay, one socket per side, ICE config).
+- `tests/recording/test_recorder_turn.py` covers the relay credentials against a
+  stubbed Cloudflare: the request, reuse, the STUN fallback on each failure, and
+  that neither the key id nor the token reaches a log line or the page.
 - `tests/recording/test_recorder_usage.py` covers the usage log: events from a funnelled
   guest, the owner-only summary and time (200 on loopback and the tailnet, 403
   for a funnelled guest or an off-machine peer), and every token route answering

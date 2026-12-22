@@ -16,7 +16,8 @@ Routes (``{token}`` is a link token, ``{rid}`` a recording id the page makes):
 * ``GET  /api/{token}/rec/{rid}/have`` — chunk numbers the server holds
 * ``POST /api/{token}/rec/{rid}/finish`` — ``{"total", "ext", "kind"}``: join, remux into
   ``<episode>/video editing/``, reply with the file name and duration
-* ``GET  /api/{token}/ice`` — the STUN/TURN servers for the call
+* ``GET  /api/{token}/ice`` — the STUN/TURN servers for the call, with a relay
+  credential minted for this side when a ``turn`` minter is given (``turn.py``)
 * ``WS   /ws/{token}`` — signalling: the page's offers, answers and ICE
   candidates are relayed to the other side
 * ``POST /api/usage/events``, ``GET /api/usage/summary`` and ``/time`` — the usage
@@ -58,6 +59,7 @@ from src.request_timing import RequestTimingMiddleware
 from src.static_versioning import CachingStaticFiles, fleet_hash, stamp_assets
 from src.usage_log_starlette import usage_route
 from tools.recorder.store import RECORDING_ID, ChunkStore, MissingChunks
+from tools.recorder.turn import CloudflareTurn
 
 logger = logging.getLogger("recorder.server")
 
@@ -147,6 +149,14 @@ def _bad(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
+def _side_for(links: dict[str, str], token: str) -> str:
+    """The side a link token names; ``LookupError`` for an unknown one."""
+    for known, side in links.items():
+        if secrets.compare_digest(known, token):
+            return side
+    raise LookupError
+
+
 class Room:
     """The two sides' signalling sockets for one episode."""
 
@@ -203,26 +213,19 @@ async def _join_call(ws: WebSocket, side: str, peer: str, room: Room) -> None:
 
 
 def create_app(episode: Path, store: ChunkStore, links: dict[str, str],
-               ice: Optional[list[dict]] = None, usage_db: Optional[Path] = None) -> Starlette:
+               ice: Optional[list[dict]] = None, usage_db: Optional[Path] = None,
+               turn: Optional[CloudflareTurn] = None) -> Starlette:
     """The app for one episode folder. ``usage_db`` turns the usage log on
-    (``src/usage_log_starlette.py``); without it ``/api/usage/...`` is not served."""
+    (``src/usage_log_starlette.py``); without it ``/api/usage/...`` is not served.
+    ``turn`` mints a relay credential per side; ``ice`` is then only its fallback."""
     out_dir = episode / OUTPUT_DIR
     ice = ice or [{"urls": DEFAULT_STUN}]
     room = Room()
 
-    def lookup(token: str) -> str:
-        for known, side in links.items():
-            if secrets.compare_digest(known, token):
-                return side
-        raise LookupError
-
-    def side_of(request: Request) -> str:
-        return lookup(request.path_params["token"])
-
     def guarded(handler):
         async def wrapper(request: Request) -> Response:
             try:
-                side = side_of(request)
+                side = _side_for(links, request.path_params["token"])
             except LookupError:
                 return _bad(404, "unknown link")
             try:
@@ -241,11 +244,12 @@ def create_app(episode: Path, store: ChunkStore, links: dict[str, str],
 
     @guarded
     async def ice_config(request: Request, side: str) -> Response:
-        return JSONResponse({"iceServers": ice}, headers={"Cache-Control": "no-store"})
+        servers = await run_in_threadpool(turn.ice_for, side, ice) if turn else {"iceServers": ice}
+        return JSONResponse(servers, headers={"Cache-Control": "no-store"})
 
     async def signal(ws: WebSocket) -> None:
         try:
-            side = lookup(ws.path_params["token"])
+            side = _side_for(links, ws.path_params["token"])
         except LookupError:
             await ws.close(code=UNKNOWN_LINK)
             return

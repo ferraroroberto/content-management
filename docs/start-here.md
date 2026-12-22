@@ -53,7 +53,8 @@ Open `.env` in an editor and type the values for the tools you use. Never print 
 | `SUPABASE_KEY` | metrics, engagement and triage records |
 | `RAPIDAPI_KEY` | the daily numbers read through RapidAPI |
 | `SERPAPI_KEY`, `IMGUR_CLIENT_ID`, `IMGUR_ACCESS_TOKEN` | the illustration copyright check |
-| `RECORDER_TURN_USERNAME`, `RECORDER_TURN_CREDENTIAL` | the recorder's optional relay |
+| `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | the recorder's call relay, for guests on strict networks |
+| `RECORDER_TURN_USERNAME`, `RECORDER_TURN_CREDENTIAL` | the same relay on another provider's fixed credential |
 | the `db_*` names in [tools/reporting/process/.env_example](../tools/reporting/process/.env_example) | the daily upload to PostgreSQL; add them to the same `.env` |
 
 - **Check:** run the step 3 check again. Its `names unset variable(s)` warning no longer lists the keys you filled in, and no value is printed. The `db_*` names are not part of that warning: the daily upload reports them when it connects.
