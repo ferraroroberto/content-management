@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -12,10 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import requests  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 
 import recorder_server  # noqa: E402
+from src.safe_outbound import OutboundRefused, Response  # noqa: E402
 from tools.recorder import server, turn  # noqa: E402
 from tools.recorder.store import ChunkStore  # noqa: E402
 
@@ -26,23 +27,21 @@ STUN = [{"urls": ["stun:fallback.example:3478"]}]
 
 
 def _reply(status: int = 201, body: object = None):
-    reply = mock.Mock(status_code=status)
-    reply.json.return_value = {"iceServers": MINTED} if body is None else body
-    return reply
+    return Response(status, {}, json.dumps({"iceServers": MINTED} if body is None else body).encode(), "", [])
 
 
 class TurnTests(unittest.TestCase):
     def setUp(self) -> None:
         self.minter = turn.CloudflareTurn(KEY_ID, TOKEN)
-        self.post = self.enterContext(mock.patch.object(turn, "pooled_request", return_value=_reply()))
+        self.post = self.enterContext(mock.patch.object(turn.safe_outbound, "fetch", return_value=_reply()))
 
     def test_the_request_carries_the_token_and_a_life_cloudflare_accepts(self) -> None:
         self.assertEqual(self.minter.mint(), MINTED)
-        (method, url), sent = self.post.call_args
-        self.assertEqual(method, "POST")
+        (url,), sent = self.post.call_args
+        self.assertEqual((sent["method"], sent["max_redirects"]), ("POST", 0))
         self.assertTrue(url.endswith(f"/keys/{KEY_ID}/credentials/generate-ice-servers"))
         self.assertEqual(sent["headers"]["Authorization"], f"Bearer {TOKEN}")
-        self.assertTrue(60 <= sent["json"]["ttl"] <= 172800)
+        self.assertTrue(60 <= json.loads(sent["body"])["ttl"] <= 172800)
 
     def test_each_side_gets_its_own_and_a_reconnect_loop_reuses_it(self) -> None:
         for side in ("host", "host", "guest"):
@@ -55,9 +54,10 @@ class TurnTests(unittest.TestCase):
         self.assertLess(answer["refresh_s"], turn.TTL_S)
 
     def test_every_failure_falls_back_to_stun_names_its_cause_and_leaks_nothing(self) -> None:
-        leaky = requests.ConnectionError(f"https://rtc.example/keys/{KEY_ID} Bearer {TOKEN}")
+        leaky = OSError(f"https://rtc.example/keys/{KEY_ID} Bearer {TOKEN}")
         cases = {
             "could not be reached": {"side_effect": leaky},
+            "(OutboundRefused)": {"side_effect": OutboundRefused("too_many_redirects", KEY_ID)},
             "refused the TURN key": {"return_value": _reply(401)},
             "HTTP 500": {"return_value": _reply(500)},
             "no relay credential": {"return_value": _reply(body={"iceServers": STUN})},

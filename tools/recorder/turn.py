@@ -7,15 +7,16 @@ receives the username and password Cloudflare mints from them, which expire.
 
 from __future__ import annotations
 
+import http.client
+import json
 import logging
+import ssl
 import threading
 import time
 from typing import Optional
 from urllib.parse import quote
 
-import requests
-
-from src.pooled_http import pooled_request
+from src import safe_outbound
 
 logger = logging.getLogger("recorder.turn")
 
@@ -27,6 +28,7 @@ MINT_TIMEOUT_S = 5
 TTL_S = 6 * 3600
 REFRESH_S = TTL_S // 2
 RETRY_S = 60    # how soon the page asks again after a failed mint
+_TLS = ssl.create_default_context()  # loads the CA store, too slow to repeat per mint
 REUSE_S = 60    # a page whose signalling reconnects in a loop gets the same credential
 
 
@@ -51,18 +53,20 @@ class CloudflareTurn:
     def mint(self) -> list[dict]:
         """A fresh ``iceServers`` list (STUN and TURN), or :class:`RelayUnavailable`."""
         try:
-            reply = pooled_request("POST", self._url, timeout=MINT_TIMEOUT_S, json={"ttl": TTL_S},
-                                   headers={"Authorization": f"Bearer {self._token}"}, allow_redirects=False)
-        except (requests.RequestException, ValueError) as exc:
-            # The class only: the message quotes the URL, which carries the key id.
+            reply = safe_outbound.fetch(
+                self._url, method="POST", body=json.dumps({"ttl": TTL_S}).encode(), timeout=MINT_TIMEOUT_S,
+                headers={"Authorization": f"Bearer {self._token}", "Content-Type": "application/json"},
+                max_redirects=0, tls_context=_TLS)
+        except (safe_outbound.OutboundRefused, OSError, http.client.HTTPException, ValueError) as exc:
+            # The class only: the message can quote the URL, which carries the key id, or the header.
             raise RelayUnavailable(f"Cloudflare could not be reached ({type(exc).__name__})") from None
-        if reply.status_code in (401, 403, 404):
-            raise RelayUnavailable(f"Cloudflare refused the TURN key (HTTP {reply.status_code}): "
+        if reply.status in (401, 403, 404):
+            raise RelayUnavailable(f"Cloudflare refused the TURN key (HTTP {reply.status}): "
                                    f"check {KEY_ID_ENV} and {API_TOKEN_ENV}")
-        if reply.status_code not in (200, 201):
-            raise RelayUnavailable(f"Cloudflare answered HTTP {reply.status_code}")
+        if reply.status not in (200, 201):
+            raise RelayUnavailable(f"Cloudflare answered HTTP {reply.status}")
         try:
-            servers = reply.json()["iceServers"]
+            servers = json.loads(reply.body)["iceServers"]
         except (ValueError, KeyError, TypeError):
             servers = None
         if not _has_relay(servers):
@@ -78,10 +82,10 @@ class CloudflareTurn:
                 try:
                     servers = self.mint()
                 except RelayUnavailable as exc:
-                    logger.warning("⚠️ no relay credential for %s: %s", side, exc)
+                    logger.warning("⚠️ no relay for %s: %s", side, exc)
                     return {"iceServers": fallback, "relay": "unavailable", "refresh_s": RETRY_S}
                 self._minted[side] = (time.monotonic(), servers)
-                logger.info("ℹ️ minted a relay credential for %s (%d h)", side, TTL_S // 3600)
+                logger.info("ℹ️ relay ready for %s (%d h)", side, TTL_S // 3600)
         return {"iceServers": servers, "relay": "ready", "refresh_s": REFRESH_S}
 
 

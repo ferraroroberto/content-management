@@ -149,6 +149,14 @@ def _bad(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
+def _side_for(links: dict[str, str], token: str) -> str:
+    """The side a link token names; ``LookupError`` for an unknown one."""
+    for known, side in links.items():
+        if secrets.compare_digest(known, token):
+            return side
+    raise LookupError
+
+
 class Room:
     """The two sides' signalling sockets for one episode."""
 
@@ -214,19 +222,10 @@ def create_app(episode: Path, store: ChunkStore, links: dict[str, str],
     ice = ice or [{"urls": DEFAULT_STUN}]
     room = Room()
 
-    def lookup(token: str) -> str:
-        for known, side in links.items():
-            if secrets.compare_digest(known, token):
-                return side
-        raise LookupError
-
-    def side_of(request: Request) -> str:
-        return lookup(request.path_params["token"])
-
     def guarded(handler):
         async def wrapper(request: Request) -> Response:
             try:
-                side = side_of(request)
+                side = _side_for(links, request.path_params["token"])
             except LookupError:
                 return _bad(404, "unknown link")
             try:
@@ -250,7 +249,7 @@ def create_app(episode: Path, store: ChunkStore, links: dict[str, str],
 
     async def signal(ws: WebSocket) -> None:
         try:
-            side = lookup(ws.path_params["token"])
+            side = _side_for(links, ws.path_params["token"])
         except LookupError:
             await ws.close(code=UNKNOWN_LINK)
             return
