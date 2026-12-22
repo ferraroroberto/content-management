@@ -34,7 +34,7 @@ Main configuration file containing API credentials and settings for various soci
   - Field mappings for updating Notion with social media metrics
 
 ### 2. `config_example.json`
-Template configuration file with placeholder values. Copy this file to `config.json` and fill in your settings. Its secrets are `${VAR}` references, listed in `config/.env_example`.
+Template configuration file with placeholder values. Copy this file to `config.json` and fill in your settings. Its secrets are `${VAR}` references, listed in the repo root's `.env.example`.
 
 ### 3. `mapping.json`
 Defines data extraction and transformation rules for each social media platform.
@@ -118,7 +118,7 @@ Single-source supabase-py client builder with the `service_role_key` â†’ `key` â
 ## Usage
 
 1. Copy `config_example.json` to `config.json`
-2. Fill in your settings, and put API credentials in the repo-root `.env` (copy `config/.env_example` there)
+2. Fill in your settings, and put API credentials in the repo-root `.env` (copy `.env.example` to it)
 3. Adjust `mapping.json` if API response structures change
 4. Import and use the logger configuration in your Python scripts:
 

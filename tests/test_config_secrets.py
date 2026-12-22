@@ -24,6 +24,24 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SECRET_KEYS = {"api_key", "api_token", "key", "service_role_key", "anon_key",
                "serpapi_key", "imgur_client_id", "imgur_access_token"}
 REFERENCE_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+# How this repo's code names a variable it reads: the literal in the call, or a ``*_ENV`` constant.
+ENV_READ_RES = (
+    re.compile(r"""(?:environ\.get\(|environ\[|getenv\(|\b_env\()\s*f?["']([A-Za-z_]+\{?)"""),
+    re.compile(r"""\b_secret\([^)]*["']([A-Z_]+)["']\)"""),
+    re.compile(r"""^[A-Z_]+_ENV(?:, [A-Z_]+_ENV)? = "([A-Z_]+)"(?:, "([A-Z_]+)")?""", re.MULTILINE),
+)
+OS_VARIABLES = {"SystemRoot", "XDG_CONFIG_HOME", "XDG_DATA_HOME"}  # set by the system, never by the owner
+
+
+def env_example() -> dict[str, str]:
+    lines = (REPO_ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    return dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+
+
+def tracked_code() -> list[Path]:
+    """The repo's own Python outside ``tests/``, never a virtual environment or a worktree."""
+    folders = [REPO_ROOT / name for name in ("common", "config", "src", "tools")]
+    return [*REPO_ROOT.glob("*.py"), *(path for folder in folders for path in folder.rglob("*.py"))]
 
 
 class ReadConfigTests(unittest.TestCase):
@@ -87,12 +105,32 @@ class ExampleFilesTests(unittest.TestCase):
         self.assertEqual(literal, [])
 
     def test_every_referenced_variable_is_in_the_env_example(self) -> None:
-        listed = (REPO_ROOT / "config" / ".env_example").read_text(encoding="utf-8").splitlines()
-        names = {line.split("=", 1)[0] for line in listed if "=" in line and not line.startswith("#")}
         referenced = set(REFERENCE_RE.findall(self.raw))
 
         self.assertIn("NOTION_API_TOKEN", referenced)
-        self.assertEqual(sorted(referenced - names), [])
+        self.assertEqual(sorted(referenced - set(env_example())), [])
+
+    def test_every_variable_the_code_reads_is_in_the_env_example(self) -> None:
+        read: set[str] = set()
+        for path in tracked_code():
+            source = path.read_text(encoding="utf-8")
+            for pattern in ENV_READ_RES:
+                for groups in pattern.findall(source):
+                    read.update(name for name in (groups if isinstance(groups, tuple) else (groups,)) if name)
+
+        self.assertLessEqual({"SERPAPI_KEY", "RECORDER_TURN_USERNAME", "FLEET_ROOT", "db_user{"}, read)
+        listed = env_example()
+        # An f-string read (``db_user{suffix}``) needs a listed name that starts with its fixed part.
+        missing = [name for name in read - OS_VARIABLES
+                   if name not in listed and not (name.endswith("{") and any(k.startswith(name[:-1]) for k in listed))]
+        self.assertEqual(sorted(missing), [])
+
+    def test_the_env_example_holds_no_value_and_explains_every_name(self) -> None:
+        lines = (REPO_ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+
+        self.assertEqual([name for name, value in env_example().items() if value], [])
+        self.assertEqual([line for before, line in zip(lines, lines[1:])
+                          if "=" in line and not line.startswith("#") and not before.startswith("# ")], [])
 
 
 if __name__ == "__main__":
