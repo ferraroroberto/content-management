@@ -131,27 +131,7 @@ auto-remediates, so an unintended schema change can't be silently papered over.
 
 ### 🔧 Environment Configuration
 
-1. Copy `.env_example` to `.env`:
-   ```bash
-   cp .env_example .env
-   ```
-
-2. Update `.env` with your database credentials:
-   ```env
-   # For local development
-   db_user_local=postgres
-   db_password_local=your_password
-   db_host_local=127.0.0.1
-   db_port_local=5432
-   db_name_local=postgres
-
-   # For cloud deployment
-   db_user_cloud=your_cloud_user
-   db_password_cloud=your_cloud_password
-   db_host_cloud=your_host.supabase.com
-   db_port_cloud=5432
-   db_name_cloud=postgres
-   ```
+Copy the repo root's `.env.example` to `.env` beside it, and fill in the `db_*_local` or `db_*_cloud` values. A `.env` in this folder is read instead of the root one when it exists.
 
 ### 📁 Configuration Files
 

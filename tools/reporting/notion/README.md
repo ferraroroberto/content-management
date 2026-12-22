@@ -38,10 +38,9 @@ below so they aren't mistaken for daily-suite steps.
 ```
 
 2. Configure your environment:
-   - Copy `tools/reporting/process/.env_example` to `tools/reporting/process/.env` and
-     fill in your credentials — this module reuses the same DB connection
-     helper as the `tools/reporting/process` pipeline (see its README), so it
-     shares that file rather than having its own
+   - Fill in the `db_*` values of the repo root's `.env` (copy it from `.env.example`) —
+     this module reuses the DB connection helper of the `tools/reporting/process`
+     pipeline (see its README), so it shares that pipeline's credentials
    - Update `config/config.json` with your Notion API token and database settings
 
 ## ⚙️ Configuration

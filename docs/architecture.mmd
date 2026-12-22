@@ -209,6 +209,7 @@ chunk upload, join + remux,
 usage log (events open, reads owner-only)"]
   RECSRV -->|"host + guest tracks"| EPVID[["<episode>/video editing/"]]
   RECSRV -.->|"ffmpeg helpers"| podcast_mod
+  RECSRV -->|"mints call relay credentials"| CFTURN(["Cloudflare Realtime TURN"])
   RECSRV -->|"control taps, device class"| USAGEDB[("usage.sqlite3 (runtime-data root)")]
   DATASTRUCT -.->|"structure only, read-only (src/schema_routes.py)"| CIDB
   DATASTRUCT -.->|"structure only, read-only"| USAGEDB
