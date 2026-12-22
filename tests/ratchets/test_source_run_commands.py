@@ -11,6 +11,7 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_source_run_
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import unittest
 from pathlib import Path
@@ -49,7 +50,8 @@ def _resolves(kind: str, target: str) -> bool:
         base = root.joinpath(*target.split("."))
         if base.with_suffix(".py").is_file() or (base / "__init__.py").is_file():
             return True
-    return False
+    # A shared helper: the pinned fleet-helpers package serves it as `src.<name>`.
+    return target.startswith("src.") and importlib.util.find_spec(target) is not None
 
 
 class SourceRunCommandsTests(unittest.TestCase):
