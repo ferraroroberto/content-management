@@ -36,4 +36,4 @@ A new reader calls the module. It does not compare the status string.
 
 ## Tests
 
-`tests/triage/test_triage_run_status.py` holds the stored-value table and the two proofs that a run cannot settle as anything but done or failed and that a settled run never moves again.
+`tests/unit/newsletter/test_triage_run_status.py` holds the stored-value table and the two proofs that a run cannot settle as anything but done or failed and that a settled run never moves again.

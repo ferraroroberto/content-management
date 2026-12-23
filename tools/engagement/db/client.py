@@ -56,7 +56,7 @@ def supabase_client():
 # ---------- Schema preflight ----------
 
 # Every column the engagement pipeline reads or writes. Kept in sync with
-# ``tools/engagement/db/schema.sql`` by ``tests/test_engagement_schema_preflight.py``,
+# ``tools/engagement/db/schema.sql`` by ``tests/unit/engagement/test_engagement_schema_preflight.py``,
 # which parses that file and fails if the two drift apart.
 REQUIRED_COLUMNS: dict[str, tuple[str, ...]] = {
     "commenters": (

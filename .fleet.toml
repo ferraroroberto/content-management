@@ -405,4 +405,4 @@ forge      = "github"
 remote     = "origin"
 base       = "main"
 # The ignored files read the machine's own config/config.json, which the bot's temporary checkout does not have.
-gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e", "--ignore=tests/triage/test_triage_google_connection.py", "--ignore=tests/triage/test_triage_state_unreadable.py"]
+gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e", "--ignore=tests/unit/newsletter/test_triage_google_connection.py", "--ignore=tests/unit/newsletter/test_triage_state_unreadable.py"]
