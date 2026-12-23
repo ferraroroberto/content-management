@@ -30,7 +30,7 @@ private HTTP API directly with the session cookie (no browser, no DOM selectors,
 no reCAPTCHA, no profile lock). It is the **default source for the daily follower
 count** and provides manual tools to pull an archive and create/publish editions.
 The Playwright path is **kept** as an alternative source — nothing here removes it.
-See `docs/substack-native-api.md` for the design, endpoint map, and fragility notes.
+See `docs/publishing/substack-native-api.md` for the design, endpoint map, and fragility notes.
 
 Modules:
 

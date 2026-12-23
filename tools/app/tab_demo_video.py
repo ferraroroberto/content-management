@@ -31,7 +31,7 @@ from tools.demo_video.storyboard import (
 )
 
 PIPELINE_NAME = "demo_video"
-RUNBOOK = Path(__file__).resolve().parents[2] / "docs" / "demo-video-runbook.md"
+RUNBOOK = Path(__file__).resolve().parents[2] / "docs" / "podcast" / "demo-video-runbook.md"
 RUNBOOK_LABEL = "📖 How demo videos are made"
 ALL_CUTS = "all cuts"
 
@@ -59,7 +59,7 @@ def build_command(folder: Path, action: str, *, cut: Optional[str] = None, force
 
 def render_runbook() -> None:
     """The runbook, read from disk on every render so the card never drifts from
-    ``docs/demo-video-runbook.md``."""
+    ``docs/podcast/demo-video-runbook.md``."""
     with st.expander(RUNBOOK_LABEL, expanded=False):
         try:
             st.markdown(RUNBOOK.read_text(encoding="utf-8"))

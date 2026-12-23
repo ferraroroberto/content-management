@@ -1,8 +1,8 @@
 # Podcast runbook: from recording to published
 
 The ordered procedure for one episode, start to finish. The module reference
-(stages, outputs, config) is [`tools/podcast/README.md`](../tools/podcast/README.md); the
-recorder's is [`tools/recorder/README.md`](../tools/recorder/README.md). This page only
+(stages, outputs, config) is [`tools/podcast/README.md`](../../tools/podcast/README.md); the
+recorder's is [`tools/recorder/README.md`](../../tools/recorder/README.md). This page only
 says what to do, in which order, and who does it. The `/podcast` skill
 (`.claude/skills/podcast/SKILL.md`) drives these same steps with the owner in
 a Claude Code session.
@@ -100,7 +100,7 @@ aligned, so the `sync` stage passes through.
    `episode.json` without `--force`. Seconds; no model.
 2. **[human]** Fill what it leaves as `TODO` (listed at the end of its run),
    and check the rest. The schema is in
-   [`tools/podcast/README.md`](../tools/podcast/README.md#the-episode-folder); the facts
+   [`tools/podcast/README.md`](../../tools/podcast/README.md#the-episode-folder); the facts
    only the owner knows:
    - `guest`, `guest_display` (e.g. with a title), `guest_first`,
      `guest_pronoun_possessive` (`--pronoun`, default `their`).

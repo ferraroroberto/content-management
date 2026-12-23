@@ -7,7 +7,7 @@ description: With the owner, makes an app demo video — brief, demo.json storyb
 
 **Goal:** take a demo from "I want a demo of app X" to verified MP4s the owner has reviewed: one `demo.json` storyboard, a throwaway driver, recordings of a disposable instance of the app, and one render per cut. Use the pipeline's own commands for everything they cover; judgment is only for what the owner would judge, and it is the owner's call wherever this skill says **[human]**.
 
-The full procedure, with times and troubleshooting, is [`docs/demo-video-runbook.md`](../../../docs/demo-video-runbook.md); the storyboard schema and scene catalogue are in [`tools/demo_video/README.md`](../../../tools/demo_video/README.md); the driver how-to is [`docs/demo-video-driver-playbook.md`](../../../docs/demo-video-driver-playbook.md). Read the runbook once before step 0. This skill is that runbook, driven.
+The full procedure, with times and troubleshooting, is [`docs/podcast/demo-video-runbook.md`](../../../docs/podcast/demo-video-runbook.md); the storyboard schema and scene catalogue are in [`tools/demo_video/README.md`](../../../tools/demo_video/README.md); the driver how-to is [`docs/podcast/demo-video-driver-playbook.md`](../../../docs/podcast/demo-video-driver-playbook.md). Read the runbook once before step 0. This skill is that runbook, driven.
 
 Every step is tagged **[code]** (a deterministic command), **[agent]** (your own reading and judgment) or **[human]** (the owner decides or acts; ask and wait).
 
@@ -87,4 +87,4 @@ For each cut: `--cut <id> --preview` (background + poll), then look at `out/<cut
 
 ## When something fails
 
-Read `docs/demo-video-runbook.md` → Troubleshooting first. Report the exact error line; never retry a refused action blindly (it usually means the beat targets the wrong item), never delete or edit the owner's files outside the demo folder, and never touch the live app.
+Read `docs/podcast/demo-video-runbook.md` → Troubleshooting first. Report the exact error line; never retry a refused action blindly (it usually means the beat targets the wrong item), never delete or edit the owner's files outside the demo folder, and never touch the live app.

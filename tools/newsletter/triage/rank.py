@@ -2,7 +2,7 @@
 
 Pure functions over ``Candidate`` records so the rules are unit-testable
 without Gmail, the hub or the network. The numbers come from
-``criteria.json → rules`` (see ``docs/newsletter-triage-criteria.md``).
+``criteria.json → rules`` (see ``docs/publishing/newsletter-triage-criteria.md``).
 """
 
 from __future__ import annotations

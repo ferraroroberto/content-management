@@ -5,7 +5,7 @@ orchestrator, the failure classifier and the drivers' own exit codes all ask the
 same two questions of it: "did this row fail?" and "did something get
 scheduled?". This module is the only place that names the outcomes, derives a
 row's outcome from its legs and answers those two questions, so a reader never
-re-derives either from the raw string. ``docs/planning-row-outcome.md`` has the
+re-derives either from the raw string. ``docs/publishing/planning-row-outcome.md`` has the
 state table.
 
 The string values are the ones the result JSON and the markdown summary carry

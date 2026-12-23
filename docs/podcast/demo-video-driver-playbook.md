@@ -1,6 +1,6 @@
 # Demo-video driver playbook
 
-How to write the **throwaway driver** that lets `demo_video_pipeline.py --stages record` film any app for a demo video. A driver is cheap and disposable: it lives in the demo folder next to `demo.json`, it is written for one demo, and nothing is ever added to the app's own repo. The worked example is [`tools/demo_video/examples/facilitation-suite/driver.py`](../tools/demo_video/examples/facilitation-suite/driver.py); start from a copy of it.
+How to write the **throwaway driver** that lets `demo_video_pipeline.py --stages record` film any app for a demo video. A driver is cheap and disposable: it lives in the demo folder next to `demo.json`, it is written for one demo, and nothing is ever added to the app's own repo. The worked example is [`tools/demo_video/examples/facilitation-suite/driver.py`](../../tools/demo_video/examples/facilitation-suite/driver.py); start from a copy of it.
 
 Budget: about 15 minutes for an app with an HTTP action API, longer for one you can only click through.
 

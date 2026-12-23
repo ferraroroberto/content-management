@@ -2,7 +2,7 @@
 
 The harness knows nothing about any app. A **driver** — a throwaway Python
 file in the demo folder, written per demo from
-``docs/demo-video-driver-playbook.md`` — boots a disposable instance of the
+``docs/podcast/demo-video-driver-playbook.md`` — boots a disposable instance of the
 app and performs its actions; the harness owns the browser, the beat runner,
 the chat pacing and the marks:
 

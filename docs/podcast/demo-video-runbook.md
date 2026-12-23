@@ -39,8 +39,8 @@ The last point is the one that matters: the reference video shipped a scene sayi
 
 ## 2. Storyboard and driver
 
-- **`demo.json`** (schema and scene catalogue: [`tools/demo_video/README.md`](../tools/demo_video/README.md)): `product`, `clips` with their `source` recordings, `copy` per language (every on-screen string and every chat answer), `cuts`, `scenes` (each scene type from the catalogue, with `seconds`, captions as `@copy` keys and clip refs to beats), the `soundtrack` per cut, `privacy` (roster, blocklist, accepted tokens) and `recording` (takes, pages, beats). Start from [`tools/demo_video/examples/facilitation-suite/demo.json`](../tools/demo_video/examples/facilitation-suite/demo.json).
-- **`driver.py`**: a throwaway driver for the app, written from [`docs/demo-video-driver-playbook.md`](demo-video-driver-playbook.md) — a disposable instance, synthetic data for a public cut, an anonymised copy for a private one, actions that raise when refused.
+- **`demo.json`** (schema and scene catalogue: [`tools/demo_video/README.md`](../../tools/demo_video/README.md)): `product`, `clips` with their `source` recordings, `copy` per language (every on-screen string and every chat answer), `cuts`, `scenes` (each scene type from the catalogue, with `seconds`, captions as `@copy` keys and clip refs to beats), the `soundtrack` per cut, `privacy` (roster, blocklist, accepted tokens) and `recording` (takes, pages, beats). Start from [`tools/demo_video/examples/facilitation-suite/demo.json`](../../tools/demo_video/examples/facilitation-suite/demo.json).
+- **`driver.py`**: a throwaway driver for the app, written from [`docs/podcast/demo-video-driver-playbook.md`](demo-video-driver-playbook.md) — a disposable instance, synthetic data for a public cut, an anonymised copy for a private one, actions that raise when refused.
 - **Private cut on real material**: put the real roster in `privacy.roster` (a file in the demo folder, never in the repo).
 
 ## 3. Record

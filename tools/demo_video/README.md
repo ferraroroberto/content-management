@@ -2,7 +2,7 @@
 
 Turns screen recordings of an app plus music into a finished, animated demo video (16:9, 1:1 or 4:5), from one `demo.json` storyboard. The renderer is a [Remotion](https://www.remotion.dev/) template driven entirely by data: a new video is a new `demo.json`, not new code. Nothing is published, posted or uploaded.
 
-To make a demo, run the **`/demo-video` skill** in Claude Code from this repo. It follows [`docs/demo-video-runbook.md`](../../docs/demo-video-runbook.md) with you, from the message brief to the MP4s. The control panel's 🎬 demo video section shows the same runbook and runs the deterministic stages. This page is the module reference, covering the renderer, the prep/checks stage, the recorder, and the skill + runbook + tab.
+To make a demo, run the **`/demo-video` skill** in Claude Code from this repo. It follows [`docs/podcast/demo-video-runbook.md`](../../docs/podcast/demo-video-runbook.md) with you, from the message brief to the MP4s. The control panel's 🎬 demo video section shows the same runbook and runs the deterministic stages. This page is the module reference, covering the renderer, the prep/checks stage, the recorder, and the skill + runbook + tab.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart LR
   - runs every take in real Chrome at 1920×1080, one browser context per page;
   - writes `rec/<lang>/<page>.webm` and the marks file, for each language the selected cuts use. Old measured states are dropped, and `prep` measures them again.
 
-  How to write a driver for a new app: [`docs/demo-video-driver-playbook.md`](../../docs/demo-video-driver-playbook.md).
+  How to write a driver for a new app: [`docs/podcast/demo-video-driver-playbook.md`](../../docs/podcast/demo-video-driver-playbook.md).
 - **`prep`:**
   - transcodes each clip's raw `source` recording to CFR H.264 (when the clip is missing or older);
   - measures every `legend.measure` state timeline into the marks file (`_states`);

@@ -1,4 +1,4 @@
-"""The Podcast tab's runbook card renders docs/podcast-runbook.md from disk (issue #348)."""
+"""The Podcast tab's runbook card renders docs/podcast/podcast-runbook.md from disk (issue #348)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class RunbookCardTests(unittest.TestCase):
         tab_podcast.RUNBOOK = self._original
 
     def test_runbook_doc_exists_in_the_repo(self) -> None:
-        self.assertEqual(tab_podcast.RUNBOOK, REPO_ROOT / "docs" / "podcast-runbook.md")
+        self.assertEqual(tab_podcast.RUNBOOK, REPO_ROOT / "docs" / "podcast" / "podcast-runbook.md")
         self.assertTrue(tab_podcast.RUNBOOK.is_file())
 
     def test_card_is_collapsed_and_renders_the_file_read_at_render_time(self) -> None:

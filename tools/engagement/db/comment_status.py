@@ -4,7 +4,7 @@ A row of the ``comments`` table starts ``pending`` and the owner (or a cascade) 
 ``approved``, ``rejected`` or ``ignored``; ``sent`` marks a reply that went out. This module is
 the only place that names those states and maps a stored string to one, so the writers, the
 cascades, the review app and the UI check never spell or compare the raw string.
-``docs/engagement-comment-status.md`` has the state table.
+``docs/publishing/engagement-comment-status.md`` has the state table.
 
 The string values are the ones ``schema.sql`` documents for the ``status`` column, so they never
 change.

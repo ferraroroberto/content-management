@@ -56,6 +56,6 @@ The restart command refuses while a run started from the panel is active ([exit 
 - [layout.md](layout.md): what each folder holds and where code goes.
 - [architecture.mmd](architecture.mmd): how the pipelines and outside services connect.
 - [README](../README.md#per-folder-readmes): one README per tool, with its commands and gotchas.
-- [data-schema.md](data-schema.md) and [data-source-selection.md](data-source-selection.md): the tables and where each number is read from.
-- [self-healing-scheduler.md](self-healing-scheduler.md): what happens when a platform changes its page.
+- [data-schema.md](pipeline/data-schema.md) and [data-source-selection.md](pipeline/data-source-selection.md): the tables and where each number is read from.
+- [self-healing-scheduler.md](pipeline/self-healing-scheduler.md): what happens when a platform changes its page.
 - [README, Verification](../README.md#-verification): the Gate to pass before shipping.

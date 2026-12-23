@@ -39,7 +39,7 @@ class RunbookCardTests(unittest.TestCase):
         tab_demo_video.RUNBOOK = self._original
 
     def test_runbook_doc_exists_in_the_repo(self) -> None:
-        self.assertEqual(tab_demo_video.RUNBOOK, REPO_ROOT / "docs" / "demo-video-runbook.md")
+        self.assertEqual(tab_demo_video.RUNBOOK, REPO_ROOT / "docs" / "podcast" / "demo-video-runbook.md")
         self.assertTrue(tab_demo_video.RUNBOOK.is_file())
 
     def test_card_is_collapsed_and_renders_the_file_read_at_render_time(self) -> None:

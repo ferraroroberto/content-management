@@ -6,6 +6,6 @@
     {"key": ".fleet.toml", "counts": {"avoided-word": 8}},
     {"key": "CLAUDE.md", "counts": {"avoided-word": 1}},
     {"key": "README.md", "counts": {"avoided-word": 2}},
-    {"key": "docs/verification-gates.md", "counts": {"avoided-word": 1}}
+    {"key": "docs/pipeline/verification-gates.md", "counts": {"avoided-word": 1}}
   ]
 }

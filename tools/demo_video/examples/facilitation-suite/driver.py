@@ -1,6 +1,6 @@
 """Example demo driver: a disposable facilitation-suite with its synthetic demo session.
 
-The worked example for docs/demo-video-driver-playbook.md. A driver is a
+The worked example for docs/podcast/demo-video-driver-playbook.md. A driver is a
 throwaway file that lives in the demo folder next to demo.json; this one is
 kept in the repo only as the reference. It never touches the live app: it
 starts its own server on a free port with temp config, ledger and data, from

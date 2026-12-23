@@ -7,7 +7,7 @@ description: Drives one podcast episode from recorded tracks to a clip-by-clip r
 
 **Goal:** take one episode from its two recorded tracks to a package the owner has reviewed clip by clip: transcript, 15 clips in 1:1 and 9:16 with captions and copy, covers, the episode `.docx` and the website page. Use the pipeline's own commands for everything they cover. Judgment is only for what the owner would judge, and it is the owner's call wherever this skill says **[human]**.
 
-The full procedure, with times, costs and troubleshooting, is [`docs/podcast-runbook.md`](../../../docs/podcast-runbook.md). Read it once before the first step. This skill is that runbook, driven.
+The full procedure, with times, costs and troubleshooting, is [`docs/podcast/podcast-runbook.md`](../../../docs/podcast/podcast-runbook.md). Read it once before the first step. This skill is that runbook, driven.
 
 Every step is tagged **[code]** (a deterministic command), **[LLM: role]** (a hub call made by the pipeline, the model is `podcast.models.<role>`), **[agent]** (your own reading and judgment) or **[human]** (the owner decides or acts; ask and wait).
 

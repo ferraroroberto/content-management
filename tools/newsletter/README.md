@@ -301,7 +301,7 @@ never inventing people.
 - `triage/gmail.py` — read-only Gmail label ingestion + link extraction / redirect decoding (adapter over the vendored `src/google_oauth/`).
 - `triage/google_connection.py` — which Gmail token the triage reads with, and the state the control panel's ⚙️ settings section shows.
 - `triage/history.py` — 54-week ground-truth dataset (Notion positives ⋈ Gmail offered links) + `stats.md`.
-- `results/newsletter/triage/criteria.json` — machine-readable selection criteria (twin of `docs/newsletter-triage-criteria.md`), rebuilt by `python -m tools.newsletter.triage.criteria`. Gitignored — a build artifact merging the hand-written `RULES` in `triage/criteria.py` with data priors that carry real sender addresses.
+- `results/newsletter/triage/criteria.json` — machine-readable selection criteria (twin of `docs/publishing/newsletter-triage-criteria.md`), rebuilt by `python -m tools.newsletter.triage.criteria`. Gitignored — a build artifact merging the hand-written `RULES` in `triage/criteria.py` with data priors that carry real sender addresses.
 - `results/newsletter/triage/overrides.json` — owner-maintained sender decisions (tier `never|rarely|usually|always|review`, e.g. paywalled publications); applied before the data priors, updated by the feedback loop. Gitignored for the same reason as `results/newsletter/triage/lessons.json` — regenerated/appended locally, carries real sender addresses.
 
 ## Triage — Gmail history + criteria
@@ -330,7 +330,7 @@ The ground-truth build lives under `tools/newsletter/triage/`:
   unmatched list).
 - `criteria.json` — the machine-readable criteria the Step-2 ranker consumes;
   the human-readable rationale lives in
-  [`docs/newsletter-triage-criteria.md`](../docs/newsletter-triage-criteria.md).
+  [`docs/publishing/newsletter-triage-criteria.md`](../docs/publishing/newsletter-triage-criteria.md).
 
 | Command | What it does |
 |---|---|

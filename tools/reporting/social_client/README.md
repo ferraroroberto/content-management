@@ -51,7 +51,7 @@ or — Substack only — `"native"`) that the client dispatches on: `"rapidapi"`
 makes the HTTP call directly, `"playwright"` delegates to the matching
 `planning.<platform>` scraper, `"native"` delegates to
 `reporting.scrape_client.<platform>_native.fetch_<data_type>`. See
-[`docs/data-source-selection.md`](../../docs/data-source-selection.md)
+[`docs/pipeline/data-source-selection.md`](../../docs/pipeline/data-source-selection.md)
 for the full trade-offs and how to flip a platform.
 
 ## Usage
