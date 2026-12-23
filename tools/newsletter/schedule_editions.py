@@ -13,7 +13,7 @@ so this module does it. It reads the whole newsletter DB once, derives the
 buffer state, and creates however many rows are missing.
 
 The sequence generator (:func:`plan_editions`) is deliberately pure: no Notion,
-no config, no clock. It is what ``tests/test_schedule_editions.py`` pins.
+no config, no clock. It is what ``tests/unit/newsletter/test_schedule_editions.py`` pins.
 """
 
 from __future__ import annotations

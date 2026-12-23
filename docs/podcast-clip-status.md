@@ -38,4 +38,4 @@ A new reader calls the module. It does not compare a status string.
 
 ## Tests
 
-`tests/podcasting/test_podcast_clip_status.py` holds the stored-value table and the two proofs that `changes` cannot be set without feedback and that a status outside the set is never written.
+`tests/unit/podcast/test_podcast_clip_status.py` holds the stored-value table and the two proofs that `changes` cannot be set without feedback and that a status outside the set is never written.
