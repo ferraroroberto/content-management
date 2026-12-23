@@ -101,7 +101,7 @@ Seven surfaces, one repo:
   episode with the owner, review included, and stops at a manual publishing
   checklist; it can re-run an episode edited by hand in a separate trial
   folder. Start to finish, one episode:
-  [`docs/podcast-runbook.md`](docs/podcast-runbook.md); module reference:
+  [`docs/podcast/podcast-runbook.md`](docs/podcast/podcast-runbook.md); module reference:
   [`tools/podcast/README.md`](tools/podcast/README.md). The recorder (`tools/recorder/`,
   `recorder_server.py`) holds the interview's peer-to-peer video call and
   records each side in the browser, uploading into the episode folder,
@@ -116,7 +116,7 @@ Seven surfaces, one repo:
   every render; it never publishes. The `/demo-video` skill drives one demo
   with the owner, from the message brief to the MP4s; the control panel's
   🎬 demo video section shows the runbook and runs the deterministic
-  stages. Start to finish: [`docs/demo-video-runbook.md`](docs/demo-video-runbook.md);
+  stages. Start to finish: [`docs/podcast/demo-video-runbook.md`](docs/podcast/demo-video-runbook.md);
   module reference: [`tools/demo_video/README.md`](tools/demo_video/README.md).
 
 The four content pipelines read from the same Notion editorial database;
@@ -244,13 +244,13 @@ gotchas, files.
 - **Check IP** —
   [`tools/check_ip/README.md`](tools/check_ip/README.md)
 - **Podcast** —
-  [`docs/podcast-runbook.md`](docs/podcast-runbook.md) ·
+  [`docs/podcast/podcast-runbook.md`](docs/podcast/podcast-runbook.md) ·
   [`tools/podcast/README.md`](tools/podcast/README.md) ·
   [`tools/recorder/README.md`](tools/recorder/README.md)
 - **Demo videos** —
-  [`docs/demo-video-runbook.md`](docs/demo-video-runbook.md) ·
+  [`docs/podcast/demo-video-runbook.md`](docs/podcast/demo-video-runbook.md) ·
   [`tools/demo_video/README.md`](tools/demo_video/README.md) ·
-  [`docs/demo-video-driver-playbook.md`](docs/demo-video-driver-playbook.md)
+  [`docs/podcast/demo-video-driver-playbook.md`](docs/podcast/demo-video-driver-playbook.md)
 - **Shared** — [`config/README.md`](config/README.md)
 
 ## The launchers
@@ -414,7 +414,7 @@ live DOM, applies a selector-only fix, re-validates with a dry-run, and — when
 confident — files an issue, opens a PR, and merges end-to-end. Login / data
 errors instead ping Telegram and stop for a human. The run also writes a
 machine-readable `results/planning/latest-result.json`, written as `running` at the start of the run and before each stage so a run that is killed mid-stage shows in the tab as interrupted instead of the previous clean run, with the stages it never started and the command that redoes them. The daily reporting run also alerts on it. See
-[`docs/self-healing-scheduler.md`](docs/self-healing-scheduler.md) for the full
+[`docs/pipeline/self-healing-scheduler.md`](docs/pipeline/self-healing-scheduler.md) for the full
 loop, failure classification, and guardrails.
 
 Each scheduled row ends in one of seven declared outcomes (`LIVE`, `DRY`, `SKIP`,
@@ -423,7 +423,7 @@ Each scheduled row ends in one of seven declared outcomes (`LIVE`, `DRY`, `SKIP`
 read it from there. A Twitter row that fails after the final Schedule click is
 checked against X's scheduled list; `UNCONFIRMED` means that list could not be read,
 so check X before the next run. See
-[`docs/planning-row-outcome.md`](docs/planning-row-outcome.md).
+[`docs/publishing/planning-row-outcome.md`](docs/publishing/planning-row-outcome.md).
 
 ## Reporting pipeline — overview
 
@@ -452,7 +452,7 @@ flowchart LR
   carries a `"source"` key picking which collector runs — `"rapidapi"`
   (paid HTTP fetcher), `"playwright"` (free logged-in-Chrome scraper), or
   `"native"` (the platform's own HTTP API with cookie auth — Substack only).
-  See [`docs/data-source-selection.md`](docs/data-source-selection.md)
+  See [`docs/pipeline/data-source-selection.md`](docs/pipeline/data-source-selection.md)
   for how to flip per platform and roll back.
 - **Fails loudly when it drops data.** The run sends **one** Telegram alert and
   exits non-zero if any of these hold: a step raised; a configured endpoint
@@ -490,7 +490,7 @@ Each reporting endpoint in `config/config.json` picks its data source
 (RapidAPI, Playwright or — Substack-only — a native HTTP API) via a
 per-endpoint `"source"` key; flipping, trade-offs, rollback and cancelling
 the RapidAPI subscription are covered in
-[`docs/data-source-selection.md`](docs/data-source-selection.md).
+[`docs/pipeline/data-source-selection.md`](docs/pipeline/data-source-selection.md).
 
 ### Weekly planning run
 
@@ -506,7 +506,7 @@ the RapidAPI subscription are covered in
 The Supabase (PostgreSQL) schema — raw per-platform tables, the consolidated
 daily `profile` / `posts` aggregates, and the Notion sync tables (columns,
 type mapping, the 15+ synced databases) — is documented in
-[`docs/data-schema.md`](docs/data-schema.md) rather than here, so this
+[`docs/pipeline/data-schema.md`](docs/pipeline/data-schema.md) rather than here, so this
 orientation map stays short. See that file for column-level detail.
 
 ## 🐛 Debug Commands
@@ -557,7 +557,7 @@ Each ratchet compares the repo against its own committed baseline and fails on
 anything new; a detector that could not run is **NOT CONFIRMED** (a failure,
 never a pass or a skip). The security ratchet needs `semgrep` and `pip-audit`
 on `PATH`. Detail on what each stage checks, its baseline file, and how to
-shrink it after a fix: [`docs/verification-gates.md`](docs/verification-gates.md).
+shrink it after a fix: [`docs/pipeline/verification-gates.md`](docs/pipeline/verification-gates.md).
 
 ## 📝 License and contact
 

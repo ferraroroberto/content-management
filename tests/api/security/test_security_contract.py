@@ -1,6 +1,6 @@
 """Remote-control security contract: this app's redirect, replay and ticket behaviour.
 
-The checks live in fleet_ratchets.security_contract; the contract is docs/security-ratchet.md
+The checks live in fleet_ratchets.security_contract; the contract is docs/ratchets/safety/security-ratchet.md
 ("Safe remote control"). The redirect control drives the one outbound path that fetches a
 configured URL, the hub model list. Replay and ticket carry a reasoned exemption below.
 """

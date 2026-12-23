@@ -287,7 +287,7 @@ class Take(_Model):
 
 
 class Recording(_Model):
-    driver: str  # a throwaway driver file in the demo folder (see docs/demo-video-driver-playbook.md)
+    driver: str  # a throwaway driver file in the demo folder (see docs/podcast/demo-video-driver-playbook.md)
     driver_args: dict[str, Any] = Field(default_factory=dict)
     senders: Text = "@people"  # who posts the chat messages
     sender_step: int = 7  # the n-th message overall comes from senders[(n × step) % len]

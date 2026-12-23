@@ -35,7 +35,7 @@ from tools.podcast.revise import list_versions
 from tools.podcast.transcribe import fmt_ts
 
 PIPELINE_NAME = "podcast"
-RUNBOOK = Path(__file__).resolve().parents[2] / "docs" / "podcast-runbook.md"
+RUNBOOK = Path(__file__).resolve().parents[2] / "docs" / "podcast" / "podcast-runbook.md"
 RUNBOOK_LABEL = "📖 How the podcast pipeline works"
 STAGES = ["sync", "transcribe", "clean", "select", "copy", "edit", "render", "revise", "episode", "covers", "package",
           "score"]
@@ -44,7 +44,7 @@ STATUS_ICON = {"pending": "⏳ pending", "approved": "✅ approved", "changes": 
 
 def render_runbook() -> None:
     """The start-to-finish runbook, read from disk on every render so the card
-    never drifts from ``docs/podcast-runbook.md``."""
+    never drifts from ``docs/podcast/podcast-runbook.md``."""
     with st.expander(RUNBOOK_LABEL, expanded=False):
         try:
             st.markdown(RUNBOOK.read_text(encoding="utf-8"))

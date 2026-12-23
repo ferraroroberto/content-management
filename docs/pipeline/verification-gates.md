@@ -1,7 +1,7 @@
 # Verification gates
 
 No CI pipeline — run the gate locally before shipping. `README.md`'s
-[Verification](../README.md#-verification) section has the one command,
+[Verification](../../README.md#-verification) section has the one command,
 `fleet_ratchets.run_ratchets --tests <test command>`; this page is the per-stage
 detail (what each checks, its baseline file, and how to shrink it).
 
@@ -52,7 +52,7 @@ could not run as **NOT CONFIRMED** (a failure, never a pass or a skip).
 
 After removing baselined debt, shrink the baseline in the same PR with
 `fleet_ratchets.static_ratchet --update-baseline`. See the
-scaffold's `docs/static-ratchet.md` for the exit codes and keys.
+scaffold's `docs/ratchets/code/static-ratchet.md` for the exit codes and keys.
 
 ## 2. Comment ratchet (`fleet_ratchets.comment_ratchet`)
 
@@ -66,7 +66,7 @@ After rewording a reference away, shrink the baseline in the same PR with
 the curated history phrases (`used to be`, `formerly`, `had drifted`, ...) in comments
 and docstrings; `docstrings = true` also counts `#NNN` references inside module, class and
 function docstrings (baseline keys end `::docstring`). See the
-scaffold's `docs/comment-ratchet.md` for the exit codes and keys.
+scaffold's `docs/ratchets/code/comment-ratchet.md` for the exit codes and keys.
 
 ## 3. Docs ratchet (`fleet_ratchets.docs_ratchet`)
 
@@ -79,7 +79,7 @@ doc it could not read as **NOT CONFIRMED**.
 
 After rewording a marker away, shrink the baseline in the same PR with
 `fleet_ratchets.docs_ratchet --update-baseline`. See the scaffold's
-`docs/docs-ratchet.md` for the exit codes and keys.
+`docs/ratchets/writing/docs-ratchet.md` for the exit codes and keys.
 
 ## 4. Structure ratchet (`fleet_ratchets.structure_ratchet`)
 
@@ -92,7 +92,7 @@ CONFIRMED**.
 After splitting a baselined file or function, shrink the baseline in the
 same PR with `fleet_ratchets.structure_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the
-scaffold's `docs/structure-ratchet.md` for the exit codes and keys.
+scaffold's `docs/ratchets/code/structure-ratchet.md` for the exit codes and keys.
 
 ## 5. Instruction ratchet (`fleet_ratchets.instruction_ratchet`)
 
@@ -109,7 +109,7 @@ The 120-line `CLAUDE.md` cap is for app repos and is not set here.
 
 After rewording a hit away, shrink the baseline in the same PR with
 `fleet_ratchets.instruction_ratchet --update-baseline`; only `--allow-additions`
-adds an entry. See the scaffold's `docs/instruction-ratchet.md` for the
+adds an entry. See the scaffold's `docs/ratchets/writing/instruction-ratchet.md` for the
 rules, exit codes and keys.
 
 ## 6. Doc-references ratchet (`fleet_ratchets.doc_refs_ratchet`)
@@ -125,7 +125,7 @@ purpose goes in `allow_refs` in the `[doc_refs_ratchet]` table of
 `.fleet.toml`. After fixing a baselined reference, shrink the baseline in
 the same PR with `fleet_ratchets.doc_refs_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the scaffold's
-`docs/doc-refs-ratchet.md` for the exit codes and keys.
+`docs/ratchets/writing/doc-refs-ratchet.md` for the exit codes and keys.
 
 ## 7. Dead-code ratchet (`fleet_ratchets.dead_code_ratchet`)
 
@@ -144,7 +144,7 @@ Delete the definition or call it; a real entry point the rules miss goes in
 `.fleet.toml`. After deleting a baselined definition, shrink the baseline in
 the same PR with `fleet_ratchets.dead_code_ratchet --update-baseline`; only
 `--allow-additions` adds an entry. See the scaffold's
-`docs/dead-code-ratchet.md` for the exit codes and keys.
+`docs/ratchets/code/dead-code-ratchet.md` for the exit codes and keys.
 
 ## 8. Conventions ratchet (`fleet_ratchets.conventions_ratchet`)
 
@@ -174,7 +174,7 @@ recorder's `/static` mount keeps going through `CachingStaticFiles`.
 Follow the convention; a call that must break it keeps a reasoned
 `# <rule>-exempt: <reason>` marker on one of its lines. Only
 `fleet_ratchets.conventions_ratchet --update-baseline --allow-additions` adds an
-entry. See the scaffold's `docs/conventions-ratchet.md` for the exit codes
+entry. See the scaffold's `docs/ratchets/code/conventions-ratchet.md` for the exit codes
 and keys.
 
 ## 9. Runtime write ratchet (`fleet_ratchets.runtime_write_ratchet`)
@@ -196,7 +196,7 @@ is kept equal to the config by a test); mark any other
 deliberate write `# runtime-write-exempt: <reason>` with the outside contract that
 fixes its path, then shrink the baseline in the same PR with
 `fleet_ratchets.runtime_write_ratchet --update-baseline`; only `--allow-additions`
-adds. See the scaffold's `docs/runtime-write-ratchet.md` for the exit codes and
+adds. See the scaffold's `docs/ratchets/safety/runtime-write-ratchet.md` for the exit codes and
 keys.
 
 ## 10. Usage track ratchet (`fleet_ratchets.usage_track_ratchet`)
@@ -216,7 +216,7 @@ no page script calls `initUsageLog(`, or no tracked Python file calls
 Give a new control its `data-track` id; a control that must stay untracked keeps
 a reasoned `<rule>-exempt: <reason>` marker. Only
 `fleet_ratchets.usage_track_ratchet --update-baseline --allow-additions` adds an
-entry. See the scaffold's `docs/usage-track-ratchet.md` for the rules, exit codes
+entry. See the scaffold's `docs/ratchets/web/usage-track-ratchet.md` for the rules, exit codes
 and keys.
 
 ## 11. Request budget ratchet (`fleet_ratchets.request_budget_ratchet`)
@@ -245,12 +245,12 @@ such loops. A single hit that must stay carries a reasoned
 `request-budget-exempt: <reason>` marker (the store's one cold folder read does). Only
 `fleet_ratchets.request_budget_ratchet --update-baseline --allow-additions` adds a baseline
 entry, and it is a reviewed decision.
-See the scaffold's `docs/request-budget-ratchet.md` for the exit codes and keys and its
+See the scaffold's `docs/ratchets/web/request-budget-ratchet.md` for the exit codes and keys and its
 polling-budget page for the reasons behind the rules.
 
 ## 12. Personal-data ratchet (`fleet_ratchets.personal_data_ratchet`)
 
-Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/personal-data-ratchet.md` for the rules and keys.
+Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/ratchets/safety/personal-data-ratchet.md` for the rules and keys.
 
 ## 13. Glossary ratchet (`fleet_ratchets.glossary_ratchet`)
 
@@ -258,8 +258,8 @@ Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.
 
 ## 14. Start here ratchet (`fleet_ratchets.start_here_ratchet`)
 
-Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](start-here-ratchet.md) for the rules and keys.
+Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](../ratchets/writing/start-here-ratchet.md) for the rules and keys.
 
 ## 15. Security ratchet (`fleet_ratchets.security_ratchet`)
 
-Runs ruff's bandit codes, Semgrep (the registry packs plus `the package's security_rules.yaml`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep and pip-audit are isolated tools on `PATH`, not packages of this venv. Exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. It also fails when `tests/security/test_security_contract.py` is missing, holds a `FILL:` line, or leaves one of redirect, replay and ticket neither checked nor marked `security-contract-exempt` with a reason (`require_contract = true`). See [security-ratchet.md](security-ratchet.md) for the tools and keys.
+Runs ruff's bandit codes, Semgrep (the registry packs plus `the package's security_rules.yaml`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep and pip-audit are isolated tools on `PATH`, not packages of this venv. Exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. It also fails when `tests/api/security/test_security_contract.py` is missing, holds a `FILL:` line, or leaves one of redirect, replay and ticket neither checked nor marked `security-contract-exempt` with a reason (`require_contract = true`). See [security-ratchet.md](../ratchets/safety/security-ratchet.md) for the tools and keys.

@@ -3,7 +3,7 @@
 A row of ``triage_runs`` starts ``running`` and ends ``done`` or ``failed``; nothing moves
 a finished run back. This module is the only place that names those states, maps a stored
 string to one and says which moves are legal, so the store, the runner and the review tab
-never compare the raw string. ``docs/triage-run-status.md`` has the state table.
+never compare the raw string. ``docs/publishing/triage-run-status.md`` has the state table.
 
 The string values are the ones the ``status`` column holds (``schema.sql``), so they never
 change.

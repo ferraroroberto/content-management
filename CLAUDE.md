@@ -36,23 +36,23 @@ Guidance, not a guarantee: no check in this repo reads issue or PR text.
 
 ## Gate ratchets
 
-`fleet_ratchets.run_ratchets` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
+`fleet_ratchets.run_ratchets` runs each vendored `scripts/<name>_ratchet.py` whose `.fleet.toml` table enables it; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`, and `docs/pipeline/verification-gates.md` lists the stages in run order. Reword or fix a hit rather than baselining it.
 
-- `[static_ratchet]`: `docs/static-ratchet.md`.
-- `[comment_ratchet]`: `docs/comment-ratchet.md`.
-- `[docs_ratchet]`: `docs/docs-ratchet.md`.
-- `[structure_ratchet]`: `docs/structure-ratchet.md`. The baselined giants cannot grow, so new code goes in an existing tool package and a new test in its domain's subfolder of `tests/`; a new tool is a package under `tools/` (`docs/layout.md`).
-- `[instruction_ratchet]`: `docs/instruction-ratchet.md`.
-- `[doc_refs_ratchet]`: `docs/doc-refs-ratchet.md`.
-- `[dead_code_ratchet]`: `docs/dead-code-ratchet.md`.
-- `[conventions_ratchet]`: `docs/conventions-ratchet.md`. A hub call uses `common/hub_client.py`; only the state rules carry baselined hits.
-- `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`. Runtime output goes under `data/` or the runtime root.
-- `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
-- `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`.
-- `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.
-- `[glossary_ratchet]`: `docs/glossary-ratchet.md`.
-- `[start_here_ratchet]`: `docs/start-here-ratchet.md`.
-- `[security_ratchet]`: `docs/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
+- `[static_ratchet]`: `docs/ratchets/code/static-ratchet.md`.
+- `[comment_ratchet]`: `docs/ratchets/code/comment-ratchet.md`.
+- `[docs_ratchet]`: `docs/ratchets/writing/docs-ratchet.md`.
+- `[structure_ratchet]`: `docs/ratchets/code/structure-ratchet.md`. The baselined giants cannot grow, so new code goes in an existing tool package and a new test in its domain's subfolder of `tests/`; a new tool is a package under `tools/` (`docs/layout.md`).
+- `[instruction_ratchet]`: `docs/ratchets/writing/instruction-ratchet.md`.
+- `[doc_refs_ratchet]`: `docs/ratchets/writing/doc-refs-ratchet.md`.
+- `[dead_code_ratchet]`: `docs/ratchets/code/dead-code-ratchet.md`.
+- `[conventions_ratchet]`: `docs/ratchets/code/conventions-ratchet.md`. A hub call uses `common/hub_client.py`; only the state rules carry baselined hits.
+- `[runtime_write_ratchet]`: `docs/ratchets/safety/runtime-write-ratchet.md`. Runtime output goes under `data/` or the runtime root.
+- `[usage_track_ratchet]`: `docs/ratchets/web/usage-track-ratchet.md`.
+- `[request_budget_ratchet]`: `docs/ratchets/web/request-budget-ratchet.md`.
+- `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
+- `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
+- `[start_here_ratchet]`: `docs/ratchets/writing/start-here-ratchet.md`.
+- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
 ## Restart the control panel
 
 After a merge that the running panel should serve, run this from the primary checkout:

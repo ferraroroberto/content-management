@@ -7,7 +7,7 @@ per-platform DOM tricks that took the longest to find so a future reader
 (or LLM) re-fixing a broken scraper has somewhere to start.
 
 For the *user-facing* "how do I switch" docs see
-[`data-source-selection.md`](data-source-selection.md). This document is
+[`data-source-selection.md`](../pipeline/data-source-selection.md). This document is
 the *implementation* memory.
 
 ## Architecture in one paragraph

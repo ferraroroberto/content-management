@@ -5,7 +5,7 @@ Two halves, merged:
 * **RULES** (hand-written below, versioned with the code) — the caps, topic
   signatures, exclusions, news policy, timing and the owner-stated rules. Each
   carries the number measured on the 54-week history so the rationale travels
-  with the rule (see ``docs/newsletter-triage-criteria.md``).
+  with the rule (see ``docs/publishing/newsletter-triage-criteria.md``).
 * **priors** (derived at build time from ``results/newsletter/triage/history/
   stats.json``) — per-sender and per-domain hit-rates, topic mix and star rates.
 
