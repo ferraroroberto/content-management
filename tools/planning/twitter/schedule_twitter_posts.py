@@ -101,6 +101,7 @@ def resolve_payload(notion, cfg: dict, row: ScheduleRow) -> PostPayload:
 def return_to_home(page: Page, feed_url: str) -> None:
     """Hard-refresh between days so the composer is in a clean state."""
     try:
+        # security-exempt: the address comes from the platform's own config
         page.goto(feed_url, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(PANEL_LOAD_MS)
         dismiss_blocking_modals(page)

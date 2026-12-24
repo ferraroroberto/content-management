@@ -38,6 +38,7 @@ from tools.newsletter.cache import (  # noqa: E402
 )
 from tools.newsletter.triage import db  # noqa: E402
 from tools.newsletter.triage.state import load_state, save_state  # noqa: E402
+from src.safe_outbound import check_url
 
 logger = logging.getLogger("newsletter_triage.handoff")
 
@@ -130,6 +131,7 @@ def open_in_chrome(urls: Sequence[str], *, debug_port: Optional[int] = None, dry
             try:
                 # "commit" = the navigation started; the page keeps loading in its tab while we move on
                 # (domcontentloaded waited up to 30 s on ad-heavy sites — 24 tabs took 12 min).
+                check_url(u)
                 page.goto(u, wait_until="commit", timeout=15_000)
             except Exception as err:  # noqa: BLE001 — a slow page is still an open tab; archive handles it
                 logger.warning("⚠️ %s — %s (tab left open)", u[:80], str(err)[:80])

@@ -265,6 +265,7 @@ def _scrape_permalink(page, permalink: str, *, timeout_ms: int = 8000) -> tuple[
     reason = None
     for attempt in range(2):
         try:
+            # security-exempt: the permalink of a post read from the platform's own feed
             page.goto(permalink, timeout=30000, wait_until="domcontentloaded")
         except Exception as err:
             raise _PermalinkNavigationError(str(err)) from err

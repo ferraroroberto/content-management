@@ -123,6 +123,7 @@ def probe(platform: str, url: Optional[str] = None, *, save_screenshot: bool = T
     if key not in _REGISTRY:
         raise KeyError(f"unknown platform {platform!r}; expected one of {sorted(_REGISTRY)}")
     module_path, cls_name, loader_name = _REGISTRY[key]
+    # security-exempt: the module path comes from the constant _REGISTRY
     module = importlib.import_module(module_path)
     session_cls = getattr(module, cls_name)
     cfg = getattr(module, loader_name)()

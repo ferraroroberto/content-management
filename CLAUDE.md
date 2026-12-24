@@ -52,7 +52,7 @@ Guidance, not a guarantee: no check in this repo reads issue or PR text.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - `[start_here_ratchet]`: `docs/ratchets/writing/start-here-ratchet.md`.
-- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
+- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.
 ## Restart the control panel
 
 After a merge that the running panel should serve, run this from the primary checkout:

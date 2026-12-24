@@ -253,6 +253,7 @@ def _try_attach_image(composer, page, image_path: Path) -> bool:
 
 def _resolve_published_note_url(page, profile_url: str) -> Optional[str]:
     """After posting, navigate to profile and read the topmost note's permalink."""
+    # security-exempt: the address comes from the platform's own config
     page.goto(profile_url, wait_until="domcontentloaded")
     # Top-most activity card. Prefer share-button data-href, fall back to a timestamp anchor.
     candidates = [

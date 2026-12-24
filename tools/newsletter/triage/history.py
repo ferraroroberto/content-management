@@ -112,6 +112,7 @@ def _reextract_from_cache(existing: Dict[str, gm.EmailRecord], raw_dir: Path, mi
         if not gz.exists():
             continue
         with gzip.open(gz, "rt", encoding="utf-8") as fp:
+            # security-exempt: the cache file was written by this program
             html = fp.read()
         rec.links = gm.links_from_html(html, min_anchor_chars=min_anchor)
 

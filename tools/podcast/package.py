@@ -25,6 +25,7 @@ from tools.podcast.hub import ask, ask_json
 from tools.podcast.metrics import StageRecord
 from tools.podcast.review_state import kept_clips, load_review
 from tools.podcast.transcribe import fmt_ts, load_turns
+from src.safe_files.safe_markup import safe_url
 
 logger = logging.getLogger("podcast.package")
 
@@ -208,7 +209,7 @@ def _link_first(text: str, name: str, href: str) -> str:
     i = text.find(name)
     if i < 0:
         return html.escape(text)
-    return (html.escape(text[:i]) + f'<a href="{html.escape(href)}" target="_blank">{html.escape(name)}</a>'
+    return (html.escape(text[:i]) + f'<a href="{safe_url(href)}" target="_blank" rel="noopener">{html.escape(name)}</a>'
             + html.escape(text[i + len(name):]))
 
 
@@ -234,7 +235,7 @@ def website_html(ep: Episode, copy: dict, transcript: list[dict]) -> str:
     block2.append(f"<h4{_PRE}><strong>Full transcript</strong></h4>")
     note = "Here is the entire conversation transcript, edited for clarity and conciseness."
     if ep.youtube_url:
-        note += f' Here\'s also the link to the conversation on <a href="{e(ep.youtube_url)}" target="_blank">YouTube</a>.'
+        note += f' Here\'s also the link to the conversation on <a href="{e(ep.youtube_url)}" target="_blank" rel="noopener">YouTube</a>.'
     block2.append(_p(note))
     for p in transcript:
         if p["speaker"]:
@@ -244,7 +245,7 @@ def website_html(ep: Episode, copy: dict, transcript: list[dict]) -> str:
     links = ep.extra.get("links") or [{"label": "LinkedIn", "url": "#guest-linkedin"}]
     block2.append(f"<h4{_PRE}><strong>Where to find {e(ep.guest_first)} and "
                   f"{e(ep.guest_pronoun_possessive)} work</strong></h4>")
-    anchors = (f'<a href="{e(link["url"])}" target="_blank">{e(link["label"])}</a>' for link in links)
+    anchors = (f'<a href="{e(link["url"])}" target="_blank" rel="noopener">{e(link["label"])}</a>' for link in links)
     block2.append(f'<ul data-rte-list="default">{"".join(f"<li>{_p(a)}</li>" for a in anchors)}</ul>')
 
     one, two = "\n".join(block1), "\n".join(block2)

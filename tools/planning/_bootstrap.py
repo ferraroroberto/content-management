@@ -65,6 +65,7 @@ def run_bootstrap(
         )
         context.add_init_script(STEALTH_INIT_SCRIPT)
         page = context.pages[0] if context.pages else context.new_page()
+        # security-exempt: the sign-in address of the platform's own config
         page.goto(login_url, wait_until="domcontentloaded")
         # Intentional print (the bootstrap pause is the one place this is OK).
         print(login_prompt)
