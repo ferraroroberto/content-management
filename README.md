@@ -555,7 +555,7 @@ The runner runs every ratchet `.fleet.toml` enables, then the tests between a
 runtime write snapshot and probe, and ends with one summary line per stage.
 Each ratchet compares the repo against its own committed baseline and fails on
 anything new; a detector that could not run is **NOT CONFIRMED** (a failure,
-never a pass or a skip). The security ratchet needs `semgrep` and `pip-audit`
+never a pass or a skip). The security ratchet needs `semgrep`, `pip-audit` and `gitleaks`
 on `PATH`. Detail on what each stage checks, its baseline file, and how to
 shrink it after a fix: [`docs/pipeline/verification-gates.md`](docs/pipeline/verification-gates.md).
 
