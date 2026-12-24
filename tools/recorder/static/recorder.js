@@ -203,7 +203,7 @@ async function openStream() {
 // The level strip on the Stop button while a take records. It reads the audio of
 // the stream openStream() holds (no second getUserMedia) and owns one AudioContext
 // per mount; a reopened stream gets a fresh mount, since a level source connects once.
-const waveModule = import("/static/_vendored/rec-wave/rec-wave.js").catch((err) => {
+const waveModule = import("/static/_vendored/controls/rec-wave/rec-wave.js").catch((err) => {
   console.info("[recorder] level strip unavailable", err);
   return null;
 });
@@ -511,7 +511,7 @@ async function adoptOrphans() {
 }
 
 // ── Glyphs ────────────────────────────────────────────────────────────────
-const iconsModule = import("/static/_vendored/icons/icons.js").catch((err) => {
+const iconsModule = import("/static/_vendored/shell/icons/icons.js").catch((err) => {
   console.info("[recorder] icons unavailable", err);
   return { icon: () => "" };
 });
@@ -577,7 +577,7 @@ async function render() {
 async function showBuild() {
   try {
     const [{ buildReadoutText }, body] = await Promise.all([
-      import("/static/_vendored/page-foot/page-foot.js"), call("/version")]);
+      import("/static/_vendored/shell/page-foot/page-foot.js"), call("/version")]);
     $("buildReadout").textContent = buildReadoutText(body.git_sha || "unknown", body.built_at || "");
   } catch (err) {
     console.info("[recorder] build footer unavailable", err);
@@ -619,7 +619,7 @@ async function main() {
   setControls();
   kick();
   // Uploads also start from every recorded chunk, so a hidden tab loses nothing by pausing this.
-  const { startPoll } = await import("/static/_vendored/poll/poll.js");
+  const { startPoll } = await import("/static/_vendored/data/poll/poll.js");
   startPoll(async () => { await render().catch(() => {}); kick(); }, REFRESH_MS);
 }
 

@@ -25,9 +25,9 @@ both pages are open. Each side picks camera and microphone, chooses 1080p
 (default) or 4K, and presses *Start recording*; *Stop* ends it. The page shows
 how much is uploaded. While a take records, the Stop button shows the fleet's
 live level strip and the elapsed time, read from the stream the page already
-holds (`static/_vendored/rec-wave/`, vendored verbatim from
+holds (`static/_vendored/controls/rec-wave/`, vendored verbatim from
 `project-scaffolding`; recording works without it). The page ends with the
-fleet's build footer (`static/_vendored/page-foot/`, also vendored verbatim),
+fleet's build footer (`static/_vendored/shell/page-foot/`, also vendored verbatim),
 filled from `GET /api/<token>/version`: the commit the running server was
 started from, so a stale process shows. Every `/static` URL on the page
 carries a `?v=` hash of the page's scripts and styles
@@ -132,7 +132,7 @@ may not connect.
 ## Usage log
 
 The page records which of its controls get used, with the fleet's usage log
-(`static/_vendored/usage-log/` and `src/usage_log.py`, both vendored verbatim
+(`static/_vendored/data/usage-log/` and `src/usage_log.py`, both vendored verbatim
 from `project-scaffolding`). It stores event kind, control id, a random
 per-visit id, device class and a timestamp, never an address, a name, a token
 or a file name. The database is `recorder/usage.sqlite3` under the fleet

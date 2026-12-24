@@ -237,7 +237,7 @@ imports its vendored sibling, `fleet_ratchets.request_budget_scan`.
 
 The recorder app adds the vendored `RequestTimingMiddleware` (`src/request_timing.py`),
 and its page refreshes through the vendored `poll` helper
-(`tools/recorder/static/_vendored/poll`), every 2 s and not while the tab is hidden. The
+(`tools/recorder/static/_vendored/data/poll`), every 2 s and not while the tab is hidden. The
 chunk store reads a recording's folder once and keeps the held chunk numbers in memory.
 A server loop that must run unviewed is declared in `.fleet.toml` under
 `[[request_budget.loops]]` with its interval and why; the declarations are the list of

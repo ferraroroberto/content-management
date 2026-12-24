@@ -155,7 +155,7 @@ class TokenRoutesUnchangedTests(unittest.TestCase):
         self.assertEqual(paths(self.mounted)[1:], paths(self.plain))
 
     def test_the_page_script_and_the_vendored_client_are_served(self) -> None:
-        self.assertEqual(self.mounted.get("/static/_vendored/usage-log/usage-log.js").status_code, 200)
+        self.assertEqual(self.mounted.get("/static/_vendored/data/usage-log/usage-log.js").status_code, 200)
         page = self.mounted.get(f"/r/{self.token['guest']}").text
         self.assertIn("initUsageLog", page)
 

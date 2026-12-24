@@ -55,7 +55,7 @@ class SeededViolationTurnsTheGateRedTests(unittest.TestCase):
         self.mount = self.repo / "mount.py"
         self.mount.write_text("app.include_router(usage_router(db))\n", encoding="utf-8")
         (self.repo / ".fleet.toml").write_text(
-            '[vendored]\nusage-log = { src = "x", dest = "site/_vendored/usage-log" }\n'
+            '[vendored]\nusage-log = { src = "x", dest = "site/_vendored/data/usage-log" }\n'
             'usage_log = { src = "x", dest = "src/usage_log.py" }\n'
             'usage_track_ratchet = { src = "x", dest = "scripts/usage_track_ratchet.py" }\n'
             'usage_track_scan = { src = "x", dest = "scripts/usage_track_scan.py" }\n'
