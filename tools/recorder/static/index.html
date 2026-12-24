@@ -23,12 +23,12 @@
     root.dataset.textsize = size === 'small' || size === 'large' ? size : 'default';
   })();
 </script>
-<link rel="stylesheet" href="/static/_vendored/color-scheme/color-scheme.css">
-<link rel="stylesheet" href="/static/_vendored/rec-wave/rec-wave.css">
-<link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css">
-<link rel="stylesheet" href="/static/_vendored/icon-button/icon-button.css">
-<link rel="stylesheet" href="/static/_vendored/segmented/segmented.css">
-<link rel="stylesheet" href="/static/_vendored/text-size/text-size.css">
+<link rel="stylesheet" href="/static/_vendored/shell/color-scheme/color-scheme.css">
+<link rel="stylesheet" href="/static/_vendored/controls/rec-wave/rec-wave.css">
+<link rel="stylesheet" href="/static/_vendored/shell/page-foot/page-foot.css">
+<link rel="stylesheet" href="/static/_vendored/controls/icon-button/icon-button.css">
+<link rel="stylesheet" href="/static/_vendored/controls/segmented/segmented.css">
+<link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css">
 <link rel="stylesheet" href="/static/recorder.css">
 </head>
 <body>
@@ -132,9 +132,9 @@
 </main>
 <script src="/static/recorder.js"></script>
 <script type="module">
-  import { initUsageLog } from "/static/_vendored/usage-log/usage-log.js";
+  import { initUsageLog } from "/static/_vendored/data/usage-log/usage-log.js";
   initUsageLog().trackView("recorder");
-  import { bindTextSize } from "/static/_vendored/text-size/text-size.js";
+  import { bindTextSize } from "/static/_vendored/shell/text-size/text-size.js";
   bindTextSize(document.getElementById("textSizeControl"), "podcast-recorder");
   document.getElementById("themeToggle").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";

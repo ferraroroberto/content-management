@@ -7,7 +7,7 @@
 
 'use strict';
 
-import { initDataStructure } from './_vendored/data-structure/data-structure.js';
+import { initDataStructure } from './_vendored/data/data-structure/data-structure.js';
 
 const SHEET_MAX = 720;
 const SHEET_MIN = 420;
@@ -145,7 +145,7 @@ new MutationObserver(fit).observe(document.body, { subtree: true, childList: tru
 
 /* The icon sprite has to be in this document for `<use>` to resolve. */
 async function addSprite() {
-  const res = await fetch('./_vendored/icons/icons-sprite.html');
+  const res = await fetch('./_vendored/shell/icons/icons-sprite.html');
   if (!res.ok) throw new Error('HTTP ' + res.status);
   document.body.insertAdjacentHTML('afterbegin', await res.text());
 }

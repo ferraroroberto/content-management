@@ -54,9 +54,9 @@ class StaticVersioningTests(unittest.TestCase):
         self.assertEqual(page.headers["cache-control"], "no-store")
         stamp = fleet_hash(self.static)
         self.assertTrue(stamp)
-        for url in ("/static/_vendored/rec-wave/rec-wave.css", "/static/_vendored/page-foot/page-foot.css",
+        for url in ("/static/_vendored/controls/rec-wave/rec-wave.css", "/static/_vendored/shell/page-foot/page-foot.css",
                     "/static/recorder.js", "/static/recorder.css",
-                    "/static/_vendored/usage-log/usage-log.js", "/static/_vendored/text-size/text-size.js"):
+                    "/static/_vendored/data/usage-log/usage-log.js", "/static/_vendored/shell/text-size/text-size.js"):
             self.assertIn(f"{url}?v={stamp}", page.text)
 
     def test_a_stamped_script_is_served_immutable_and_an_edit_changes_the_stamp(self) -> None:
@@ -78,11 +78,11 @@ class StaticVersioningTests(unittest.TestCase):
         client = self._client()
         body = client.get("/static/recorder.js").text
         stamp = fleet_hash(self.static)
-        self.assertIn(f'import("/static/_vendored/rec-wave/rec-wave.js?v={stamp}")', body)
-        self.assertIn(f'import("/static/_vendored/page-foot/page-foot.js?v={stamp}")', body)
+        self.assertIn(f'import("/static/_vendored/controls/rec-wave/rec-wave.js?v={stamp}")', body)
+        self.assertIn(f'import("/static/_vendored/shell/page-foot/page-foot.js?v={stamp}")', body)
 
     def test_a_stylesheet_is_immutable_too(self) -> None:
-        response = self._client().get("/static/_vendored/rec-wave/rec-wave.css")
+        response = self._client().get("/static/_vendored/controls/rec-wave/rec-wave.css")
         self.assertEqual(response.headers["cache-control"], IMMUTABLE)
 
     def test_stamping_twice_gives_the_same_body(self) -> None:
