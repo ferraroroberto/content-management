@@ -241,7 +241,7 @@ class CleanTests(unittest.TestCase):
                                               {"speaker": None, "text": "More."}])
         self.assertIn("&lt;script&gt;", out)
         self.assertNotIn("<script>x", out)
-        self.assertIn('<a href="#guest-linkedin" target="_blank">Guest Person</a> was great.', out)
+        self.assertIn('<a href="#guest-linkedin" target="_blank" rel="noopener">Guest Person</a> was great.', out)
         self.assertIn(">Habit: go to bed early</p>", out)
         self.assertEqual(out.count("<strong>Guest</strong>"), 1)  # one name paragraph per turn
         self.assertEqual(out.count("BLOCK 1 START"), 1)
@@ -252,7 +252,7 @@ class CleanTests(unittest.TestCase):
         ep.extra = {"links": [{"label": "Guest’s book", "url": "https://example.com/?a=1&b=2"}]}
         copy = {"website_title": "T", "website_intro": "Intro.", "insights": []}
         out = package.website_html(ep, copy, [])
-        self.assertIn('<a href="https://example.com/?a=1&amp;b=2" target="_blank">Guest’s book</a>', out)
+        self.assertIn('<a href="https://example.com/?a=1&amp;b=2" target="_blank" rel="noopener">Guest’s book</a>', out)
         self.assertNotIn("#guest-linkedin", out.split("Where to find")[1])
 
 

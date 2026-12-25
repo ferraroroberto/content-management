@@ -34,11 +34,9 @@ class GrowthTurnsTheGateRedTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         (self.repo / "scripts").mkdir()
-        shutil.copy(SCRIPT, self.repo / "scripts" / "structure_ratchet.py")
-        # every ratchet loads this sibling to find its baseline in .ratchets/
-        shutil.copy(SCRIPT.with_name("ratchet_baseline.py"), self.repo / "scripts" / "ratchet_baseline.py")
-        shutil.copy(SCRIPT.with_name("structure_layout.py"), self.repo / "scripts" / "structure_layout.py")
-        shutil.copy(SCRIPT.with_name("structure_band.py"), self.repo / "scripts" / "structure_band.py")
+        # a ratchet loads its siblings, and a release may add one: take them all
+        for module in _RATCHETS.glob("*.py"):
+            shutil.copy(module, self.repo / "scripts" / module.name)
         (self.repo / "tests").mkdir()
         (self.repo / "tests" / "test_x.py").write_text("def test_x() -> None:\n    pass\n", encoding="utf-8")
         self.giant = self.repo / "tool.py"
