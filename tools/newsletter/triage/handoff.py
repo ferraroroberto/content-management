@@ -31,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from config.console import force_utf8_stdio  # noqa: E402
 from config.loader import load_block, load_full_config  # noqa: E402
+from src.safe_outbound import check_url
 from tools.newsletter.cache import (  # noqa: E402
     TRACKING_PARAM_EXACT,
     TRACKING_PARAM_PREFIXES,
@@ -130,6 +131,7 @@ def open_in_chrome(urls: Sequence[str], *, debug_port: Optional[int] = None, dry
             try:
                 # "commit" = the navigation started; the page keeps loading in its tab while we move on
                 # (domcontentloaded waited up to 30 s on ad-heavy sites — 24 tabs took 12 min).
+                check_url(u)
                 page.goto(u, wait_until="commit", timeout=15_000)
             except Exception as err:  # noqa: BLE001 — a slow page is still an open tab; archive handles it
                 logger.warning("⚠️ %s — %s (tab left open)", u[:80], str(err)[:80])

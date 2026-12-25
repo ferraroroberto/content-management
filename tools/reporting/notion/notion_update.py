@@ -184,6 +184,7 @@ def get_supabase_data(
         # Get posts data from the CURRENT day (no lag)
         logger.debug(f"🔍 Querying {posts_table} for current date: {formatted_date}")
         posts_query = f"SELECT * FROM {posts_table} WHERE date = %s LIMIT 1"
+        # security-exempt: the table name is the owner's own config, and a driver cannot bind an identifier; the date is bound
         cursor.execute(posts_query, (formatted_date,))
         posts_columns = [desc[0] for desc in cursor.description]
         posts_row = cursor.fetchone()
@@ -192,6 +193,7 @@ def get_supabase_data(
         # Get profile data from the CURRENT day
         logger.debug(f"🔍 Querying {profile_table} for current date: {formatted_date}")
         profile_query = f"SELECT * FROM {profile_table} WHERE date = %s LIMIT 1"
+        # security-exempt: the table name is the owner's own config, and a driver cannot bind an identifier; the date is bound
         cursor.execute(profile_query, (formatted_date,))
         profile_columns = [desc[0] for desc in cursor.description]
         profile_row = cursor.fetchone()

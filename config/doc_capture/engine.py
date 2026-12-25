@@ -270,6 +270,7 @@ def capture_features(
                 entry = manifest["features"][item.name]
                 page = context.new_page()
                 try:
+                    # security-exempt: the app this script started itself on this PC
                     page.goto(base_url, wait_until="load", timeout=60_000)
                     page.wait_for_selector(_SECTION_ROUTER, timeout=30_000)
                     page.add_style_tag(content=DOC_CAPTURE_SETTLE_CSS)

@@ -158,6 +158,7 @@ def _scrape_note_permalink(page, handle: str, code: str) -> Optional[dict]:
     """
     permalink = f"https://substack.com/@{handle}/note/{code}"
     try:
+        # security-exempt: the host is constant in the line above; only the handle and post code vary
         page.goto(permalink, timeout=30000, wait_until="domcontentloaded")
     except Exception as err:
         logger.warning("⚠️ Substack goto %s failed: %s", permalink, err)

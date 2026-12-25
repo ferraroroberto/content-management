@@ -82,6 +82,7 @@ def _fetch_via_module(module_suffix, label, platform_key, reference_date):
     fn_name = f"fetch_{data_type}"
     module_name = f"tools.reporting.scrape_client.{platform}{module_suffix}"
     try:
+        # security-exempt: the package is constant and the platform comes from the config keys the caller iterates
         module = importlib.import_module(module_name)
     except ImportError as err:
         logger.error(f"❌ No {label} module for {platform!r}: {err}")

@@ -262,6 +262,7 @@ class PlatformSession:
         for attempt in range(1, NAVIGATION_ATTEMPTS + 1):
             self.logger.debug("➡️ Navigating to %s", url)
             try:
+                # security-exempt: the address comes from the platform's own config or its signed-in page
                 self.page.goto(url, timeout=timeout, wait_until="domcontentloaded")
                 break
             except PWTimeoutError as err:

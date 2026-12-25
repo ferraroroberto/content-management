@@ -181,6 +181,7 @@ def record_take(browser: Any, take: Take, runner: Runner, values: dict, rec: Rec
                 ctx.add_init_script(_fill(spec.init_script, values))
             page = ctx.new_page()
             t0[role] = time.monotonic()
+            # security-exempt: the demo app this script started itself on this PC
             page.goto(values["base_url"].rstrip("/") + _fill(spec.url, values))
             if spec.wait_for:
                 page.wait_for_selector(spec.wait_for)

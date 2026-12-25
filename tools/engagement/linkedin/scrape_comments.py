@@ -572,6 +572,7 @@ def scrape_post_comments(
     uses to tell a quiet day (0 comments, no error) from a broken scrape (0
     comments because extraction never found what it was looking for)."""
     logger.info("➡️ scraping %s", post_url)
+    # security-exempt: the address is one of the owner's own posts, from the owner's own post list
     page.goto(post_url, wait_until="domcontentloaded", timeout=POST_LOAD_TIMEOUT_MS)
 
     # Comments are lazy-loaded — scroll the bottom of the post into view to

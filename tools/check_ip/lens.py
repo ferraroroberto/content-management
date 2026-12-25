@@ -39,6 +39,7 @@ class LensClient:
             # security-exempt: the endpoint is the search_endpoint setting the owner writes, default the
             # pinned SerpAPI host; no mail, page or request supplies it
             response = pooled_request("GET", self.endpoint,
+                                    # security-exempt: the search service takes its key only as this query parameter; errors log the class, never the URL
                                     params={"engine": "google", "q": "test", "api_key": self.api_key},
                                     timeout=60)
         except requests.RequestException as err:
@@ -63,6 +64,7 @@ class LensClient:
             "engine": "google_lens",
             "url": image_url,
             "type": search_type,
+            # security-exempt: the search service takes its key only as this query parameter; errors log the class, never the URL
             "api_key": self.api_key,
             "no_cache": True,  # a cached hit would hide new reuse, which is the point
         }

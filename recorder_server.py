@@ -72,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     links = ensure_links(folder)
     base = (rcfg.get("public_url") or f"http://{host}:{port}").rstrip("/")
     for token, side in sorted(links.items(), key=lambda kv: kv[1]):
+        # security-exempt: the host needs the join link to open the room; it is printed for the person who runs the script
         logger.info("🔗 %s link: %s/r/%s", side, base, token)
     logger.info("ℹ️ recordings go to %s; chunks are staged in %s", folder / "video editing", staging)
     ice, turn = ice_servers(rcfg), from_env(os.environ)

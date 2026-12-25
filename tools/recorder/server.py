@@ -56,10 +56,14 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 from common.runtime_files import write_text_at
 from config.no_window import NO_WINDOW
 from src.request_timing import RequestTimingMiddleware
+from src.safe_files.safe_body import limited_json
 from src.static_versioning import CachingStaticFiles, fleet_hash, stamp_assets
 from src.usage_log_starlette import usage_route
 from tools.recorder.store import RECORDING_ID, ChunkStore, MissingChunks
 from tools.recorder.turn import CloudflareTurn
+
+#: The finish note is a few counters and labels.
+MAX_FINISH_BYTES = 64 * 1024
 
 logger = logging.getLogger("recorder.server")
 
@@ -277,7 +281,7 @@ def create_app(episode: Path, store: ChunkStore, links: dict[str, str],
 
     @guarded
     async def finish(request: Request, side: str) -> Response:
-        payload = await request.json()
+        payload = await limited_json(request, MAX_FINISH_BYTES)
         try:
             total, ext, kind = int(payload["total"]), str(payload["ext"]), payload.get("kind", "main")
             label = KINDS[kind].format(side=side)

@@ -13,6 +13,7 @@ from notion_client import Client
 sys.path.append(str(Path(__file__).parents[3]))
 from common.runtime_files import REPO_ROOT, ensure_folder, open_for_write
 from config.logger_config import setup_logger
+from src.safe_files.safe_export import safe_frame
 from tools.reporting.notion._client import (
     extract_property_value,
     format_database_id,
@@ -179,7 +180,7 @@ def save_database_info(
     # Save content as CSV only (overwrite if exists)
     if database_df is not None and not database_df.empty:
         csv_file = os.path.join(output_dir, f"{sanitized_name}_{db_id}_content.csv")
-        database_df.to_csv(csv_file, index=False)
+        safe_frame(database_df).to_csv(csv_file, index=False)
         logger.info(f"💾 Saved database sample content to CSV: {os.path.basename(csv_file)}")
     
     logger.info(f"💾 Saved database structure to JSON: {os.path.basename(structure_file)}")
