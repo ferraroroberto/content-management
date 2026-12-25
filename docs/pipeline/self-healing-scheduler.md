@@ -88,7 +88,7 @@ is, so no destination lives in this repo — and stops. A bot identity is used
 deliberately: an MCP chat connector posts *as the user*, so no notification fires
 and the escalation would land silently. The bot token
 lives in `~/.claude/settings.json` env (`TELEGRAM_BOT_TOKEN`), never in this repo;
-see `fleet-config/docs/telegram-workflow.md`.
+see `fleet-config/docs/operations/telegram-workflow.md`.
 
 ## The visible-console + tee mechanism
 
