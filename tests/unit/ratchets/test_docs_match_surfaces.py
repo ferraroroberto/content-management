@@ -5,7 +5,7 @@ inside ``README.md``, ``CLAUDE.md`` and ``docs/``. It cannot see a stale count, 
 backslash launch command in a per-tool README, or a control-panel tab with no
 screenshot entry, so each of those is checked here.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_docs_match_surfaces -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_docs_match_surfaces -v
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import re
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 _NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 _STREAMLIT_RUN = re.compile(r"streamlit run\s+([^\s`|]+)")

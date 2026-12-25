@@ -4,7 +4,7 @@ The doc-references ratchet checks that a named path exists, not that an existing
 folder is named, so a new root folder or a module added to ``src/`` or ``common/``
 left ``README.md`` and ``docs/layout.md`` stale without any gate noticing.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_layout_docs_name_folders -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_layout_docs_name_folders -v
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _tracked(*pathspec: str) -> list[str]:

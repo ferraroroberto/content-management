@@ -2,7 +2,7 @@
 
 The real script on a throwaway git repo: no network, never the real database or config.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_conventions_ratchet -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_conventions_ratchet -v
 """
 
 from __future__ import annotations
@@ -13,12 +13,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 import fleet_ratchets
 
-from tests.ratchets import test_structure_ratchet as sibling  # noqa: E402
+from tests.unit.ratchets import test_structure_ratchet as sibling  # noqa: E402
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
