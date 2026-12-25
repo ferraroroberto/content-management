@@ -11,19 +11,19 @@ order below, then the test suite. It exits 0 when every stage passed, 1 on a
 new hit or a failed test run, 2 on a configuration error and 3 when a stage is
 **NOT CONFIRMED**: it could not establish its result, its script is missing, or
 it could not start or timed out. A table that is absent or disabled is skipped
-without a line, so `tests/ratchets/test_gate_stages.py` pins the enabled list.
+without a line, so `tests/unit/ratchets/test_gate_stages.py` pins the enabled list.
 
 ## Test suite
 
 `tests/` is `unittest.TestCase`-based and picked up by discovery.
 
 The suite holds undefined names at zero:
-`tests/ratchets/test_undefined_names.py` runs `ruff check --select F821` over
+`tests/unit/ratchets/test_undefined_names.py` runs `ruff check --select F821` over
 the whole tree, with no baseline. Such a name raises only when its line runs,
 so a browser driver no test executes would otherwise ship it.
 
 A test run leaves nothing in the temp folder.
-`tests/ratchets/test_temp_leak_guard.py`, imported by discovery before any test
+`tests/unit/ratchets/test_temp_leak_guard.py`, imported by discovery before any test
 runs, points `TEMP`, `TMP`, `TMPDIR` and `tempfile.tempdir` at one fresh
 per-run folder; when the run ends, any entry left in it (bar the `pytest-of-*`,
 `node-compile-cache` and `semgrep-mcp` tool caches) fails the run and is listed

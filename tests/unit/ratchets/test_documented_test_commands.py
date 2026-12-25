@@ -5,7 +5,7 @@ A test file moved into a domain subfolder keeps working under discovery, but the
 path and fails with ModuleNotFoundError. The doc-references ratchet reads only
 README, CLAUDE.md and docs/, so this covers the test docstrings and the skills.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_documented_test_commands -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_documented_test_commands -v
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import re
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Matches the dotted module list that follows `-m unittest`.
 _COMMAND = re.compile(r"-m unittest((?:\s+tests(?:\.\w+)+)+)")

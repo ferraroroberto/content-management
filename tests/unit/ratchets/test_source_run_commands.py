@@ -6,7 +6,7 @@ command failed. The doc-references ratchet reads only Markdown (README, CLAUDE.m
 docs/), so this covers ``.py`` and ``.sql`` files: ``python -m <dotted.module>``,
 ``streamlit run <path>`` and ``python <path>.py``.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_source_run_commands -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_source_run_commands -v
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 SCANNED_SUFFIXES = (".py", ".sql")
 # `python -m` resolves a module from the repo root, or from `src/` when a command puts it on PYTHONPATH.
 MODULE_ROOTS = (REPO_ROOT, REPO_ROOT / "src")

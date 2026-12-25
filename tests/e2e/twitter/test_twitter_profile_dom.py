@@ -8,7 +8,7 @@ The fixtures below are structure-only copies of the current markup with invented
 ids, handle, text and counts. The tests drive the real scraper against them in
 headless Chrome, so a selector that does not match fails here as in production.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.twitter.test_twitter_profile_dom -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.e2e.twitter.test_twitter_profile_dom -v
 """
 
 from __future__ import annotations

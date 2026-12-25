@@ -3,7 +3,7 @@
 The runner skips a table that is absent or not ``enabled = true`` without a line,
 so dropping one, or narrowing a rule list, would turn a guard off unnoticed.
 
-Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.ratchets.test_gate_stages -v
+Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_gate_stages -v
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 from fleet_ratchets.run_ratchets import enabled_stages  # noqa: E402
