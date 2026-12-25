@@ -31,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from config.console import force_utf8_stdio  # noqa: E402
 from config.loader import load_block, load_full_config  # noqa: E402
+from src.safe_outbound import check_url
 from tools.newsletter.cache import (  # noqa: E402
     TRACKING_PARAM_EXACT,
     TRACKING_PARAM_PREFIXES,
@@ -38,7 +39,6 @@ from tools.newsletter.cache import (  # noqa: E402
 )
 from tools.newsletter.triage import db  # noqa: E402
 from tools.newsletter.triage.state import load_state, save_state  # noqa: E402
-from src.safe_outbound import check_url
 
 logger = logging.getLogger("newsletter_triage.handoff")
 

@@ -13,13 +13,13 @@ from notion_client import Client
 sys.path.append(str(Path(__file__).parents[3]))
 from common.runtime_files import REPO_ROOT, ensure_folder, open_for_write
 from config.logger_config import setup_logger
+from src.safe_files.safe_export import safe_frame
 from tools.reporting.notion._client import (
     extract_property_value,
     format_database_id,
     init_notion_client,
     load_notion_block,
 )
-from src.safe_files.safe_export import safe_frame
 
 # Set up logger. Module-scope default is a real (unconfigured) Logger — never
 # None — so `logger.xxx(...)` calls elsewhere in this module are plain Logger

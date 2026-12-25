@@ -19,13 +19,13 @@ from pathlib import Path
 from typing import Optional
 
 from common.runtime_files import ensure_folder, write_text_at
+from src.safe_files.safe_markup import safe_url
 from tools.podcast.clips import clip_length, load_clips
 from tools.podcast.episode import Episode, work_dir
 from tools.podcast.hub import ask, ask_json
 from tools.podcast.metrics import StageRecord
 from tools.podcast.review_state import kept_clips, load_review
 from tools.podcast.transcribe import fmt_ts, load_turns
-from src.safe_files.safe_markup import safe_url
 
 logger = logging.getLogger("podcast.package")
 
