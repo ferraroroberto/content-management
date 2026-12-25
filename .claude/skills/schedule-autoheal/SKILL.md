@@ -106,7 +106,7 @@ if (-not (Test-Path $py)) { $py = "E:/automation/fleet-config/.venv/Scripts/pyth
   candidates, and exactly what you need decided.
 - Use this helper, **not** an MCP chat connector — a connector posts **as the user**, so
   nobody is notified. Its token lives in `~/.claude/settings.json` env (`TELEGRAM_BOT_TOKEN`), never
-  in this repo; see `fleet-config/docs/telegram-workflow.md`.
+  in this repo; see `fleet-config/docs/operations/telegram-workflow.md`.
 - If the helper reports a failure (missing token, no chat configured, API error), surface
   it in the run output and still **stop**. Either way: do not commit, push, or
   merge anything ambiguous.
