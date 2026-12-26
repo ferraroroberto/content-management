@@ -105,6 +105,35 @@ _REBUILT_HOME_HTML = """<!doctype html>
 </body></html>
 """
 
+# The month grid draws the neighbouring months' days too, disabled, under the
+# same accessible names those days carry in their own month.
+_SPILL_OVER_CALENDAR_HTML = """<!doctype html>
+<html><body>
+  <div role="dialog">
+    <button aria-label="Previous month"></button>
+    <button aria-label="December 2026" id="header">December 2026</button>
+    <button aria-label="Next month" id="next-mo"></button>
+    <button aria-label="Thursday, December 31, 2026" id="dec31">31</button>
+    <button aria-label="Friday, January 1, 2027" id="jan1" disabled
+            style="pointer-events:none">1</button>
+    <button aria-label="Saturday, January 2, 2027" disabled>2</button>
+    <input type="time" aria-label="Enter a time">
+  </div>
+  <script>
+    document.getElementById('next-mo').addEventListener('click', () => {
+      const header = document.getElementById('header');
+      header.textContent = 'January 2027';
+      header.setAttribute('aria-label', 'January 2027');
+      document.getElementById('dec31').disabled = true;
+      const jan1 = document.getElementById('jan1');
+      jan1.disabled = false;
+      jan1.style.pointerEvents = 'auto';
+      jan1.addEventListener('click', () => { window.__picked = jan1.getAttribute('aria-label'); });
+    });
+  </script>
+</body></html>
+"""
+
 _REBUILT_SCHEDULED_LIST_HTML = """<!doctype html>
 <html><body>
   <div role="dialog" aria-modal="true">
@@ -184,6 +213,16 @@ class RebuiltXComposerTests(unittest.TestCase):
         self.assertIn("January 4, 2027", self.page.evaluate("() => window.__scheduledBanner"))
         self.assertIn("15:00", self.page.evaluate("() => window.__scheduledBanner"))
 
+    def test_next_year_day_drawn_disabled_is_picked_in_its_own_month(self) -> None:
+        self.page.set_content(_SPILL_OVER_CALENDAR_HTML)
+        tc.set_schedule_modal(self.page, date(2027, 1, 1), 15, 0)
+        self.assertEqual(self.page.evaluate("() => window.__picked"), "Friday, January 1, 2027")
+
+    def test_day_disabled_in_its_own_month_raises_date_not_selectable(self) -> None:
+        self.page.set_content(_SPILL_OVER_CALENDAR_HTML)
+        with self.assertRaisesRegex(RuntimeError, "date not selectable"):
+            tc.set_schedule_modal(self.page, date(2027, 1, 2), 15, 0)
+
     def test_rebuilt_scheduled_list_reads_entries_without_testids(self) -> None:
         self.page.set_content(_REBUILT_SCHEDULED_LIST_HTML)
 
@@ -200,6 +239,14 @@ class RebuiltXComposerTests(unittest.TestCase):
             "An easy and proven way to never be wrong: do nothing!",
         )
         self.assertEqual(status, RowStatus.LIVE, detail)
+
+
+class MonthStepTests(unittest.TestCase):
+    def test_steps_cross_month_and_year_boundaries(self) -> None:
+        self.assertEqual(tc.months_between(date(2026, 11, 1), date(2026, 12, 1)), 1)
+        self.assertEqual(tc.months_between(date(2026, 12, 1), date(2027, 1, 3)), 1)
+        self.assertEqual(tc.months_between(date(2027, 1, 1), date(2026, 12, 31)), -1)
+        self.assertEqual(tc.months_between(date(2026, 12, 1), date(2026, 12, 28)), 0)
 
 
 if __name__ == "__main__":

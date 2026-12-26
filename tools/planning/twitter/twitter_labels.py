@@ -47,6 +47,11 @@ PRIMARY_ACTION_BTN_RE = re.compile(r"^(post|schedule)$", re.I)
 # Month navigation buttons inside the rebuilt Schedule calendar popover.
 NEXT_MONTH_BTN_RE = re.compile(r"^next month$", re.I)
 PREV_MONTH_BTN_RE = re.compile(r"^previous month$", re.I)
+# The same popover's header naming the month on show, e.g. "December 2026".
+MONTH_HEADER_RE = re.compile(
+    r"^(january|february|march|april|may|june|july|august|september|october|november|december)\s\d{4}$",
+    re.I,
+)
 
 # The composer's primary action once a schedule is attached reads "Schedule"
 # (instead of "Post"). Distinct from SCHEDULE_TOOLBAR_BTN_RE, which we do NOT
@@ -80,6 +85,7 @@ __all__ = [
     "PRIMARY_ACTION_BTN_RE",
     "NEXT_MONTH_BTN_RE",
     "PREV_MONTH_BTN_RE",
+    "MONTH_HEADER_RE",
     "FINAL_SCHEDULE_BTN_RE",
     "SCHEDULED_FOR_RE",
     "DISCARD_BTN_RES",
