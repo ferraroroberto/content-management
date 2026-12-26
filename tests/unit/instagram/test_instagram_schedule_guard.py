@@ -134,6 +134,14 @@ class ScheduleCallSiteTests(unittest.TestCase):
                 return func.id
         return None
 
+    @staticmethod
+    def _in_run_order(body: list) -> list:
+        """A block's statements with each ``try`` body read in place."""
+        flat: list = []
+        for node in body:
+            flat.extend(node.body if isinstance(node, ast.Try) else [node])
+        return flat
+
     def test_schedule_paths_wait_before_clicking(self) -> None:
         tree = ast.parse(MODULE_PATH.read_text(encoding="utf-8"))
         guarded = 0
@@ -141,6 +149,9 @@ class ScheduleCallSiteTests(unittest.TestCase):
             body = getattr(parent, "body", None)
             if not isinstance(body, list):
                 continue
+            if isinstance(parent, ast.Try):
+                continue  # read as part of the enclosing block
+            body = self._in_run_order(body)
             for i, node in enumerate(body):
                 if self._call_name(node) != CLICK:
                     continue
@@ -161,8 +172,8 @@ class ScheduleCallSiteTests(unittest.TestCase):
                 )
                 guarded += 1
         self.assertEqual(
-            guarded, 2,
-            "expected the story and post drivers' two Schedule clicks to be guarded",
+            guarded, 1,
+            "expected the one Schedule click the story and post drivers share to be guarded",
         )
 
 

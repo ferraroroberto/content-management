@@ -33,12 +33,13 @@ import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from playwright.sync_api import Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._scheduler_main import (  # noqa: E402
     build_scheduler_parser,
     drop_already_scheduled,
@@ -75,6 +76,7 @@ from tools.planning.instagram.instagram_composer import (  # noqa: E402
 from tools.planning.instagram.instagram_labels import (  # noqa: E402
     SCHEDULE_TEXT_RE,
     SET_DATE_TIME_TEXT_RE,
+    SUBMITTING_TEXT_RE,
 )
 from tools.planning.instagram.instagram_session import (  # noqa: E402
     InstagramSession,
@@ -274,24 +276,67 @@ def wait_action_button_enabled(
     )
 
 
-def _wait_composer_closes(page: Page, planner_url: str, *, timeout_ms: int = 25000) -> bool:
+# How long a composer may stay open after Schedule, and the ceiling while Meta's
+# "Scheduling your…" overlay shows the submit is still being processed.
+_COMPOSER_CLOSE_TIMEOUT_MS = 30000
+_SUBMITTING_CEILING_MS = 180000
+
+
+def _submit_in_progress(page: Page) -> bool:
+    """Whether the submit overlay is showing; an unreadable page counts as not."""
+    try:
+        return page.get_by_text(SUBMITTING_TEXT_RE).first.is_visible()
+    except Exception:
+        return False
+
+
+def _wait_composer_closes(
+    page: Page, planner_url: str, *, timeout_ms: int = _COMPOSER_CLOSE_TIMEOUT_MS,
+) -> bool:
     """Wait until the URL leaves /composer/ (meaning the composer finished
     and Meta navigated back to the planner).
+
+    While the submit overlay shows, the deadline keeps ``timeout_ms`` ahead, up
+    to ``_SUBMITTING_CEILING_MS`` in total.
 
     Meta can pop an upsell modal (such as "Simplify how you earn from
     Facebook") right after Schedule succeeds, holding the browser on
     ``/composer`` until the dialog is dismissed.
     """
-    deadline = page.evaluate("() => Date.now()") + timeout_ms
-    while page.evaluate("() => Date.now()") < deadline:
+    start = page.evaluate("() => Date.now()")
+    deadline = start + timeout_ms
+    while (now := page.evaluate("() => Date.now()")) < deadline:
         url = (page.url or "").lower()
         if "/composer" not in url and "/composer/?" not in url:
             return True
         if dismiss_meta_verified_modal(page):
             logger.info("ℹ️ Dismissed post-Schedule modal while waiting for composer to close.")
             continue
+        if _submit_in_progress(page):
+            deadline = max(deadline, min(now + timeout_ms, start + _SUBMITTING_CEILING_MS))
         page.wait_for_timeout(CLICK_SETTLE_MS)
     return False
+
+
+def _submit_schedule(page: Page, planner_url: str, *, kind: str, fail_shot: Path) -> None:
+    """Click the composer's Schedule button and wait for the composer to close.
+
+    Raises ``PostMayBeLiveError`` for anything from the click onward that does
+    not end with a closed composer: Meta may hold the submit all the same.
+    """
+    wait_action_button_enabled(page, "Schedule")
+    try:
+        _click_action_button(page, "Schedule")
+        closed = _wait_composer_closes(page, planner_url)
+    except Exception as err:
+        raise PostMayBeLiveError(f"{kind} submit could not be read: {err}") from err
+    if closed:
+        return
+    try:
+        page.screenshot(path=str(fail_shot), full_page=False)
+    except Exception as err:
+        logger.warning("⚠️ Screenshot %s not captured: %s", fail_shot.name, err)
+    raise PostMayBeLiveError(f"{kind} composer did not close — see {fail_shot}")
 
 
 # ---------- High-level per-action drivers ----------
@@ -540,12 +585,8 @@ def schedule_story(
         return "story:DRY-OK"
 
     # Story composer's primary action: 'Schedule' (greys out 'Share now').
-    wait_action_button_enabled(page, "Schedule")
-    _click_action_button(page, "Schedule")
-    if not _wait_composer_closes(page, cfg["feed_url"], timeout_ms=30000):
-        shot = out_dir / f"{label}-story-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"Story composer did not close — see {shot}")
+    _submit_schedule(page, cfg["feed_url"], kind="Story",
+                     fail_shot=out_dir / f"{label}-story-FAIL.png")
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
     logger.info("✅ LIVE %s story scheduled", label)
     return "story:LIVE"
@@ -588,12 +629,8 @@ def schedule_post(
         cancel_composer(page)
         return "post:DRY-OK"
 
-    wait_action_button_enabled(page, "Schedule")
-    _click_action_button(page, "Schedule")
-    if not _wait_composer_closes(page, cfg["feed_url"], timeout_ms=30000):
-        shot = out_dir / f"{label}-post-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"Post composer did not close — see {shot}")
+    _submit_schedule(page, cfg["feed_url"], kind="Post",
+                     fail_shot=out_dir / f"{label}-post-FAIL.png")
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
     logger.info("✅ LIVE %s post scheduled (%d image(s))", label, len(post.image_paths))
     return "post:LIVE"
@@ -631,6 +668,37 @@ def _resolve_plans(notion, cfg: dict, rows: list[IgRow]
         )
         plans.append((row, story, post))
     return plans, results
+
+
+def _run_leg(
+    session: InstagramSession,
+    cfg: dict,
+    row: IgRow,
+    leg: str,
+    run: Callable[[], str],
+    *,
+    ok: RowStatus,
+) -> tuple[str, RowStatus]:
+    """Run one leg (story or post) from the planner; returns its status text and outcome."""
+    return_to_planner(session.page, cfg["feed_url"])
+    try:
+        return run(), ok
+    except PostMayBeLiveError as err:
+        shot = session.screenshot_failure(f"{row.day_title}-{leg}-unconfirmed")
+        logger.error(
+            "❓ %s %s unconfirmed — it may be scheduled, check the Planner before re-running "
+            "(WIP-IG stays ticked): %s (screenshot %s)", row.day_title, leg, err, shot,
+        )
+        # No Cancel: it could abort a submit Meta is still processing.
+        return_to_planner(session.page, cfg["feed_url"])
+        return (f"{leg}:UNCONFIRMED(may be scheduled, check the Planner before re-running: {err})",
+                RowStatus.UNCONFIRMED)
+    except (RuntimeError, PWTimeoutError) as err:
+        shot = session.screenshot_failure(f"{row.day_title}-{leg}-error")
+        logger.error("❌ %s %s failed: %s (screenshot %s)", row.day_title, leg, err, shot)
+        cancel_composer(session.page)
+        return_to_planner(session.page, cfg["feed_url"])
+        return f"{leg}:FAIL({err})", RowStatus.FAIL
 
 
 def main() -> tuple[int, list[dict]]:
@@ -690,28 +758,16 @@ def main() -> tuple[int, list[dict]]:
             day_statuses: list[str] = []
             legs: list[RowStatus] = []
             leg_ok = RowStatus.DRY if dry_run else RowStatus.LIVE
-            return_to_planner(session.page, cfg["feed_url"])
-            try:
-                day_statuses.append(schedule_story(session, cfg, row, story, dry_run=dry_run))
-                legs.append(leg_ok)
-            except (RuntimeError, PWTimeoutError) as err:
-                shot = session.screenshot_failure(f"{row.day_title}-story-error")
-                logger.error("❌ %s story failed: %s (screenshot %s)", row.day_title, err, shot)
-                day_statuses.append(f"story:FAIL({err})")
-                legs.append(RowStatus.FAIL)
-                cancel_composer(session.page)
-                return_to_planner(session.page, cfg["feed_url"])
-            return_to_planner(session.page, cfg["feed_url"])
-            try:
-                day_statuses.append(schedule_post(session, cfg, row, post, dry_run=dry_run))
-                legs.append(leg_ok)
-            except (RuntimeError, PWTimeoutError) as err:
-                shot = session.screenshot_failure(f"{row.day_title}-post-error")
-                logger.error("❌ %s post failed: %s (screenshot %s)", row.day_title, err, shot)
-                day_statuses.append(f"post:FAIL({err})")
-                legs.append(RowStatus.FAIL)
-                cancel_composer(session.page)
-                return_to_planner(session.page, cfg["feed_url"])
+            for leg, payload, schedule in (
+                ("story", story, schedule_story), ("post", post, schedule_post),
+            ):
+                status_text, outcome = _run_leg(
+                    session, cfg, row, leg,
+                    lambda: schedule(session, cfg, row, payload, dry_run=dry_run),
+                    ok=leg_ok,
+                )
+                day_statuses.append(status_text)
+                legs.append(outcome)
 
             line = f"{row.day_title}: " + ", ".join(day_statuses)
             statuses.append(line)
