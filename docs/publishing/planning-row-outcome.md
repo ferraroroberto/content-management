@@ -37,7 +37,7 @@ A failed leg therefore never reads as a clean `DRY` or `LIVE`. A `PARTIAL` row i
 
 ## A row that may be live
 
-A driver that fails from the platform's final Schedule click onward raises `PostMayBeLiveError` and is not retried. Twitter then reads X's scheduled list back and ends the row `LIVE`, `FAIL` or `UNCONFIRMED` ([the check](../../tools/planning/twitter/README.md#scheduled-list-check)). Only a `LIVE` row is unticked. A platform with no such check ends the row `FAIL`.
+A driver that fails from the platform's final Schedule click onward raises `PostMayBeLiveError` and is not retried. Twitter then reads X's scheduled list back and ends the row `LIVE`, `FAIL` or `UNCONFIRMED` ([the check](../../tools/planning/twitter/README.md#scheduled-list-check)). Only a `LIVE` row is unticked. Instagram reads nothing back and ends such a leg `UNCONFIRMED`. Any other platform with no such check ends the row `FAIL`.
 
 ## Who reads it
 
