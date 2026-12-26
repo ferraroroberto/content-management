@@ -198,7 +198,7 @@ Meta's class names are obfuscated and rotate — never anchor on classes. These 
 | Upload files | `file_chooser.set_files([path1, path2, …])` — supports multi-image carousel in one call |
 | Caption (post composer) | `page.locator('textarea, [role="textbox"][contenteditable="true"], div[contenteditable="true"]')` — fill or keyboard.type |
 | 'Set date and time' toggle | `page.locator('input[type="checkbox"][aria-label="Set date and time"]')` — `cb.click(force=True)` then verify `input_value() == "true"` |
-| Date input | `page.locator('input[placeholder="mm/dd/yyyy"]')` — fill with `MM/DD/YYYY`. Story has 2 (FB + IG), post has 1 (after toggle). |
+| Date input | `page.locator('input[placeholder="mm/dd/yyyy"]')` — fill with `MM/DD/YYYY`. Story has 2 (FB + IG), post has 1 (after toggle). The driver waits for every set to mount and reads each date back (Meta shows `Jan 5, 2027`); a missing or wrong field fails the leg before Schedule is clicked. |
 | Time inputs (split) | Three inputs per slot: `input[aria-label="hours"]` (1–12), `input[aria-label="minutes"]` (00–59), `input[aria-label="meridiem"]` (`AM`/`PM`). Type into each via select-all + delete + type. |
 | Story primary action | `page.get_by_role("button", name=/^schedule$/i).last` |
 | Post primary action | `page.get_by_role("button", name=/^schedule$/i).last` |

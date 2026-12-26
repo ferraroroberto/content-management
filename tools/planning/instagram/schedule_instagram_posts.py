@@ -31,8 +31,9 @@ import logging
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from typing import Optional
 
 from playwright.sync_api import Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
@@ -53,6 +54,7 @@ from tools.planning._session_base import (
     MENU_ITEM_MS,
     PLANNER_MOUNT_MS,
     POLL_FAST_MS,
+    POLL_MS,
     SHEET_OPEN_MS,
     results_dir,
 )  # noqa: E402
@@ -369,13 +371,79 @@ def _dismiss_initial_schedule_submodal(page: Page) -> None:
     logger.warning("⚠️ Schedule sub-modal still present after dismissal attempt.")
 
 
+# Date+time sets each composer mounts: the story one per platform (Facebook,
+# Instagram), the post one for both.
+STORY_DATE_TIME_SETS = 2
+POST_DATE_TIME_SETS = 1
+
+# The fields render after the upload's re-layout, which a slow Meta load stretches.
+_DATE_FIELDS_TIMEOUT_MS = 30000
+
+_DATE_INPUT_SELECTOR = 'input[placeholder="mm/dd/yyyy"]'
+_TIME_INPUT_SELECTORS = tuple(
+    f'input[aria-label="{name}"]' for name in ("hours", "minutes", "meridiem")
+)
+
+
+def _wait_date_time_fields(page: Page, sets: int) -> tuple[int, int]:
+    """Wait for ``sets`` date inputs and time triplets; return both counts.
+
+    Raises ``RuntimeError`` when they do not mount: a composer scheduled without
+    them creates nothing on the target day.
+    """
+    selectors = (_DATE_INPUT_SELECTOR, *_TIME_INPUT_SELECTORS)
+    n_dates = n_times = 0
+    for _ in range(_DATE_FIELDS_TIMEOUT_MS // POLL_MS):
+        n_dates, *per_part = [page.locator(sel).count() for sel in selectors]
+        n_times = min(per_part)
+        if n_dates >= sets and n_times >= sets:
+            return n_dates, n_times
+        page.wait_for_timeout(POLL_MS)
+    raise RuntimeError(
+        f"Date/time fields did not mount within {_DATE_FIELDS_TIMEOUT_MS // 1000}s: "
+        f"expected {sets} set(s), found {n_dates} date input(s) and "
+        f"{n_times} time triplet(s)."
+    )
+
+
+# A date input takes "MM/DD/YYYY" but reads back as Meta renders it ("Jan 5, 2027").
+_DATE_READ_BACK_FORMATS = ("%b %d, %Y", "%m/%d/%Y")
+
+
+def _read_date(value: str) -> Optional[date]:
+    """The date a date input shows, or ``None`` when it is not a known format."""
+    for fmt in _DATE_READ_BACK_FORMATS:
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _check_dates_read_back(page: Page, target: date) -> None:
+    """Raise ``RuntimeError`` unless every date input reads ``target``."""
+    date_inputs = page.locator(_DATE_INPUT_SELECTOR)
+    for i in range(date_inputs.count()):
+        value = (date_inputs.nth(i).input_value(timeout=4000) or "").strip()
+        if _read_date(value) != target:
+            raise RuntimeError(
+                f"Date input #{i} reads {value!r} after filling, expected {target.isoformat()}."
+            )
+
+
 def _set_all_visible_date_time(
     page: Page,
     target: date,
     hour: int,
     minute: int,
+    *,
+    sets: int,
 ) -> None:
     """Update every visible date+time input set on the open composer.
+
+    Raises ``RuntimeError`` when fewer than ``sets`` sets mount or a date input
+    does not read the target date afterwards, so the caller never clicks Schedule
+    on a composer holding the wrong date.
 
     Confirmed via DOM probe: Meta uses real <input type="text"> elements
     (not button-styled divs). The shape per "set" is:
@@ -393,9 +461,10 @@ def _set_all_visible_date_time(
     except Exception:
         pass
 
+    n_dates, n_hours = _wait_date_time_fields(page, sets)
+
     # Date inputs.
-    date_inputs = page.locator('input[placeholder="mm/dd/yyyy"]')
-    n_dates = date_inputs.count()
+    date_inputs = page.locator(_DATE_INPUT_SELECTOR)
     date_str = f"{target.month:02d}/{target.day:02d}/{target.year}"
     for i in range(n_dates):
         try:
@@ -406,10 +475,7 @@ def _set_all_visible_date_time(
             logger.warning("⚠️ Could not set date input #%d: %s", i, err)
 
     # Time inputs come in triplets (hours/minutes/meridiem) per platform.
-    hours = page.locator('input[aria-label="hours"]')
-    minutes = page.locator('input[aria-label="minutes"]')
-    meridiems = page.locator('input[aria-label="meridiem"]')
-    n_hours = min(hours.count(), minutes.count(), meridiems.count())
+    hours, minutes, meridiems = (page.locator(sel) for sel in _TIME_INPUT_SELECTORS)
     h12 = hour % 12 or 12
     mer = "AM" if hour < 12 else "PM"
     for i in range(n_hours):
@@ -422,6 +488,7 @@ def _set_all_visible_date_time(
         except Exception as err:
             logger.warning("⚠️ Could not set time triplet #%d: %s", i, err)
 
+    _check_dates_read_back(page, target)
     logger.info(
         "🕒 Updated %d date input(s) and %d time triplet(s) → %s %d:%02d %s",
         n_dates, n_hours, date_str, h12, minute, mer,
@@ -458,7 +525,8 @@ def schedule_story(
     _dismiss_initial_schedule_submodal(page)
     upload_files(page, story.image_paths)
     _set_all_visible_date_time(
-        page, row.day, cfg["story_hour_local"], cfg["story_minute_local"]
+        page, row.day, cfg["story_hour_local"], cfg["story_minute_local"],
+        sets=STORY_DATE_TIME_SETS,
     )
 
     out_dir = results_dir("instagram")
@@ -503,7 +571,8 @@ def schedule_post(
     fill_post_text(page, post.caption)
     _ensure_set_date_toggle_on(page)
     _set_all_visible_date_time(
-        page, row.day, cfg["post_hour_local"], cfg["post_minute_local"]
+        page, row.day, cfg["post_hour_local"], cfg["post_minute_local"],
+        sets=POST_DATE_TIME_SETS,
     )
 
     out_dir = results_dir("instagram")
