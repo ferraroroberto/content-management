@@ -19,7 +19,7 @@ the schedule modal is set).
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from playwright.sync_api import Page
@@ -46,6 +46,7 @@ from tools.planning.twitter.twitter_labels import (
     DISCARD_BTN_RES,
     DISMISS_DIALOG_BTN_RES,
     FINAL_SCHEDULE_BTN_RE,
+    MONTH_HEADER_RE,
     NEXT_MONTH_BTN_RE,
     PREV_MONTH_BTN_RE,
     PRIMARY_ACTION_BTN_RE,
@@ -338,6 +339,42 @@ def click_schedule_toolbar(page: Page) -> None:
     raise RuntimeError("Could not open the Schedule modal (toolbar button).")
 
 
+class DateNotSelectableError(RuntimeError):
+    """The calendar shows the target's month and still will not take the day."""
+
+
+def months_between(shown: date, target: date) -> int:
+    """Months to step from ``shown``'s month to ``target``'s; negative is backwards."""
+    return (target.year - shown.year) * 12 + target.month - shown.month
+
+
+def _shown_month(dialog) -> date:
+    """First day of the month the calendar is showing, read from its header button."""
+    header = dialog.get_by_role("button", name=MONTH_HEADER_RE).first
+    if not header.count():
+        raise RuntimeError("Schedule calendar: month header not found.")
+    label = header.get_attribute("aria-label") or header.inner_text(timeout=2000)
+    return datetime.strptime(label.strip(), "%B %Y").date()
+
+
+def _show_month(dialog, page: Page, target: date) -> None:
+    """Step the calendar to ``target``'s month.
+
+    A day button alone does not show the month: the grid also draws the
+    neighbouring months' days, disabled, under the same accessible names.
+    """
+    steps = months_between(_shown_month(dialog), target)
+    nav_re = NEXT_MONTH_BTN_RE if steps > 0 else PREV_MONTH_BTN_RE
+    for _ in range(abs(steps)):
+        dialog.get_by_role("button", name=nav_re).first.click(timeout=4000)
+        page.wait_for_timeout(POLL_FAST_MS)
+    shown = _shown_month(dialog)
+    if months_between(shown, target):
+        raise RuntimeError(
+            f"Schedule calendar: still on {shown:%B %Y} after stepping towards {target:%B %Y}."
+        )
+
+
 def _set_calendar_schedule_modal(
     dialog, page: Page, target: date, hour: int, minute: int,
 ) -> None:
@@ -345,28 +382,13 @@ def _set_calendar_schedule_modal(
     day_label = f"{target.strftime('%A')}, {target.strftime('%B')} {target.day}, {target.year}"
     day_btn = dialog.locator(f'button[aria-label="{day_label}"]')
 
-    if not day_btn.count():
-        nav_btn = dialog.get_by_role("button", name=NEXT_MONTH_BTN_RE).first
-        for _ in range(12):
-            if not nav_btn.count():
-                break
-            nav_btn.click(timeout=4000)
-            page.wait_for_timeout(POLL_FAST_MS)
-            if day_btn.count():
-                break
-
-    if not day_btn.count():
-        prev_btn = dialog.get_by_role("button", name=PREV_MONTH_BTN_RE).first
-        for _ in range(2):
-            if not prev_btn.count():
-                break
-            prev_btn.click(timeout=4000)
-            page.wait_for_timeout(POLL_FAST_MS)
-            if day_btn.count():
-                break
-
+    _show_month(dialog, page, target)
     if not day_btn.count():
         raise RuntimeError(f"Schedule calendar: day button {day_label!r} not found.")
+    if not day_btn.first.is_enabled():
+        raise DateNotSelectableError(
+            f"Schedule calendar: date not selectable — {day_label!r} is disabled in its own month."
+        )
 
     day_btn.first.click(timeout=5000)
     page.wait_for_timeout(FILL_COMMIT_MS)
