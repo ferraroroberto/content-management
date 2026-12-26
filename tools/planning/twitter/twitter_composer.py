@@ -339,6 +339,10 @@ def click_schedule_toolbar(page: Page) -> None:
     raise RuntimeError("Could not open the Schedule modal (toolbar button).")
 
 
+#: How long a day of the month on show may stay disabled before it counts as not selectable.
+DAY_ENABLE_TIMEOUT_MS = 5000
+
+
 class DateNotSelectableError(RuntimeError):
     """The calendar shows the target's month and still will not take the day."""
 
@@ -375,6 +379,15 @@ def _show_month(dialog, page: Page, target: date) -> None:
         )
 
 
+def _becomes_enabled(button, page: Page) -> bool:
+    """Whether ``button`` enables in time: a month's header changes before its days do."""
+    for _ in range(DAY_ENABLE_TIMEOUT_MS // POLL_FAST_MS):
+        if button.is_enabled():
+            return True
+        page.wait_for_timeout(POLL_FAST_MS)
+    return button.is_enabled()
+
+
 def _set_calendar_schedule_modal(
     dialog, page: Page, target: date, hour: int, minute: int,
 ) -> None:
@@ -385,7 +398,7 @@ def _set_calendar_schedule_modal(
     _show_month(dialog, page, target)
     if not day_btn.count():
         raise RuntimeError(f"Schedule calendar: day button {day_label!r} not found.")
-    if not day_btn.first.is_enabled():
+    if not _becomes_enabled(day_btn.first, page):
         raise DateNotSelectableError(
             f"Schedule calendar: date not selectable — {day_label!r} is disabled in its own month."
         )

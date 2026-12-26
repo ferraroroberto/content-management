@@ -218,6 +218,14 @@ class RebuiltXComposerTests(unittest.TestCase):
         tc.set_schedule_modal(self.page, date(2027, 1, 1), 15, 0)
         self.assertEqual(self.page.evaluate("() => window.__picked"), "Friday, January 1, 2027")
 
+    def test_day_that_enables_after_the_header_changes_is_picked(self) -> None:
+        late = _SPILL_OVER_CALENDAR_HTML.replace(
+            "jan1.disabled = false;", "setTimeout(() => { jan1.disabled = false; }, 800);"
+        )
+        self.page.set_content(late)
+        tc.set_schedule_modal(self.page, date(2027, 1, 1), 15, 0)
+        self.assertEqual(self.page.evaluate("() => window.__picked"), "Friday, January 1, 2027")
+
     def test_day_disabled_in_its_own_month_raises_date_not_selectable(self) -> None:
         self.page.set_content(_SPILL_OVER_CALENDAR_HTML)
         with self.assertRaisesRegex(RuntimeError, "date not selectable"):
