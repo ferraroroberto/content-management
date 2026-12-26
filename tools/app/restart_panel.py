@@ -56,8 +56,13 @@ $ErrorActionPreference = 'Stop'
 $procs = Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name,
     ExecutablePath, CommandLine,
     @{n='Created'; e={ if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() } else { 0 } }}
-$owners = Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq __PORT__ |
-    ForEach-Object OwningProcess
+# netstat, not Get-NetTCPConnection: that CIM provider can return nothing on a PC with live
+# listeners. A listener is the row whose remote end is all zeros; state words are localised.
+$netstat = & "$env:SystemRoot\\System32\\netstat.exe" -ano
+if ($LASTEXITCODE -ne 0) { throw "netstat exited $LASTEXITCODE" }
+$owners = $netstat | ForEach-Object {
+    if ($_ -match '^\\s*TCP\\s+\\S+:__PORT__\\s+(0\\.0\\.0\\.0|\\[::\\]):0\\s+\\S+\\s+(\\d+)\\s*$') { $Matches[2] }
+}
 @{ processes = @($procs); listeners = @($owners) } | ConvertTo-Json -Depth 3 -Compress
 """
 
