@@ -15,6 +15,10 @@ import unittest
 from datetime import date
 
 from tools.planning.instagram.instagram_composer import navigate_to_week
+from tools.planning.instagram.instagram_labels import (
+    NEXT_WEEK_BTN_RE,
+    PREV_WEEK_BTN_RE,
+)
 
 _TARGET = date(2026, 11, 13)
 
@@ -46,7 +50,7 @@ class _FakePlannerPage:
     def mounted(self) -> bool:
         return self.waited_ms >= self.mount_after_ms
 
-    def evaluate(self, _js: str, _label: str):
+    def evaluate(self, _js: str, _label: str | None = None):
         return object() if self.mounted else None
 
     def get_by_role(self, _role: str, name=None) -> _FakeButton:
@@ -67,6 +71,44 @@ class NavigateToWeekWaitsForGridTest(unittest.TestCase):
         page = _FakePlannerPage(mount_after_ms=float("inf"))
         with self.assertRaisesRegex(RuntimeError, "week grid"):
             navigate_to_week(page, _TARGET)
+
+
+class _NextWeekPage(_FakePlannerPage):
+    """A loaded grid one week before the target, with chevrons named ``names``."""
+
+    def __init__(self, names: tuple[str, str]) -> None:
+        super().__init__(mount_after_ms=0)
+        self.names = names
+
+    def evaluate(self, _js: str, label: str | None = None):
+        if label is None:  # the "is any grid showing" probe
+            return True
+        return object() if self.clicks else None
+
+    def get_by_role(self, _role: str, name=None) -> _FakeButton:
+        button = _FakeButton(self)
+        if not any(name.search(n) for n in self.names):
+            button.count = lambda: 0
+        return button
+
+
+class NavigateToWeekButtonNamesTest(unittest.TestCase):
+    def test_current_and_older_chevron_names_reach_a_week_in_a_new_year(self) -> None:
+        for names in (("Previous", "Next"), ("Previous week", "Next week"), ("Left", "Right")):
+            with self.subTest(names=names):
+                page = _NextWeekPage(names)
+                navigate_to_week(page, date(2027, 1, 1))
+                self.assertEqual(page.clicks, 1)
+
+    def test_loaded_grid_without_week_buttons_raises_its_own_error(self) -> None:
+        page = _NextWeekPage(("Earlier", "Later"))
+        with self.assertRaisesRegex(RuntimeError, "no week navigation button"):
+            navigate_to_week(page, _TARGET)
+
+    def test_chevron_names_do_not_match_month_buttons(self) -> None:
+        for pattern in (NEXT_WEEK_BTN_RE, PREV_WEEK_BTN_RE):
+            self.assertIsNone(pattern.search("Next month"))
+            self.assertIsNone(pattern.search("Previous month"))
 
 
 if __name__ == "__main__":

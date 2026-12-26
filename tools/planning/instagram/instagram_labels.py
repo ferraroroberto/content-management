@@ -51,10 +51,11 @@ SCHEDULE_TEXT_RE = re.compile(r"^schedule$", re.I)
 # Calendar 'Next month' chevron (not anchored: Meta wraps the text with a glyph).
 NEXT_MONTH_BTN_RE = re.compile(r"next month", re.I)
 
-# Week-view chevrons. Meta gives these the chevron-glyph text "Right"/"Left"
-# (aria-label is empty), so we match either the semantic or the glyph name.
-NEXT_WEEK_BTN_RE = re.compile(r"^(next week|right)$", re.I)
-PREV_WEEK_BTN_RE = re.compile(r"^(previous week|left)$", re.I)
+# Week-view chevrons. Meta names them by visually hidden text ("Next" /
+# "Previous", aria-label empty); the longer and glyph names are variants Meta
+# has also shipped. Anchored, so "Next month" and the like never match.
+NEXT_WEEK_BTN_RE = re.compile(r"^(next|next week|right)$", re.I)
+PREV_WEEK_BTN_RE = re.compile(r"^(previous|previous week|left)$", re.I)
 
 
 # ---------- Media-attach path (locale EN | ES) ----------

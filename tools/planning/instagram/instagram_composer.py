@@ -116,6 +116,15 @@ _FIND_COLUMN_JS = r"""
 """
 
 
+# True once any day header ("Mon 28") is on screen, whatever week is showing —
+# what tells a grid that never mounted apart from unrecognised week buttons.
+_GRID_PRESENT_JS = r"""
+() => Array.from(document.querySelectorAll('*')).some(
+    (el) => el.children.length === 0
+        && /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2}$/.test((el.textContent || '').trim()))
+"""
+
+
 # The header row and the column bodies are separate subtrees with no shared
 # column node, so a day's Schedule ▾ split-button is tied to its day by x
 # position: its horizontal centre lies inside that day's header cell. Returns
@@ -168,12 +177,12 @@ _GRID_MOUNT_POLLS = 60
 
 def navigate_to_week(page: Page, target: date, *, max_clicks: int = 10) -> None:
     """Advance the week view forward (or back) until the target day's column
-    is visible. The planner's chevron buttons are labelled 'Next week' /
-    'Previous week' aria-wise; the visible label is just the chevron glyph.
+    is visible.
 
-    Strategy: wait for the week grid to mount, then try clicking 'Next week'
-    until the target's column appears, then 'Previous week' if we overshot.
-    Raises ``RuntimeError`` when the grid never mounts.
+    Strategy: wait for the week grid to mount, then click the next-week chevron
+    until the target's column appears, then the previous-week one if we
+    overshot. Raises ``RuntimeError`` when the grid never mounts, and a
+    different one when it mounts but neither chevron is recognised.
     """
     label = day_cell_label(target)
 
@@ -183,8 +192,6 @@ def navigate_to_week(page: Page, target: date, *, max_clicks: int = 10) -> None:
         except Exception:
             return False
 
-    # Meta uses chevron-glyph text "Left" / "Right" as the button label
-    # (probed via DOM); aria-label is empty.
     next_btn = page.get_by_role("button", name=NEXT_WEEK_BTN_RE)
     prev_btn = page.get_by_role("button", name=PREV_WEEK_BTN_RE)
 
@@ -197,9 +204,15 @@ def navigate_to_week(page: Page, target: date, *, max_clicks: int = 10) -> None:
             break
         page.wait_for_timeout(_GRID_MOUNT_POLL_MS)
     else:
+        waited_s = _GRID_MOUNT_POLLS * _GRID_MOUNT_POLL_MS // 1000
+        if page.evaluate(_GRID_PRESENT_JS):
+            raise RuntimeError(
+                f"Planner grid is showing but no week navigation button matched "
+                f"within {waited_s}s (looking for {label}) — Meta likely renamed "
+                f"the chevrons; see NEXT_WEEK_BTN_RE in instagram_labels."
+            )
         raise RuntimeError(
-            f"Planner week grid did not mount within "
-            f"{_GRID_MOUNT_POLLS * _GRID_MOUNT_POLL_MS // 1000}s "
+            f"Planner week grid did not mount within {waited_s}s "
             f"(looking for {label})."
         )
 
