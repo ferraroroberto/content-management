@@ -188,7 +188,7 @@ Meta's class names are obfuscated and rotate — never anchor on classes. These 
 | step | selector |
 |------|----------|
 | Dismiss 'Get Meta Verified' upsell | `page.get_by_role("button", name=/^not now$/i)` — fires on first navigation only |
-| Navigate to target week | `page.get_by_role("button", name=/^(next week\|right)$/i)` — Meta uses chevron-glyph text `Left`/`Right` (NOT aria-label) |
+| Navigate to target week | `page.get_by_role("button", name=...)` with `NEXT_WEEK_BTN_RE` / `PREV_WEEK_BTN_RE` (`instagram_labels.py`): `Next` / `Previous` as visually hidden text (NOT aria-label) |
 | Find day-cell column | JS: find the header text node `"Mon 18"` and widen it to its header cell (the widest ancestor under 250px). The header row and the column bodies are separate subtrees with no shared column node, so the column is the header cell's x-range. |
 | Reveal Schedule dropdown | Move the mouse into the column body 120px below the header. Then pick the bottom-most visible `[aria-haspopup="menu"]` whose text starts with "Schedule" and whose horizontal centre lies inside that header cell. Each non-today column shows its own button only while hovered. Today's column has a mid-column slot button instead. |
 | Open Schedule menu | The day-column `Schedule ▾` is a split-button (`aria-haspopup="menu"`). Its menu — `Schedule post` / `Schedule story` / `Create reel` / `Schedule ad` — only opens on a **JS-native** `el.click()`; Playwright's synthetic mouse `.click()` leaves it closed (same half-bound React handler as the Add-media button below). Opening via Playwright click is why story scheduling silently times out while post appears to work. |
@@ -209,7 +209,7 @@ Meta's class names are obfuscated and rotate — never anchor on classes. These 
 ## Gotchas
 
 - **The 'Get Meta Verified' upsell modal blocks every click on first navigation.** A `data-surface=GeoIllustrationModal` overlay intercepts pointer events. The script clicks `Not now` after page load (and again between days, just in case).
-- **The calendar planner defaults to the current week.** To schedule for a day in a later week, click the `Right` button (chevron-glyph text, not aria-label "Next week") until the target day's column is rendered. Same for past weeks via `Left`.
+- **The calendar planner defaults to the current week.** To schedule for a day in a later week, click the `Next` chevron (named by visually hidden text) until the target day's column is rendered; `Previous` goes back. A grid that shows but matches neither name raises its own error, apart from a grid that never mounts.
 - **Each `Schedule story` / `Schedule post` opens a SUB-modal first** with default date/time pre-set to "next active time" (typically not your target). Cancel it and use the main composer's date/time inputs instead, which are deterministic.
 - **Both the sub-modal AND the main composer have a `Cancel` button.** A page-wide `get_by_role("button", "Cancel").first` may click the main composer's Cancel and discard everything. Always scope Cancel to within the sub-modal's heading ancestor.
 - **Meta opens its file picker on click — there's no addressable `input[type=file]` in advance.** Use `page.expect_file_chooser()` around the `Add photo/video` click and feed the files via `file_chooser.set_files([...])`.
