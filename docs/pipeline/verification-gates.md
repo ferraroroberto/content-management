@@ -248,18 +248,26 @@ entry, and it is a reviewed decision.
 See the scaffold's `docs/ratchets/web/request-budget-ratchet.md` for the exit codes and keys and its
 polling-budget page for the reasons behind the rules.
 
-## 12. Personal-data ratchet (`fleet_ratchets.personal_data_ratchet`)
+## 12. Port host ratchet (`fleet_ratchets.port_host_ratchet`)
+
+Fails when a tracked or unignored script or code file gains a port, a private-network host or a local hub address literal, beyond `.ratchets/port-host.json`. The baselined hits are defaults written beside their readers; no file is listed as a `resolvers` entry, because `config/loader.py` holds no default. Exit 3 (git or a file it could not read) is NOT CONFIRMED. Read the value through config, or keep it with a reasoned `port-host-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See [port-host-ratchet.md](../ratchets/machine/port-host-ratchet.md) for the rules and keys.
+
+## 13. Clean tree ratchet (`fleet_ratchets.clean_tree_ratchet`)
+
+Runs the start smoke in `.fleet.toml` and fails when it leaves a path in `git status` beyond `.ratchets/clean-tree.json`, which is empty. The smoke imports the panel's ASGI entry and renders its first section through Streamlit's `AppTest`: no server, no port, no config file and no live service, so the running panel is never touched. A write by another section, a button or a pipeline is not observed. Exit 3 (the smoke failed, hung or the page raised) is NOT CONFIRMED. See [clean-tree-ratchet.md](../ratchets/machine/clean-tree-ratchet.md) for the rules and keys.
+
+## 14. Personal-data ratchet (`fleet_ratchets.personal_data_ratchet`)
 
 Fails when a tracked file gains an absolute local user or checkout path, a personal email address, the owner's handle used as a value, or a word from the machine-local term list (never committed), beyond `.ratchets/personal-data.json`. `LICENSE` is in `exclude`. A finding is reported as file, line and rule, never as the matched text. Exit 3 (a rule `unknown`, as with no term list on the machine, or a file it could not read) is NOT CONFIRMED. Replace the value with a placeholder or move it to ignored local config; a hit that must stay carries a reasoned `<rule>-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See the scaffold's `docs/ratchets/safety/personal-data-ratchet.md` for the rules and keys.
 
-## 13. Glossary ratchet (`fleet_ratchets.glossary_ratchet`)
+## 15. Glossary ratchet (`fleet_ratchets.glossary_ratchet`)
 
 Fails when a tracked file gains a word the fleet glossary (`docs/fleet-glossary.md`) or `GLOSSARY.md` lists under _Avoid_, beyond `.ratchets/glossary.json`, or when a glossary entry is malformed. Exit 3 (could not read what it needed) is NOT CONFIRMED. Shrink the baseline with `--update-baseline`.
 
-## 14. Start here ratchet (`fleet_ratchets.start_here_ratchet`)
+## 16. Start here ratchet (`fleet_ratchets.start_here_ratchet`)
 
 Fails when `docs/start-here.md` or `docs/quick-reference.md` is missing or still holds template text, when a step of the start page lacks its `Check:` or `If it fails:` line or the closing `For an agent` block, or when `README.md` stops linking the start page, beyond `.ratchets/start-here.json`. The baseline is empty and stays empty. Exit 3 (a page it could not read) is NOT CONFIRMED. It does not run the commands on those pages. See [start-here-ratchet.md](../ratchets/writing/start-here-ratchet.md) for the rules and keys.
 
-## 15. Security ratchet (`fleet_ratchets.security_ratchet`)
+## 17. Security ratchet (`fleet_ratchets.security_ratchet`)
 
 Runs ruff's bandit codes, Semgrep (the registry packs plus `the package's security_rules/`) and pip-audit over `requirements.txt`, keys their findings into one list and fails on a new High finding, or a new finding in a file the change touches, beyond `.ratchets/security.json`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`, not packages of this venv. Exit 3 (a listed scanner missing or silent) is NOT CONFIRMED. A finding names the tool, rule and file, never an exploit path. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. It also fails when `tests/api/security/test_security_contract.py` is missing, holds a `FILL:` line, or leaves one of redirect, replay and ticket neither checked nor marked `security-contract-exempt` with a reason (`require_contract = true`). See [security-ratchet.md](../ratchets/safety/security-ratchet.md) for the tools and keys.

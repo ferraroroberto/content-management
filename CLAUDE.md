@@ -49,6 +49,8 @@ Guidance, not a guarantee: no check in this repo reads issue or PR text.
 - `[runtime_write_ratchet]`: `docs/ratchets/safety/runtime-write-ratchet.md`. Runtime output goes under `data/` or the runtime root.
 - `[usage_track_ratchet]`: `docs/ratchets/web/usage-track-ratchet.md`.
 - `[request_budget_ratchet]`: `docs/ratchets/web/request-budget-ratchet.md`.
+- `[port_host_ratchet]`: `docs/ratchets/machine/port-host-ratchet.md`.
+- `[clean_tree_ratchet]`: `docs/ratchets/machine/clean-tree-ratchet.md`. Its smoke renders only the control panel's first section.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - `[start_here_ratchet]`: `docs/ratchets/writing/start-here-ratchet.md`.
