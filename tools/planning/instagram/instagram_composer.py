@@ -47,6 +47,7 @@ from tools.planning.instagram.instagram_labels import (
     NEXT_WEEK_BTN_RE,
     NOT_NOW_BTN_RE,
     PREV_WEEK_BTN_RE,
+    SUBMITTING_TEXT_RE,
     day_cell_label,
 )
 
@@ -375,6 +376,20 @@ def fill_post_text(page: Page, caption: str) -> None:
     raise RuntimeError("Could not find any caption field to fill.")
 
 
+# How long a composer may stay open after Schedule, and the ceiling while Meta's
+# "Scheduling your…" overlay shows the submit is still being processed.
+COMPOSER_CLOSE_TIMEOUT_MS = 30000
+SUBMITTING_CEILING_MS = 180000
+
+
+def submit_in_progress(page: Page) -> bool:
+    """Whether the submit overlay is showing; an unreadable page counts as not."""
+    try:
+        return page.get_by_text(SUBMITTING_TEXT_RE).first.is_visible()
+    except Exception:
+        return False
+
+
 def cancel_composer(page: Page) -> None:
     """Best-effort: cancel the open composer to return to the planner."""
     for name in ("Cancel", "Close"):
@@ -402,6 +417,9 @@ __all__ = [
     "open_day_schedule_menu",
     "fill_post_text",
     "cancel_composer",
+    "submit_in_progress",
+    "COMPOSER_CLOSE_TIMEOUT_MS",
+    "SUBMITTING_CEILING_MS",
 ]
 
 
