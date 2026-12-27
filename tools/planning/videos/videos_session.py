@@ -43,6 +43,7 @@ sys.path.append(str(Path(__file__).parents[3]))
 from common.atomic_write import atomic_output_path  # noqa: E402
 from common.runtime_files import ensure_folder
 from config.no_window import NO_WINDOW  # noqa: E402
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     LoginRequiredError,
     load_config_block,
@@ -646,6 +647,7 @@ def run_video_driver(
     ``platform`` is the two-letter label (``"TH"`` / ``"TW"`` / ``"IG"``) in log lines and failure
     screenshots. A failed login check marks every row LOGIN-REQUIRED; a row raising ``RuntimeError`` or a
     Playwright timeout is FAIL (screenshot, cancel the composer, return home) and the loop moves on.
+    A row raising ``PostMayBeLiveError`` is UNCONFIRMED and its composer is not cancelled.
     ``schedule_one(session, cfg, video_cfg, row, dry_run=)`` returns the row's status text;
     ``after_login(page)`` runs once after the post-login settle.
     """
@@ -670,6 +672,18 @@ def run_video_driver(
             try:
                 status = schedule_one(session, cfg, video_cfg, row, dry_run=dry_run)
                 results.append({"day": row.day_title, "status": RowStatus.DRY if dry_run else RowStatus.LIVE, "detail": status})
+            except PostMayBeLiveError as err:
+                shot = session.screenshot_failure(f"{row.day_title}-{platform.lower()}-video-unconfirmed")
+                log.error(
+                    "❓ %s %s unconfirmed — it may be scheduled, check %s before re-running: %s (screenshot %s)",
+                    platform, row.day_title, platform, err, shot,
+                )
+                # No Cancel: it could abort a submit still being processed.
+                return_home(session.page, cfg["feed_url"])
+                results.append({
+                    "day": row.day_title, "status": RowStatus.UNCONFIRMED,
+                    "detail": f"may be scheduled, check {platform} before re-running: {err} (screenshot {shot})",
+                })
             except (RuntimeError, PWTimeoutError) as err:
                 shot = session.screenshot_failure(f"{row.day_title}-{platform.lower()}-video-error")
                 log.error("❌ %s %s failed: %s (screenshot %s)", platform, row.day_title, err, shot)

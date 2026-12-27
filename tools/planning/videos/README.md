@@ -102,7 +102,9 @@ attach helper. See:
   confirmation dialog, so `wait_reel_composer_closes` treats *either* the URL
   leaving the composer *or* that dialog appearing as success, then clicks its
   `Done` button. A URL-only check false-FAILs an already-scheduled
-  reel.
+  reel. It waits 30 s, and up to 180 s while the submit overlay shows. From the
+  `Schedule` click onward an unread submit ends the leg `UNCONFIRMED`, not
+  `FAIL`: check the Planner before re-running, which would schedule it again.
 - Twitter (X): `tools/planning/twitter/schedule_twitter_posts.py` — same
   `SideNav_NewTweet_Button`, same `fileInput` (accepts .mp4 directly),
   same `scheduleOption` + 6 native selects.

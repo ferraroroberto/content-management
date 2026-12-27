@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parents[3]))
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     CLICK_SETTLE_MS,
     COMPOSER_SETTLE_MS,
@@ -111,11 +112,15 @@ def schedule_one_video(
     # aria-disabled until the date/time are valid and the upload is done.
     wait_reel_footer_enabled(page, "Schedule", timeout_ms=120000)
     screenshot_best_effort(page, out_dir / f"{label}-ig-pre.png", logger)
-    click_reel_footer(page, "Schedule")
-    if not wait_reel_composer_closes(page, timeout_ms=30000):
-        shot = out_dir / f"{label}-ig-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"IG reel composer did not close — see {shot}")
+    # From the click onward Meta may hold the submit whatever the page shows.
+    try:
+        click_reel_footer(page, "Schedule")
+        closed = wait_reel_composer_closes(page)
+    except Exception as err:
+        raise PostMayBeLiveError(f"IG reel submit could not be read: {err}") from err
+    if not closed:
+        shot = screenshot_best_effort(page, out_dir / f"{label}-ig-FAIL.png", logger)
+        raise PostMayBeLiveError(f"IG reel composer did not close — see {shot or 'no screenshot'}")
     # On success Meta may stay on /reels_composer/ behind a "Reel scheduled"
     # confirmation dialog rather than navigating back — dismiss it so the next
     # day starts from a clean planner state.

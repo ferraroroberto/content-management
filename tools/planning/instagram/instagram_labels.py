@@ -48,8 +48,8 @@ SET_DATE_TIME_TEXT_RE = re.compile(r"^set date and time$", re.I)
 # Final 'Schedule' action text — also used as a scroll anchor in the composer.
 SCHEDULE_TEXT_RE = re.compile(r"^schedule$", re.I)
 
-# Overlay the composer holds while Meta processes a submitted story or post.
-SUBMITTING_TEXT_RE = re.compile(r"scheduling your (post|story)", re.I)
+# Overlay the composer holds while Meta processes a submitted story, post or reel.
+SUBMITTING_TEXT_RE = re.compile(r"scheduling your (post|story|reel)", re.I)
 
 # Calendar 'Next month' chevron (not anchored: Meta wraps the text with a glyph).
 NEXT_MONTH_BTN_RE = re.compile(r"next month", re.I)

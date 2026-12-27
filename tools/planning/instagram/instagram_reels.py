@@ -45,7 +45,12 @@ from tools.planning._session_base import (
     PANEL_LOAD_MS,
     POPUP_DISMISS_MS,
 )
-from tools.planning.instagram.instagram_composer import fill_input
+from tools.planning.instagram.instagram_composer import (
+    COMPOSER_CLOSE_TIMEOUT_MS,
+    SUBMITTING_CEILING_MS,
+    fill_input,
+    submit_in_progress,
+)
 from tools.planning.instagram.instagram_labels import NEXT_MONTH_BTN_RE
 
 # Shares the "instagram_schedule" logger (rather than a module-local
@@ -278,7 +283,7 @@ def dismiss_reel_success_dialog(page: Page) -> None:
         pass
 
 
-def wait_reel_composer_closes(page: Page, *, timeout_ms: int = 30000) -> bool:
+def wait_reel_composer_closes(page: Page, *, timeout_ms: int = COMPOSER_CLOSE_TIMEOUT_MS) -> bool:
     """Wait for either success signal that means the reel was scheduled.
 
     Two outcomes count as success, either of which ends the wait:
@@ -287,12 +292,18 @@ def wait_reel_composer_closes(page: Page, *, timeout_ms: int = 30000) -> bool:
         composer while the URL stays on /latest/reels_composer/.
         A URL-only check times out here and falsely reports failure even though
         the reel IS scheduled; the caller dismisses the dialog via "Done".
+
+    While the submit overlay shows, the deadline keeps ``timeout_ms`` ahead, up
+    to ``SUBMITTING_CEILING_MS`` in total.
     """
-    deadline = page.evaluate("() => Date.now()") + timeout_ms
-    while page.evaluate("() => Date.now()") < deadline:
+    start = page.evaluate("() => Date.now()")
+    deadline = start + timeout_ms
+    while (now := page.evaluate("() => Date.now()")) < deadline:
         if REELS_COMPOSER_URL_FRAGMENT not in (page.url or "").lower():
             return True
         if _reel_scheduled_dialog_visible(page):
             return True
+        if submit_in_progress(page):
+            deadline = max(deadline, min(now + timeout_ms, start + SUBMITTING_CEILING_MS))
         page.wait_for_timeout(CLICK_SETTLE_MS)
     return False

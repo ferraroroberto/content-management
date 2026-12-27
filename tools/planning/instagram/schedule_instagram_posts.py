@@ -66,6 +66,9 @@ from tools.planning._wip_rows import (  # noqa: E402
     resolve_image_path,
 )
 from tools.planning.instagram.instagram_composer import (  # noqa: E402
+    COMPOSER_CLOSE_TIMEOUT_MS,
+    SUBMITTING_CEILING_MS,
+    submit_in_progress,
     cancel_composer,
     dismiss_meta_verified_modal,
     fill_input,
@@ -76,7 +79,6 @@ from tools.planning.instagram.instagram_composer import (  # noqa: E402
 from tools.planning.instagram.instagram_labels import (  # noqa: E402
     SCHEDULE_TEXT_RE,
     SET_DATE_TIME_TEXT_RE,
-    SUBMITTING_TEXT_RE,
 )
 from tools.planning.instagram.instagram_session import (  # noqa: E402
     InstagramSession,
@@ -276,28 +278,14 @@ def wait_action_button_enabled(
     )
 
 
-# How long a composer may stay open after Schedule, and the ceiling while Meta's
-# "Scheduling your…" overlay shows the submit is still being processed.
-_COMPOSER_CLOSE_TIMEOUT_MS = 30000
-_SUBMITTING_CEILING_MS = 180000
-
-
-def _submit_in_progress(page: Page) -> bool:
-    """Whether the submit overlay is showing; an unreadable page counts as not."""
-    try:
-        return page.get_by_text(SUBMITTING_TEXT_RE).first.is_visible()
-    except Exception:
-        return False
-
-
 def _wait_composer_closes(
-    page: Page, planner_url: str, *, timeout_ms: int = _COMPOSER_CLOSE_TIMEOUT_MS,
+    page: Page, planner_url: str, *, timeout_ms: int = COMPOSER_CLOSE_TIMEOUT_MS,
 ) -> bool:
     """Wait until the URL leaves /composer/ (meaning the composer finished
     and Meta navigated back to the planner).
 
     While the submit overlay shows, the deadline keeps ``timeout_ms`` ahead, up
-    to ``_SUBMITTING_CEILING_MS`` in total.
+    to ``SUBMITTING_CEILING_MS`` in total.
 
     Meta can pop an upsell modal (such as "Simplify how you earn from
     Facebook") right after Schedule succeeds, holding the browser on
@@ -312,8 +300,8 @@ def _wait_composer_closes(
         if dismiss_meta_verified_modal(page):
             logger.info("ℹ️ Dismissed post-Schedule modal while waiting for composer to close.")
             continue
-        if _submit_in_progress(page):
-            deadline = max(deadline, min(now + timeout_ms, start + _SUBMITTING_CEILING_MS))
+        if submit_in_progress(page):
+            deadline = max(deadline, min(now + timeout_ms, start + SUBMITTING_CEILING_MS))
         page.wait_for_timeout(CLICK_SETTLE_MS)
     return False
 
