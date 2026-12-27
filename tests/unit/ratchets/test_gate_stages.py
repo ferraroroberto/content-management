@@ -30,6 +30,8 @@ STAGES = [
     "runtime_write",
     "usage_track",
     "request_budget",
+    "port_host",
+    "clean_tree",
     "personal_data",
     "glossary",
     "start_here",
