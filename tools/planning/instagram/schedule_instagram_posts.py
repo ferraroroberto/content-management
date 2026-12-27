@@ -68,13 +68,13 @@ from tools.planning._wip_rows import (  # noqa: E402
 from tools.planning.instagram.instagram_composer import (  # noqa: E402
     COMPOSER_CLOSE_TIMEOUT_MS,
     SUBMITTING_CEILING_MS,
-    submit_in_progress,
     cancel_composer,
     dismiss_meta_verified_modal,
     fill_input,
     fill_post_text,
     open_day_schedule_menu,
     return_to_planner,
+    submit_in_progress,
 )
 from tools.planning.instagram.instagram_labels import (  # noqa: E402
     SCHEDULE_TEXT_RE,
