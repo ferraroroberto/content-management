@@ -20,6 +20,7 @@ from playwright.sync_api import FileChooser, Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     COMPOSER_SETTLE_MS,
     DIALOG_MOUNT_MS,
@@ -162,7 +163,8 @@ def run(
     """Open a single LI session, drive every row, return per-row status dicts.
 
     Status dict shape (matches sister schedulers): ``{"day", "status", "detail"}``
-    where status ∈ ``LIVE`` / ``DRY`` / ``FAIL`` / ``LOGIN-REQUIRED``.
+    where status ∈ ``LIVE`` / ``DRY`` / ``FAIL`` / ``LOGIN-REQUIRED`` /
+    ``UNCONFIRMED``. An ``UNCONFIRMED`` row's composer is not closed.
     """
     if not rows:
         return []
@@ -188,6 +190,18 @@ def run(
                         "detail": "LI login required (set on a prior row).",
                     })
                 break
+            except PostMayBeLiveError as err:
+                shot = session.screenshot_failure(f"{row.day_title}-li-video-unconfirmed")
+                logger.error(
+                    "❓ LI %s unconfirmed — it may be scheduled, check LI before re-running: %s (screenshot %s)",
+                    row.day_title, err, shot,
+                )
+                # No dialog close: it could abort a submit still being processed.
+                results.append({
+                    "day": row.day_title,
+                    "status": RowStatus.UNCONFIRMED,
+                    "detail": f"may be scheduled, check LI before re-running: {err} (screenshot {shot})",
+                })
             except (RuntimeError, FileNotFoundError, PWTimeoutError) as err:
                 shot = session.screenshot_failure(f"{row.day_title}-li-video-error")
                 logger.error("❌ LI %s failed: %s (screenshot %s)", row.day_title, err, shot)

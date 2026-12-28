@@ -81,7 +81,7 @@ attach helper. See:
   POST + CAROUSEL flows), which detects every `@CapitalizedName` (or
   `@First Last`) in the body and resolves it through LinkedIn's
   typeahead dropdown (see Gotchas). After the final Schedule click,
-  `wait_for_upload_complete` (same shared module) keeps the browser open
+  `wait_for_upload_complete` (`linkedin_upload_wait.py`) keeps the browser open
   until LinkedIn's background video upload settles (also see Gotchas).
 - Instagram (Meta planner): `tools/planning/videos/videos_instagram.py` via the
   **Reels composer** (`Create reel` in the day's `Schedule ▾` menu), not the
@@ -107,10 +107,12 @@ attach helper. See:
   `FAIL`: check the Planner before re-running, which would schedule it again.
 - Twitter (X): `tools/planning/twitter/schedule_twitter_posts.py` — same
   `SideNav_NewTweet_Button`, same `fileInput` (accepts .mp4 directly),
-  same `scheduleOption` + 6 native selects.
+  same `scheduleOption` + 6 native selects. From the final `Schedule` click
+  onward an unread submit ends the leg `UNCONFIRMED`, as on Reels above.
 - Threads: `tools/planning/threads/schedule_threads_posts.py` — same
   composer modal, same `_open_three_dots_menu` → `Schedule…`, same
-  calendar/time inputs + `Done` → final `Schedule`.
+  calendar/time inputs + `Done` → final `Schedule`. From that click onward an
+  unread submit ends the leg `UNCONFIRMED`.
 - Substack video note (in `post_substack_video_note.py`): `_open_note_composer`
   reused from the image flow; image-attach helper replaced with a
   direct push at the composer's pre-mounted
@@ -211,7 +213,9 @@ attach helper. See:
   queueing both for a duplicate. Same class of bug as the
   Instagram Reels URL-only check further down, and the same fix — confirm on
   the platform's own signal, not on a side effect. Full account in
-  [`tools/planning/linkedin/README.md`](../linkedin/README.md).
+  [`tools/planning/linkedin/README.md`](../linkedin/README.md). When no
+  signal arrives the video leg ends `UNCONFIRMED`: check Scheduled posts, and
+  that the video is attached, before re-running.
 - **The video composer re-mounts ~2 s after the Schedule dialog's Confirm.**
   A pre-click snapshot inside that gap matched no composer, leaving the row
   to the toast alone, and the video toast often arrives after the 45 s wait —

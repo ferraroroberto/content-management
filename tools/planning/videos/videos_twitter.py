@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 sys.path.append(str(Path(__file__).parents[3]))
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     CLICK_SETTLE_MS,
     DIALOG_MOUNT_MS,
@@ -184,14 +185,18 @@ def schedule_one_video(
     # processing; clicking before then is a silent no-op.
     _wait_tweet_button_enabled(page, VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS)
     screenshot_best_effort(page, out_dir / f"{label}-tw-pre.png", logger)
-    click_final_schedule_action(page)
-    # A large clip is still committing server-side after Schedule; the inline
-    # composer only reverts once that finishes. Use the video budget, not the
-    # image-sized default.
-    if not wait_composer_clears(page, timeout_ms=VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS):
-        shot = out_dir / f"{label}-tw-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"TW composer did not clear — see {shot}")
+    # From the click onward X may hold the submit whatever the page shows.
+    try:
+        click_final_schedule_action(page)
+        # A large clip is still committing server-side after Schedule; the inline
+        # composer only reverts once that finishes. Use the video budget, not the
+        # image-sized default.
+        cleared = wait_composer_clears(page, timeout_ms=VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS)
+    except Exception as err:
+        raise PostMayBeLiveError(f"TW submit could not be read: {err}") from err
+    if not cleared:
+        shot = screenshot_best_effort(page, out_dir / f"{label}-tw-FAIL.png", logger)
+        raise PostMayBeLiveError(f"TW composer did not clear — see {shot or 'no screenshot'}")
     page.wait_for_timeout(SHEET_OPEN_MS)
     shot = screenshot_best_effort(page, out_dir / f"{label}-tw-after.png", logger)
     logger.info("✅ LIVE %s TW video scheduled. Screenshot → %s", label, shot or "not captured")
