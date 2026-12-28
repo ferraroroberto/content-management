@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parents[3]))
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     COMPOSER_SETTLE_MS,
     PANEL_LOAD_MS,
@@ -85,14 +86,18 @@ def schedule_one_video(
 
     click_calendar_done(page)
     screenshot_best_effort(page, out_dir / f"{label}-th-pre.png", logger)
-    click_final_schedule_action(page)
-    # A large clip keeps uploading after Schedule; the New-thread dialog only
-    # closes once it finalizes. Use the video budget, not the image-sized
-    # default.
-    if not wait_composer_closes(page, timeout_ms=VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS):
-        shot = out_dir / f"{label}-th-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"TH composer did not close — see {shot}")
+    # From the click onward Threads may hold the submit whatever the page shows.
+    try:
+        click_final_schedule_action(page)
+        # A large clip keeps uploading after Schedule; the New-thread dialog only
+        # closes once it finalizes. Use the video budget, not the image-sized
+        # default.
+        closed = wait_composer_closes(page, timeout_ms=VIDEO_UPLOAD_FINALIZE_TIMEOUT_MS)
+    except Exception as err:
+        raise PostMayBeLiveError(f"TH submit could not be read: {err}") from err
+    if not closed:
+        shot = screenshot_best_effort(page, out_dir / f"{label}-th-FAIL.png", logger)
+        raise PostMayBeLiveError(f"TH composer did not close — see {shot or 'no screenshot'}")
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
     shot = screenshot_best_effort(page, out_dir / f"{label}-th-after.png", logger)
     logger.info("✅ LIVE %s TH video scheduled. Screenshot → %s", label, shot or "not captured")

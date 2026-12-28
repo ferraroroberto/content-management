@@ -41,6 +41,7 @@ from typing import Callable, Optional, TypeVar
 
 from playwright.sync_api import FileChooser, Page
 
+from tools.planning._failure import PostMayBeLiveError
 from tools.planning._session_base import (
     CLICK_SETTLE_MS,
     COMPOSER_SETTLE_MS,
@@ -833,6 +834,9 @@ def finalize_schedule(
     after the post is confirmed scheduled, so an error inside it is logged and
     swallowed: raising would report a scheduled row as FAIL, leave it
     Work-in-Progress and schedule it again on the next run.
+
+    Anything unread from the final Schedule click onward raises
+    ``PostMayBeLiveError``: LinkedIn may have taken the post.
     """
     click_schedule_confirm(page)
     page.wait_for_timeout(COMPOSER_SETTLE_MS)
@@ -846,16 +850,18 @@ def finalize_schedule(
     composer_locator = composer_dialog(page)
     pre_state = schedule_pre_state(page, composer_locator)
 
-    click_final_schedule(page)
-
     try:
+        click_final_schedule(page)
         signal = wait_for_schedule_confirmation(
             page, composer_locator, pre_state, label=log_label,
         )
-    except RuntimeError as err:
+    except Exception as err:
         shot = out_dir / f"{shot_stem}-FAIL.png"
-        page.screenshot(path=str(shot), full_page=False)
-        raise RuntimeError(f"{err} See {shot}")
+        try:
+            page.screenshot(path=str(shot), full_page=False)
+        except Exception as shot_err:
+            logger.warning("⚠️ %s: screenshot %s not captured: %s", log_label, shot.name, shot_err)
+        raise PostMayBeLiveError(f"{err} See {shot}") from err
     logger.info("🔔 %s: schedule confirmed via %s", log_label, signal)
 
     page.wait_for_timeout(COMPOSER_SETTLE_MS)

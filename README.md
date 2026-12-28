@@ -422,7 +422,8 @@ Each scheduled row ends in one of seven declared outcomes (`LIVE`, `DRY`, `SKIP`
 `tools/planning/row_outcome.py`; the summary table, the verdict and every exit code
 read it from there. A Twitter row that fails after the final Schedule click is
 checked against X's scheduled list; `UNCONFIRMED` means that list could not be read,
-so check X before the next run. See
+so check X before the next run. An unread weekly-video submit ends
+`UNCONFIRMED` too: check that platform before re-running. See
 [`docs/publishing/planning-row-outcome.md`](docs/publishing/planning-row-outcome.md).
 
 ## Reporting pipeline — overview
