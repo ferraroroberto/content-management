@@ -238,14 +238,22 @@ def _schedule_row(
     except (RuntimeError, PWTimeoutError) as err:
         shot = session.screenshot_failure(f"{row.day_title}-error")
         log.error("❌ %s post failed: %s (screenshot %s)", row.day_title, err, shot)
-        cancel_composer(session.page)
-        row_status, detail = RowStatus.FAIL, f"{err} (screenshot {shot})"
-        if confirm_may_be_live is not None and isinstance(err, PostMayBeLiveError):
-            row_status, detail = _settle_may_be_live(
-                confirm_may_be_live, session, cfg, row, payload,
-                error=str(err), shot=shot, wip_label=wip_label)
-            log.info("🔎 %s may-be-live row settled as %s: %s", row.day_title, row_status, detail)
-        return_home(session.page, cfg["feed_url"])
+        may_be_live = isinstance(err, PostMayBeLiveError)
+        if may_be_live and confirm_may_be_live is None:
+            # Nothing can read the platform back, and cancelling or leaving the
+            # composer could abort a submit it is still sending.
+            row_status = RowStatus.UNCONFIRMED
+            detail = (f"POST MAY BE LIVE, {wip_label} stays ticked: check the platform's "
+                      f"scheduled posts before re-running. {err} (screenshot {shot})")
+        else:
+            cancel_composer(session.page)
+            row_status, detail = RowStatus.FAIL, f"{err} (screenshot {shot})"
+            if may_be_live:
+                row_status, detail = _settle_may_be_live(
+                    confirm_may_be_live, session, cfg, row, payload,
+                    error=str(err), shot=shot, wip_label=wip_label)
+                log.info("🔎 %s may-be-live row settled as %s: %s", row.day_title, row_status, detail)
+            return_home(session.page, cfg["feed_url"])
         status_line = f"{row.day_title}: post:{row_status}({err})"
 
     # Untick the WIP checkbox only on a day known to be scheduled.
@@ -279,7 +287,7 @@ def run_single_post_scheduler(
     start view; ``after_login(page)`` is an optional post-login hook.
     ``confirm_may_be_live(session, cfg, row, payload)`` reads the platform back
     for a row that raised ``PostMayBeLiveError`` and returns ``(outcome, note)``;
-    without it such a row is ``FAIL``.
+    without it such a row is ``UNCONFIRMED`` and its composer is left alone.
     """
     wip_label = f"WIP-{platform}"
     link_label = platform

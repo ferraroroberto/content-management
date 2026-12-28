@@ -152,7 +152,8 @@ from the IG side of the editorial DB. The scheduler only **reads** these
     re-attempts a row that failed *before* the post was committed, but
     `schedule_post` raises `PostMayBeLiveError` from `_click_final_schedule_action`
     onward — past that point a failure no longer proves nothing happened, and a
-    retry would double-post. Losing one row to a manual re-run beats a duplicate.
+    retry would double-post. The row ends `UNCONFIRMED` with its composer left
+    alone and WIP TH ticked: check Threads' scheduled posts before re-running.
 
 ---
 

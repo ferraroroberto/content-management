@@ -57,6 +57,7 @@ from playwright.sync_api import TimeoutError as PWTimeoutError
 sys.path.append(str(Path(__file__).parents[3]))
 from tools.planning._captions import canonical_caption_from_publish_ig  # noqa: E402
 from tools.planning._dates import date_to_day_title  # noqa: E402
+from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._scheduler_main import (  # noqa: E402
     build_scheduler_parser,
     drop_already_scheduled,
@@ -957,6 +958,15 @@ def main() -> tuple[int, list[dict]]:
                 statuses.append(f"{row.day_title}: LOGIN-REQUIRED")
                 results.append({"day": row.day_title, "status": RowStatus.LOGIN_REQUIRED, "detail": str(err)})
                 break
+            except PostMayBeLiveError as err:
+                # The composer is left alone: closing it could abort a submit
+                # LinkedIn is still sending.
+                shot = session.screenshot_failure(f"{row.day_title}-error")
+                logger.error("❌ %s may be scheduled: %s (screenshot %s)", row.day_title, err, shot)
+                statuses.append(f"{row.day_title}: UNCONFIRMED ({err})")
+                results.append({"day": row.day_title, "status": RowStatus.UNCONFIRMED,
+                                "detail": ("POST MAY BE LIVE, WIP-LI stays ticked: check LinkedIn's "
+                                           f"scheduled posts before re-running. {err} (screenshot {shot})")})
             except (FileNotFoundError, RuntimeError, PWTimeoutError,
                     HTTPResponseError) as err:
                 shot = session.screenshot_failure(f"{row.day_title}-error")

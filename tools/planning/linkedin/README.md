@@ -123,7 +123,7 @@ The script will not double-schedule. Two layers of protection:
 1. The Notion query filter is `Work in Progress LI = true` — only ticked rows are even considered.
 2. After a successful **live** schedule, the script writes `Work in Progress LI = false` on that editorial row, so a subsequent run no longer matches it in the filter.
 
-In practice: run `--live` twice for the same week and the second run will report "Nothing to do" for every row that was scheduled by the first run. Failed rows keep their tick and will be retried on the next run.
+In practice: run `--live` twice for the same week and the second run will report "Nothing to do" for every row that was scheduled by the first run. Failed rows keep their tick and will be retried on the next run. An `UNCONFIRMED` row (the submit could not be read after the final Schedule click) keeps its tick too, but may already be scheduled: check LinkedIn's scheduled posts before re-running.
 
 The `link LI` column is also checked (rows where it's populated are skipped unless `--force`), but that URL is harvested by the existing notion_update pipeline only **after** LinkedIn publishes the post — so the WIP-LI untick is the primary idempotency guard at scheduling time.
 
