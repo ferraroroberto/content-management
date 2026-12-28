@@ -207,7 +207,8 @@ What it does:
 |------|--------------|
 | `bootstrap_session.py` | One-time interactive login. Opens real Chrome at LinkedIn's sign-in page; after you log in, pressing Enter saves the session to the persistent profile. |
 | `linkedin_session.py` | `LinkedInSession` context manager: launches the persistent-profile real-Chrome session and exposes `page` + a `screenshot_failure()` helper. |
-| `linkedin_composer.py` | Shared composer helpers (`fill_caption_with_mentions`, `wait_for_upload_complete`, the dialog locators and `finalize_schedule` — the Confirm → final Schedule → confirmed tail) used by photo + post + carousel + video flows. Lives here (not in `videos/`) because it's an LI-composer concern, not video-only. |
+| `linkedin_composer.py` | Shared composer helpers (`fill_caption_with_mentions`, the dialog locators and `finalize_schedule` — the Confirm → final Schedule → confirmed tail) used by photo + post + carousel + video flows. Lives here (not in `videos/`) because it's an LI-composer concern, not video-only. |
+| `linkedin_upload_wait.py` | `wait_for_upload_complete`: holds the browser open while LinkedIn's background video or PDF upload finishes, after `finalize_schedule` confirms the post. |
 | `linkedin_schedule_picker.py` | `set_schedule_datetime`: the Schedule dialog's date field and 15-minute time-slot menu, verified against LinkedIn's "Posting at …" summary line. Split out of `linkedin_composer.py`; used by every route between `open_schedule_dialog` and `finalize_schedule`. |
 | `linkedin_posts_body.py` | Loads the LI long caption off a posts-DB page (preferring the `textLI` cache, falling back to the page body, write-through chunked into ≤2000-char rich_text segments). Also pre-flights LI's 3000-char post limit. |
 | `linkedin_carousel_pdf.py` | Locates and checks the carousel PDF. `load_pdf_pages` reads it whole and counts its pages before upload. The fuzzy folder matcher normalizes common post/folder prefixes (`LI -`, `book thread -`, `monographic thread -`, `book -`) and maps a post title to a PDF under `thread/books`, `thread/monographic`, and `thread/individual illustrations with parts` via `SequenceMatcher`. `fuzzy_min_ratio` (0.6) is a hard floor — below it `locate_pdf` raises `FileNotFoundError` naming the top candidates so an unrelated PDF is never uploaded. |
@@ -266,7 +267,7 @@ LinkedIn's class names are obfuscated (`_6e37ba57`, `_876da3c4`, …) and rotate
 | Wait until Done is clickable | The Done control carries `aria-disabled="true"` until the PDF is processed **and** a title is present, so this runs *after* the title is filled — polling it first deadlocks. Logs the observed state every 15 polls |
 | Close document dialog (Done) | `dialog_locator(page) >> DONE_CTRL_SEL` — matched by **visible text**, as `<a>` or `<button>`, `:visible`-filtered |
 | Confirm LinkedIn's page count | `linkedin_document_pages.assert_document_page_count` reads `<title> • N pages` (`DOCUMENT_PAGES_RE`) off the composer's document card; a count that differs from the local one, or none within 15 s, fails the row before the Schedule dialog opens |
-| Background upload settle | `planning.linkedin.linkedin_composer.wait_for_upload_complete` — explicit signal fast path + 60s fallback (same as videos) |
+| Background upload settle | `planning.linkedin.linkedin_upload_wait.wait_for_upload_complete` — explicit signal fast path + 60s fallback (same as videos) |
 
 ---
 
@@ -409,7 +410,7 @@ This applies to the videos LI flow as well, since both flows use the same `fill_
 
 When you click the final Schedule button, LinkedIn **closes the composer immediately** but background media uploads (video uploads for the videos package, document/PDF uploads for the CAROUSEL route) keep running. If your Playwright context tears down before the upload finishes, the scheduled post is created with **no media** and clicking through to it in the Scheduled posts sheet shows *"Something went wrong, please try reloading the page"*. This is invisible to the caller — the `_wait_composer_clears` check passes, the driver returns `LIVE`, and you discover the failure only when you look at LinkedIn the next morning.
 
-### Implementation (`tools/planning/linkedin/linkedin_composer.py::wait_for_upload_complete`)
+### Implementation (`tools/planning/linkedin/linkedin_upload_wait.py::wait_for_upload_complete`)
 
 Order of attempts:
 

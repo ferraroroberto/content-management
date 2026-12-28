@@ -81,7 +81,7 @@ attach helper. See:
   POST + CAROUSEL flows), which detects every `@CapitalizedName` (or
   `@First Last`) in the body and resolves it through LinkedIn's
   typeahead dropdown (see Gotchas). After the final Schedule click,
-  `wait_for_upload_complete` (same shared module) keeps the browser open
+  `wait_for_upload_complete` (`linkedin_upload_wait.py`) keeps the browser open
   until LinkedIn's background video upload settles (also see Gotchas).
 - Instagram (Meta planner): `tools/planning/videos/videos_instagram.py` via the
   **Reels composer** (`Create reel` in the day's `Schedule ▾` menu), not the

@@ -33,6 +33,7 @@ _PACED_DRIVERS = (
     "tools/planning/instagram/schedule_instagram_posts.py",
     "tools/planning/linkedin/linkedin_composer.py",
     "tools/planning/linkedin/linkedin_schedule_picker.py",
+    "tools/planning/linkedin/linkedin_upload_wait.py",
     "tools/planning/linkedin/schedule_linkedin_posts.py",
     "tools/planning/threads/schedule_threads_posts.py",
     "tools/planning/threads/threads_composer.py",
