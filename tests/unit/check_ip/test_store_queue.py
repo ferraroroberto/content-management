@@ -75,12 +75,12 @@ class QueueTests(StoreTestCase):
         spent screening them.
         """
         _seed(self.conn, [
-            {"found_link": "https://www.linkedin.com/posts/ferraroroberto_a-activity-1-a"},
-            {"found_link": "https://www.linkedin.com/posts/ferraroroberto_b-activity-2-a"},
+            {"found_link": "https://www.linkedin.com/posts/own-handle_a-activity-1-a"},
+            {"found_link": "https://www.linkedin.com/posts/own-handle_b-activity-2-a"},
             {"found_link": "https://www.linkedin.com/posts/somebodyelse_c-activity-3-a"},
         ])
         served = screen.next_batch(self.conn, limit=10, source="LinkedIn",
-                                   exclude_posters=["ferraroroberto"])
+                                   exclude_posters=["own-handle"])
         self.assertEqual([r["found_link"].split("/posts/")[1].split("_")[0] for r in served],
                          ["somebodyelse"])
 
@@ -249,7 +249,7 @@ class QueueTests(StoreTestCase):
             {"found_link": "https://example.test/elsewhere", "source": "Instagram"},
             {"found_link": "https://example.test/retired"},
             {"found_link": "https://example.test/lookalike", "match_type": "Similar Match"},
-            {"found_link": "https://www.linkedin.com/posts/ferraroroberto_b-activity-2-a"},
+            {"found_link": "https://www.linkedin.com/posts/own-handle_b-activity-2-a"},
         ])
         for row_id in (eligible, decided, secondary, other_source, retired, similar, own):
             self._screen(row_id, credit="met", reason="only the credit was ever checked")
@@ -257,7 +257,7 @@ class QueueTests(StoreTestCase):
         self.conn.commit()
 
         served = screen.next_batch(self.conn, limit=50, source="LinkedIn", unassessed=True,
-                                   exclude_posters=["ferraroroberto"])
+                                   exclude_posters=["own-handle"])
         self.assertEqual([r["id"] for r in served], [eligible],
                          "the re-screen serve let through a row a normal serve excludes")
 

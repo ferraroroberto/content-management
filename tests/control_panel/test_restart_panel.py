@@ -20,7 +20,7 @@ from unittest import mock
 from config.no_window import NO_WINDOW
 from tools.app import restart_panel as rp
 
-ROOT = Path("C:/repo") if sys.platform == "win32" else Path("/repo")
+ROOT = Path("C:/repo-a") if sys.platform == "win32" else Path("/repo")
 VENV_PYTHON = str(ROOT / ".venv" / "Scripts" / "python.exe")
 BASE_PYTHON = str(ROOT.parent / "Python" / "python.exe")
 

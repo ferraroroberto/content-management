@@ -114,6 +114,7 @@ class SelectionTests(unittest.TestCase):
     def test_clip_text_joins_one_speakers_sentences(self) -> None:
         words = _words("I slept badly. Then I changed.", "host") + _words("Why?", "guest", start=3.0)
         ep = _episode(Path("."))
+        # term-name-exempt: the pipeline's default host name
         self.assertEqual(clips.clip_text(ep, words, 0.0, 10.0), "Roberto: I slept badly. Then I changed.\nGuest: Why?")
 
     def test_wrapped_or_malformed_replies_become_a_list(self) -> None:
@@ -207,20 +208,25 @@ class MetricsTests(unittest.TestCase):
 
 class CleanTests(unittest.TestCase):
     def test_parse_clean_reads_labels_and_continuations(self) -> None:
+        # term-name-exempt: the pipeline's default host name
         text = "Guest: Hello there.\n\nand more of it\n\n**Roberto:** Thanks."
+        # term-name-exempt: the pipeline's default host name
         self.assertEqual(package.parse_clean(text, ("Guest", "Roberto")), [
             {"speaker": "Guest", "text": "Hello there."},
             {"speaker": None, "text": "and more of it"},
-            {"speaker": "Roberto", "text": "Thanks."},
+            {"speaker": "Roberto", "text": "Thanks."},  # term-name-exempt: the pipeline's default host name
         ])
 
     def test_rejected_edit_is_retried_and_an_accepted_one_cached(self) -> None:
         from unittest.mock import patch
+        # term-name-exempt: the pipeline's default host name
         chunk = ["Guest: um so the the point is sleep matters a lot", "Roberto: yeah I I agree"]
         good = "Guest: So the point is, sleep matters a lot.\n\nRoberto: Yeah, I agree."
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(package, "ask", side_effect=["Sure! Here it is.", good]) as ask:
+            # term-name-exempt: the pipeline's default host name
             first = package._clean_chunk({}, None, chunk, ("Guest", "Roberto"), Path(tmp))
+            # term-name-exempt: the pipeline's default host name
             again = package._clean_chunk({}, None, chunk, ("Guest", "Roberto"), Path(tmp))
         self.assertEqual(ask.call_count, 2)  # one rejected, one accepted, then the cache
         self.assertEqual(first, again)

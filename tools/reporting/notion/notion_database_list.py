@@ -107,7 +107,7 @@ class NotionDatabaseLister:
                     database_info = {
                         "id": db_id,
                         "name": db_name,
-                        "url": f"https://www.notion.so/robertoferraro/{db_id}",
+                        "url": f"https://www.notion.so/{db_id}",
                         "replication": True,  # Default value
                         "supabase_table": self._normalize_table_name(db_name)  # Default based on name
                     }

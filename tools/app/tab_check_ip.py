@@ -302,6 +302,7 @@ def _grid_column_config() -> dict:
         "screen_credit_ok": st.column_config.TextColumn(
             "credit (BY)", width="small",
             help="Named, tagged, linked, or his own comment claims it. A bare "
+                 # term-app-exempt: the licensor, watermark or licence page this check looks for
                  "ROBERTOFERRARO.ART watermark is not credit."),
         "screen_noncommercial_ok": st.column_config.TextColumn(
             "non-commercial (NC)", width="small",

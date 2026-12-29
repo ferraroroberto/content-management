@@ -25,7 +25,7 @@ RULES = {"caps": {"hbr_per_edition": {"target": 3}, "same_author_per_edition": {
          "edition": {"must_read_topic_prior": {"personal development": 0.6, "leadership and management": 0.35, "innovation": 0.04}}}
 
 
-def _cand(i: int, *, topic: str, score: float, domain: str = "example.com", sender: str = "a@x.com",
+def _cand(i: int, *, topic: str, score: float, domain: str = "example.com", sender: str = "a@x.example",
           author: str = "", msg: str = None, **kw) -> rk.Candidate:
     c = rk.Candidate(cid=f"m{i}:0", message_id=msg or f"m{i}", sender_name=sender.split("@")[0], sender_address=sender,
                      subject="s", email_ts=f"2026-08-{10 + (i % 10):02d}T10:00:00+00:00", label=f"Article {i}",
@@ -40,7 +40,7 @@ class RankTests(unittest.TestCase):
     def test_caps_and_fill(self) -> None:
         cands = []
         for i in range(6):   # 6 HBR leadership → only 3 allowed
-            cands.append(_cand(i, topic="leadership and management", score=9 - i * 0.1, domain="hbr.org", sender="hbr@x.com"))
+            cands.append(_cand(i, topic="leadership and management", score=9 - i * 0.1, domain="hbr.org", sender="hbr@x.example"))
         for i in range(10, 20):  # 10 other leadership, 3 from the same author
             cands.append(_cand(i, topic="leadership and management", score=8 - i * 0.1, domain=f"d{i}.com",
                                sender=f"s{i}@x.com", author="Same Person" if i < 13 else ""))
@@ -81,16 +81,16 @@ class RankTests(unittest.TestCase):
         self.assertEqual(sel.picks["innovation"], [good])
 
     def test_same_article_different_tracking_params_dedupes(self) -> None:
-        a = _cand(1, topic="innovation", score=9.0, domain="hbr.org", sender="a@x.com")
-        b = _cand(2, topic="innovation", score=8.0, domain="hbr.org", sender="b@x.com")
+        a = _cand(1, topic="innovation", score=9.0, domain="hbr.org", sender="a@x.example")
+        b = _cand(2, topic="innovation", score=8.0, domain="hbr.org", sender="b@x.example")
         a.url = a.canonical = "https://hbr.org/2026/08/article?deliveryName=NL_1"
         b.url = b.canonical = "https://hbr.org/2026/08/article?deliveryName=NL_2"
         rk.select([a, b], RULES)
         self.assertEqual((a.verdict, b.verdict), ("selected", "duplicate"))
 
     def test_query_identified_articles_are_not_duplicates(self) -> None:
-        a = _cand(1, topic="innovation", score=9.0, domain="youtube.com", sender="a@x.com")
-        b = _cand(2, topic="innovation", score=8.0, domain="youtube.com", sender="b@x.com")
+        a = _cand(1, topic="innovation", score=9.0, domain="youtube.com", sender="a@x.example")
+        b = _cand(2, topic="innovation", score=8.0, domain="youtube.com", sender="b@x.example")
         a.url = a.canonical = "https://www.youtube.com/watch?v=AAAAAAAAAAA"
         b.url = b.canonical = "https://www.youtube.com/watch?v=BBBBBBBBBBB"
         self.assertNotEqual(a.path_key, b.path_key)
@@ -98,8 +98,8 @@ class RankTests(unittest.TestCase):
         self.assertEqual((a.verdict, b.verdict), ("selected", "selected"))
 
     def test_same_video_with_tracking_params_still_dedupes(self) -> None:
-        a = _cand(1, topic="innovation", score=9.0, domain="youtube.com", sender="a@x.com")
-        b = _cand(2, topic="innovation", score=8.0, domain="youtube.com", sender="b@x.com")
+        a = _cand(1, topic="innovation", score=9.0, domain="youtube.com", sender="a@x.example")
+        b = _cand(2, topic="innovation", score=8.0, domain="youtube.com", sender="b@x.example")
         a.url = a.canonical = "https://www.youtube.com/watch?v=AAAAAAAAAAA"
         b.url = b.canonical = "https://www.youtube.com/watch?v=AAAAAAAAAAA&utm_source=nl"
         rk.select([a, b], RULES)
@@ -113,11 +113,13 @@ class RankTests(unittest.TestCase):
         self.assertEqual(rk.slug_title("https://x.com/abc"), "https://x.com/abc")
 
     def test_one_pick_per_email_except_digests(self) -> None:
-        a = _cand(1, topic="innovation", score=9.0, msg="same", sender="x@y.com")
-        b = _cand(2, topic="innovation", score=8.0, msg="same", sender="x@y.com")
-        r1 = _cand(3, topic="innovation", score=9.0, msg="rw", sender="hello@readwise.io")
-        r2 = _cand(4, topic="innovation", score=8.0, msg="rw", sender="hello@readwise.io")
+        a = _cand(1, topic="innovation", score=9.0, msg="same", sender="x@y.example")
+        b = _cand(2, topic="innovation", score=8.0, msg="same", sender="x@y.example")
+        r1 = _cand(3, topic="innovation", score=9.0, msg="rw", sender="hello@readwise.example")
+        r2 = _cand(4, topic="innovation", score=8.0, msg="rw", sender="hello@readwise.example")
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
         h1 = _cand(5, topic="innovation", score=9.0, msg="hb", sender="digest@hbr.org", domain="hb1.com")
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
         h2 = _cand(6, topic="innovation", score=8.0, msg="hb", sender="digest@hbr.org", domain="hb2.com")
         rk.select([a, b, r1, r2, h1, h2], RULES)
         self.assertEqual(a.verdict, "selected")
@@ -129,25 +131,25 @@ class RankTests(unittest.TestCase):
 class PriorsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.pr = sc.Priors({
-            "sender_overrides": {"pay@wall.com": {"tier": "never"}, "fav@x.com": {"tier": "always"}},
-            "sender_priors": {"ranked": [{"address": "hit@x.com", "hit_rate_per_email": 0.9, "topics": {"innovation": 5}}],
-                              "floor": [{"address": "alumni@x.edu"}]},
+            "sender_overrides": {"pay@wall.example": {"tier": "never"}, "fav@x.example": {"tier": "always"}},
+            "sender_priors": {"ranked": [{"address": "hit@x.example", "hit_rate_per_email": 0.9, "topics": {"innovation": 5}}],
+                              "floor": [{"address": "alumni@x.example"}]},
             "domain_priors": [{"domain": "hbr.org", "picks": 150, "topics": {"leadership and management": 120}}],
         })
 
     def test_weights(self) -> None:
-        self.assertEqual(self.pr.sender("pay@wall.com")[0], 0.0)
-        self.assertEqual(self.pr.sender("FAV@x.com")[0], 1.5)
-        w, basis, new = self.pr.sender("hit@x.com")
+        self.assertEqual(self.pr.sender("pay@wall.example")[0], 0.0)
+        self.assertEqual(self.pr.sender("FAV@x.example")[0], 1.5)
+        w, basis, new = self.pr.sender("hit@x.example")
         self.assertAlmostEqual(w, 1.41, places=2)
         self.assertFalse(new)
-        self.assertEqual(self.pr.sender("alumni@x.edu")[0], sc.FLOOR_WEIGHT)
-        w, basis, new = self.pr.sender("someone@new.com")
+        self.assertEqual(self.pr.sender("alumni@x.example")[0], sc.FLOOR_WEIGHT)
+        w, basis, new = self.pr.sender("someone@new.example")
         self.assertTrue(new)
         self.assertEqual(basis, "new sender")
         self.assertGreater(self.pr.domain("hbr.org")[0], 0)
-        self.assertEqual(self.pr.topic_prior("hit@x.com", "hbr.org"), "innovation")
-        self.assertEqual(self.pr.topic_prior("nobody@x.com", "hbr.org"), "leadership and management")
+        self.assertEqual(self.pr.topic_prior("hit@x.example", "hbr.org"), "innovation")
+        self.assertEqual(self.pr.topic_prior("nobody@x.example", "hbr.org"), "leadership and management")
 
     def test_combine(self) -> None:
         m = sc.MetaScore(topic="innovation", fit=4, ok=True)
@@ -171,20 +173,20 @@ class PriorsTests(unittest.TestCase):
         # criteria.json is only as fresh as the last `criteria` build, which
         # nothing in the run/review flow re-runs — live must win.
         pr = sc.Priors(
-            {"sender_overrides": {"stale@x.com": {"tier": "always"}}},
-            live_overrides={"stale@x.com": {"tier": "never"}, "fresh@x.com": {"tier": "usually"}},
+            {"sender_overrides": {"stale@x.example": {"tier": "always"}}},
+            live_overrides={"stale@x.example": {"tier": "never"}, "fresh@x.example": {"tier": "usually"}},
         )
-        self.assertEqual(pr.sender("stale@x.com")[0], 0.0)
-        self.assertEqual(pr.sender("fresh@x.com")[0], 1.25)
+        self.assertEqual(pr.sender("stale@x.example")[0], 0.0)
+        self.assertEqual(pr.sender("fresh@x.example")[0], 1.25)
 
     def test_defaults_to_reading_overrides_json_from_disk(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "overrides.json"
-            path.write_text(json.dumps({"senders": {"live@x.com": {"tier": "always"}}}), encoding="utf-8")
+            path.write_text(json.dumps({"senders": {"live@x.example": {"tier": "always"}}}), encoding="utf-8")
             with mock.patch.object(sc, "load_overrides",
                                    lambda: json.loads(path.read_text(encoding="utf-8"))):
                 pr = sc.Priors({"sender_overrides": {}})
-        self.assertEqual(pr.sender("live@x.com")[0], 1.5)
+        self.assertEqual(pr.sender("live@x.example")[0], 1.5)
 
 
 class PaywallTests(unittest.TestCase):
@@ -210,16 +212,16 @@ class PaywallTests(unittest.TestCase):
 
 class ReportFeedbackTests(unittest.TestCase):
     def test_round_trip(self) -> None:
-        good = _cand(1, topic="innovation", score=8.0, sender="fav@x.com")
-        run = _cand(2, topic="innovation", score=5.0, sender="meh@x.com")
+        good = _cand(1, topic="innovation", score=8.0, sender="fav@x.example")
+        run = _cand(2, topic="innovation", score=5.0, sender="meh@x.example")
         sel = rk.select([good, run], RULES, per_topic=1)
         md = rp.render_report(title="t", window_start="2026-08-08", window_end="2026-08-15", edition_hint="N230", sel=sel,
                               emails=[{"message_id": "m1", "sender_name": "fav", "subject": "s", "timestamp": "2026-08-10",
                                        "sender_basis": "override:always", "is_new": False}],
-                              cands_by_email={"m1": [good, run]}, new_senders=[("New Guy", "new@x.com", 2)],
+                              cands_by_email={"m1": [good, run]}, new_senders=[("New Guy", "new@x.example", 2)],
                               floor_senders=[("Alumni", 3)], stats={"emails": 1, "links": 2, "scored": 2, "fetched": 0, "llm_calls": 0})
         self.assertIn("- [x]", md)
-        self.assertIn("<!-- cand:m1:0 sender:fav@x.com -->", md)
+        self.assertIn("<!-- cand:m1:0 sender:fav@x.example -->", md)
         self.assertIn("New senders", md)
         decisions = fb.parse_report(md)
         self.assertEqual([(d["cid"], d["pick"]) for d in decisions], [("m1:0", True), ("m2:0", False)])
@@ -231,17 +233,17 @@ class ReportFeedbackTests(unittest.TestCase):
         self.assertEqual(fb.window_from_name("triage-2026-08-08_2026-08-15.md"), ("2026-08-08", "2026-08-15"))
         with tempfile.TemporaryDirectory() as td:
             ov = Path(td) / "overrides.json"
-            ov.write_text(json.dumps({"senders": {"pay@wall.com": {"tier": "never"},
-                                                  "hand@x.com": {"tier": "rarely", "source": "manual"}}}), encoding="utf-8")
+            ov.write_text(json.dumps({"senders": {"pay@wall.example": {"tier": "never"},
+                                                  "hand@x.example": {"tier": "rarely", "source": "manual"}}}), encoding="utf-8")
             # the tally comes from the store (every decision ever) — tiers follow the same rules as before
-            changes = fb.apply_tiers({"meh@x.com": (3, 3), "pay@wall.com": (4, 4), "hand@x.com": (6, 6), "new@x.com": (2, 2)},
+            changes = fb.apply_tiers({"meh@x.example": (3, 3), "pay@wall.example": (4, 4), "hand@x.example": (6, 6), "new@x.example": (2, 2)},
                                      overrides_path=ov)
             data = json.loads(ov.read_text(encoding="utf-8"))
-            self.assertEqual(data["senders"]["meh@x.com"]["tier"], "usually")
-            self.assertEqual(data["senders"]["pay@wall.com"]["tier"], "never")        # owner veto never touched
-            self.assertEqual(data["senders"]["hand@x.com"]["tier"], "rarely")         # manual tier kept, reported
-            self.assertNotIn("new@x.com", data["senders"])                            # n < 3 → no tier yet
-            self.assertTrue(any("hand@x.com: manual tier rarely kept" in c for c in changes))
+            self.assertEqual(data["senders"]["meh@x.example"]["tier"], "usually")
+            self.assertEqual(data["senders"]["pay@wall.example"]["tier"], "never")        # owner veto never touched
+            self.assertEqual(data["senders"]["hand@x.example"]["tier"], "rarely")         # manual tier kept, reported
+            self.assertNotIn("new@x.example", data["senders"])                            # n < 3 → no tier yet
+            self.assertTrue(any("hand@x.example: manual tier rarely kept" in c for c in changes))
 
     def test_tier_rules(self) -> None:
         self.assertIsNone(fb.tier_for(2, 2))

@@ -58,8 +58,8 @@ class Episode:
     guest_headshot: Optional[Path] = None
     youtube_url: str = ""
     website_slug: str = ""
-    host_name: str = "Roberto Ferraro"
-    host_first: str = "Roberto"
+    host_name: str = "Roberto Ferraro"  # term-name-exempt: the podcast's public host and site
+    host_first: str = "Roberto"  # term-name-exempt: the podcast's public host and site
     package_dirname: str = "podcast package"
     extra: dict = field(default_factory=dict)
 
@@ -114,8 +114,8 @@ def load_episode(folder: Path, cfg: Optional[dict] = None) -> Episode:
         guest_headshot=(folder / headshot) if headshot else None,
         youtube_url=spec.get("youtube_url", ""),
         website_slug=spec.get("website_slug", ""),
-        host_name=host.get("name", "Roberto Ferraro"),
-        host_first=host.get("first", "Roberto"),
+        host_name=host.get("name", "Roberto Ferraro"),  # term-name-exempt: the podcast's public host and site
+        host_first=host.get("first", "Roberto"),  # term-name-exempt: the podcast's public host and site
         package_dirname=cfg.get("package_dirname", "podcast package"),
         extra={k: v for k, v in spec.items() if k not in known and k != "tracks"},
     )

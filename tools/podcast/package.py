@@ -292,6 +292,7 @@ def _thank_you(ep: Episode, n_clips: int) -> list[str]:
         f"Hi {ep.guest_first}!",
         "I hope you are having a great weekend.",
         "I am happy to share with you that our conversation is live on my website:",
+        # term-app-exempt: the podcast's public host and site term-domain-exempt: the podcast's public host and site
         f"https://www.robertoferraro.net/inspiring-conversations/{slug}",
         "YouTube link",
         ep.youtube_url or "(to add)",
@@ -357,6 +358,7 @@ def build_docx(ep: Episode, copy: dict, clips: list[dict], path: Path) -> Path:
 
     doc.add_heading("Links", 1)
     slug = ep.website_slug or "(slug)"
+    # term-app-exempt: the podcast's public host and site term-domain-exempt: the podcast's public host and site
     for label, value in (("Own page", f"https://www.robertoferraro.net/inspiring-conversations/{slug}"),
                          ("Youtube", ep.youtube_url or "(to add)"),
                          (f"{ep.guest_first} LinkedIn", "(to add)"),

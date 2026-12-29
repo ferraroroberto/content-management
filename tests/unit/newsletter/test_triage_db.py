@@ -176,7 +176,7 @@ class FakeSupabase:
 # helpers
 
 
-def _cand(i: int, *, topic: str, score: float, sender: str = "a@x.com", url: Optional[str] = None) -> rk.Candidate:
+def _cand(i: int, *, topic: str, score: float, sender: str = "a@x.example", url: Optional[str] = None) -> rk.Candidate:
     url = url or f"https://site{i}.com/post-{i}"
     c = rk.Candidate(cid=f"m{i}:0", message_id=f"m{i}", sender_name=f"S{i}", sender_address=sender, subject="s",
                      email_ts="2026-08-10T10:00:00+00:00", label=f"Title {i}", url=url, canonical=url,
@@ -195,9 +195,9 @@ class StoreTests(unittest.TestCase):
         db.set_client(None)
 
     def _store(self, start: str = "2026-08-08", end: str = "2026-08-15", *, scores=(9.0, 8.5, 5.0)) -> int:
-        cands = [_cand(1, topic="innovation", score=scores[0], sender="fav@x.com"),
-                 _cand(2, topic="innovation", score=scores[1], sender="meh@x.com"),
-                 _cand(3, topic="innovation", score=scores[2], sender="meh@x.com")]
+        cands = [_cand(1, topic="innovation", score=scores[0], sender="fav@x.example"),
+                 _cand(2, topic="innovation", score=scores[1], sender="meh@x.example"),
+                 _cand(3, topic="innovation", score=scores[2], sender="meh@x.example")]
         sel = rk.select(cands, {}, per_topic=2, runners_n=2)
         run_id = db.register_run(date.fromisoformat(start), date.fromisoformat(end), source="cache", model="m", criteria_version="1")
         emails = [{"message_id": f"m{i}", "sender_name": f"S{i}", "sender_address": c.sender_address, "subject": "s",
@@ -250,7 +250,7 @@ class StoreTests(unittest.TestCase):
             self.assertTrue(db.get_review("2026-08-08", "2026-08-15")["comment"].startswith("prefer"))
             self.assertTrue(db.list_runs()[0]["reviewed"])
             # tally: fav 1/1 yes, meh 1/2 yes — no tier yet
-            self.assertEqual(db.decision_tally()["meh@x.com"], (2, 1))
+            self.assertEqual(db.decision_tally()["meh@x.example"], (2, 1))
             # re-run the same window → new run, earlier ticks pre-fill the new frame
             run2 = self._store()
             frame2 = rv.review_frame(run2)
@@ -258,13 +258,13 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(list(frame2["note"])[2], "promoted: great story")
             # backtest-style run on another window adds decisions → tier flips
             for k, (s, e) in enumerate((("2026-07-04", "2026-07-11"), ("2026-07-11", "2026-07-18"))):
-                db.save_decisions(s, e, [{"canonical": f"https://m.com/{k}", "sender_address": "MEH@x.com", "pick": True}])
+                db.save_decisions(s, e, [{"canonical": f"https://m.com/{k}", "sender_address": "MEH@x.example", "pick": True}])
             # the same article decided again in an overlapping window counts once (latest wins)
-            db.save_decisions("2026-07-18", "2026-07-25", [{"canonical": "https://m.com/1", "sender_address": "meh@x.com", "pick": True}])
-            self.assertEqual(db.decision_tally()["meh@x.com"], (4, 3))
+            db.save_decisions("2026-07-18", "2026-07-25", [{"canonical": "https://m.com/1", "sender_address": "meh@x.example", "pick": True}])
+            self.assertEqual(db.decision_tally()["meh@x.example"], (4, 3))
             changes = fb.apply_tiers(db.decision_tally(), overrides_path=ov)
-            self.assertEqual(json.loads(ov.read_text(encoding="utf-8"))["senders"]["meh@x.com"]["tier"], "usually")
-            self.assertTrue(any("meh@x.com" in c for c in changes))
+            self.assertEqual(json.loads(ov.read_text(encoding="utf-8"))["senders"]["meh@x.example"]["tier"], "usually")
+            self.assertTrue(any("meh@x.example" in c for c in changes))
 
     def test_review_frame_prefills_corrected_topic(self) -> None:
         run_id = self._store()
@@ -284,15 +284,15 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(rv.topic_counts(frame)["personal development"], 1)
         # a stored topic outside TOPICS (e.g. the "–" placeholder) never masks the engine's classification
         db.save_decisions("2026-08-08", "2026-08-15", [{"canonical": "https://site1.com/post-1", "topic": "–",
-                                                        "sender_address": "fav@x.com", "pick": True}])
+                                                        "sender_address": "fav@x.example", "pick": True}])
         self.assertEqual(rv.review_frame(run_id).set_index("cid").loc["m1:0", "topic"], "innovation")
 
     def test_save_decisions_merges_rows_sharing_a_canonical(self) -> None:
         """Two editor rows for one article (two emails / two topics) must not trip Postgres 21000, and a tick on
         either copy survives (#400)."""
-        a = {"canonical": "https://site1.com/post-1", "cid": "m1:0", "sender_address": "A@x.com", "title": "",
+        a = {"canonical": "https://site1.com/post-1", "cid": "m1:0", "sender_address": "A@x.example", "title": "",
              "url": "", "topic": "innovation", "pick": False, "star": True}
-        b = {"canonical": "https://site1.com/post-1", "cid": "m2:0", "sender_address": "b@x.com", "title": "Post 1",
+        b = {"canonical": "https://site1.com/post-1", "cid": "m2:0", "sender_address": "b@x.example", "title": "Post 1",
              "url": "https://site1.com/post-1?x=1", "topic": "leadership", "pick": True, "must_read": True,
              "note": "keep"}
         other = {"canonical": "https://site2.com/post-2", "pick": False}
@@ -304,7 +304,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(len(dec), 2)
         row = dec["https://site1.com/post-1"]
         self.assertTrue(row["pick"] and row["star"] and row["must_read"])
-        self.assertEqual((row["cid"], row["sender_address"], row["topic"]), ("m1:0", "a@x.com", "innovation"))
+        self.assertEqual((row["cid"], row["sender_address"], row["topic"]), ("m1:0", "a@x.example", "innovation"))
         self.assertEqual((row["title"], row["url"], row["note"]), ("Post 1", "https://site1.com/post-1?x=1", "keep"))
         self.assertFalse(dec["https://site2.com/post-2"]["pick"])
 
@@ -312,15 +312,15 @@ class StoreTests(unittest.TestCase):
         self._store()
         with tempfile.TemporaryDirectory() as td:
             ov = Path(td) / "overrides.json"
-            res = fb.apply([{"cid": "m1:0", "sender_address": "fav@x.com", "pick": True, "title": "t",
+            res = fb.apply([{"cid": "m1:0", "sender_address": "fav@x.example", "pick": True, "title": "t",
                              "url": "https://site1.com/post-1", "canonical": "https://site1.com/post-1"}],
                            window=("2026-08-08", "2026-08-15"), overrides_path=ov)
             self.assertEqual(res["saved"], 1)
-            self.assertEqual(db.decision_tally()["fav@x.com"], (1, 1))
-            dry = fb.apply([{"cid": "x", "sender_address": "fav@x.com", "pick": True, "canonical": "https://site9.com/p"}],
+            self.assertEqual(db.decision_tally()["fav@x.example"], (1, 1))
+            dry = fb.apply([{"cid": "x", "sender_address": "fav@x.example", "pick": True, "canonical": "https://site9.com/p"}],
                            window=("2026-08-15", "2026-08-22"), overrides_path=ov, dry_run=True)
             self.assertEqual(dry["saved"], 0)
-            self.assertEqual(db.decision_tally()["fav@x.com"], (1, 1))     # dry run stored nothing
+            self.assertEqual(db.decision_tally()["fav@x.example"], (1, 1))     # dry run stored nothing
 
     def test_import_history(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -400,13 +400,13 @@ class StoreTests(unittest.TestCase):
             ov = Path(td) / "overrides.json"
             with unittest.mock.patch.object(rv, "load_overrides", return_value={"senders": {}}):
                 new = rv.new_senders(run_id)
-            self.assertEqual([n["sender_address"] for n in new], ["meh@x.com"])
+            self.assertEqual([n["sender_address"] for n in new], ["meh@x.example"])
             self.assertEqual(new[0]["tier"], "review")
-            rv.set_sender_tier("MEH@x.com", "usually", name="S3", overrides_path=ov)
+            rv.set_sender_tier("MEH@x.example", "usually", name="S3", overrides_path=ov)
             data = json.loads(ov.read_text(encoding="utf-8"))
-            self.assertEqual(data["senders"]["meh@x.com"]["source"], "manual")
-            rv.set_sender_tier("meh@x.com", "review", overrides_path=ov)     # back to default = entry removed
-            self.assertNotIn("meh@x.com", json.loads(ov.read_text(encoding="utf-8"))["senders"])
+            self.assertEqual(data["senders"]["meh@x.example"]["source"], "manual")
+            rv.set_sender_tier("meh@x.example", "review", overrides_path=ov)     # back to default = entry removed
+            self.assertNotIn("meh@x.example", json.loads(ov.read_text(encoding="utf-8"))["senders"])
             with self.assertRaises(ValueError):
                 rv.set_sender_tier("a@b.c", "sometimes", overrides_path=ov)
 
