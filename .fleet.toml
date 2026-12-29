@@ -427,3 +427,50 @@ enabled   = true
 baseline  = ".ratchets/clean-tree.json"
 smoke     = ["{python}", "-c", """import sys; sys.path[:0] = ['.', 'tools/app']; import server; from streamlit.testing.v1 import AppTest; at = AppTest.from_file('tools/app/app.py', default_timeout=60).run(); sys.exit(1 if at.exception else 0)"""]
 timeout_s = 120
+
+# The gate on another machine (project-scaffolding docs/testing/remote-gate-hosts.md): this repo's gate
+# without PowerShell, whole suites whatever the diff. A `not_run` ratchet runs on the PC after the host's pass.
+# fleet-config sends no gate whose enabled ratchet is in neither list.
+[ci.remote_gate]
+python       = "3.14"
+requirements = ["requirements.txt"]
+browsers     = ["chromium"]
+timeout_s    = 1500
+commands     = [
+    ["python", "-m", "fleet_ratchets.comment_ratchet"],
+    ["python", "-m", "fleet_ratchets.static_ratchet"],
+    ["python", "-m", "fleet_ratchets.docs_ratchet"],
+    ["python", "-m", "fleet_ratchets.structure_ratchet"],
+    ["python", "-m", "fleet_ratchets.instruction_ratchet"],
+    ["python", "-m", "fleet_ratchets.doc_refs_ratchet"],
+    ["python", "-m", "fleet_ratchets.dead_code_ratchet"],
+    ["python", "-m", "fleet_ratchets.conventions_ratchet"],
+    ["python", "-m", "fleet_ratchets.runtime_write_ratchet"],
+    ["python", "-m", "fleet_ratchets.usage_track_ratchet"],
+    ["python", "-m", "fleet_ratchets.request_budget_ratchet"],
+    ["python", "-m", "fleet_ratchets.glossary_ratchet"],
+    ["python", "-m", "fleet_ratchets.start_here_ratchet"],
+    ["python", "-m", "fleet_ratchets.port_host_ratchet"],
+    ["python", "-m", "fleet_ratchets.clean_tree_ratchet"],
+    ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --snapshot $TMPDIR/runtime-write.json"],
+    [
+        "python", "-m", "pytest", "-q", "tests", "--ignore=tests/scheduling/test_planning_killed_run_alert.py",
+        "--ignore=tests/scheduling/test_single_source_facts.py", "--ignore=tests/test_run_module_exit_codes.py",
+        "--ignore=tests/unit/reporting/test_all_zero_posts.py", "--ignore=tests/unit/reporting/test_coverage_rule.py",
+        "--ignore=tests/unit/reporting/test_reporting_date_arg.py", "--ignore=tests/unit/reporting/test_social_api_client_scrape_retry.py",
+        "--ignore=tests/unit/reporting/test_threads_outage_reporting.py", "--ignore=tests/unit/reporting/test_undated_posts.py",
+        "--ignore=tests/unit/substack_publishing/test_substack_exit_codes.py", "--deselect",
+        "tests/unit/app/test_launcher_exit_codes.py::LauncherExitCodeTests::test_every_launcher_uses_crlf_line_endings", "--deselect",
+        "tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_missing_shows_the_command_and_the_stand_in",
+        "--deselect", "tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_unreadable_report_reads_unknown",
+        "--deselect",
+        "tests/unit/newsletter/test_triage_state_unreadable.py::LessonsTests::test_unparseable_reply_warns_but_empty_reply_does_not",
+        "--deselect", "tests/unit/videos/test_videos_windows_safe_clip_name.py::LoadClipPayloadPathTests",
+    ],
+    ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --probe $TMPDIR/runtime-write.json"],
+]
+not_run      = [
+    "fleet_ratchets.personal_data_ratchet: its list of private terms never leaves the PC",
+    "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
+    "the ten test files passed to --ignore: they import msvcrt, which only Windows has",
+]
