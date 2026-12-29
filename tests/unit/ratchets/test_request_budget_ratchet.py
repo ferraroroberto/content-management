@@ -46,7 +46,7 @@ class SeededPollTurnsTheGateRedTests(unittest.TestCase):
         self.page = self.repo / "site" / "page.js"
         self.page.write_text(self.CLEAN, encoding="utf-8")
         (self.repo / ".fleet.toml").write_text(
-            '[request_budget_ratchet]\nenabled = true\nbrowser_paths = ["site/**"]\nserver_paths = ["src/**"]\n',
+            '[request_budget_ratchet]\nenabled = true\nbrowser_paths = ["site/**"]\nserver_paths = ["scripts/**"]\n',
             encoding="utf-8",
         )
         self._git("init", "-q")

@@ -59,6 +59,7 @@ def ensure_folder(path: PathLike, *, parents: bool = True) -> Path:
     folder = Path(path)
     target = _checked(folder)
     # runtime-write-exempt: creates the folder the caller names; _checked() above raises when it is under a code folder
+    # security-exempt: the owner's configured folder; _checked() above refuses a code folder
     target.mkdir(parents=parents, exist_ok=True)
     return folder
 
@@ -67,6 +68,7 @@ def write_text_at(path: PathLike, text: str, *, encoding: str = "utf-8", newline
     """Write ``text`` to ``path``, replacing it; return the character count."""
     target = _checked(path)
     # runtime-write-exempt: writes the file the caller names; _checked() above raises when it is under a code folder
+    # security-exempt: the owner's configured folder; _checked() above refuses a code folder
     return target.write_text(text, encoding=encoding, newline=newline)
 
 
@@ -81,6 +83,7 @@ def copy_file_to(src: PathLike, dst: PathLike) -> Path:
     """Copy ``src`` to ``dst`` keeping its timestamps; return the destination."""
     target = _checked(dst)
     # runtime-write-exempt: copies to the destination the caller names; _checked() above raises when it is under a code folder
+    # security-exempt: the owner's configured folder; _checked() above refuses a code folder
     return Path(shutil.copy2(src, target))
 
 
