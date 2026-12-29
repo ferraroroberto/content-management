@@ -20,7 +20,7 @@ _STATS = {
     "senders": [
         {"sender": "Strong", "address": "strong@example.com", "emails": 10, "selected": 9, "hit_rate_per_email": 0.9,
          "hit_rate_per_link": 0.1, "stars": 2, "topics": {"innovation": 9}},
-        {"sender": "Floor", "address": "news@alumni.example.edu", "emails": 25, "selected": 0, "hit_rate_per_email": 0.0,
+        {"sender": "Floor", "address": "news@alumni.example", "emails": 25, "selected": 0, "hit_rate_per_email": 0.0,
          "hit_rate_per_link": 0.0, "stars": 0, "topics": {}},
         {"sender": "Rare", "address": "rare@example.com", "emails": 2, "selected": 1, "hit_rate_per_email": 0.5,
          "hit_rate_per_link": 0.2, "stars": 0, "topics": {"personal development": 1}},
@@ -46,17 +46,19 @@ class CriteriaTests(unittest.TestCase):
         ranked = [r["address"] for r in crit["sender_priors"]["ranked"]]
         floor = [r["address"] for r in crit["sender_priors"]["floor"]]
         self.assertEqual(ranked, ["strong@example.com"])      # ≥5 emails and picks
-        self.assertEqual(floor, ["news@alumni.example.edu"])  # ≥20 emails, 0 picks
+        self.assertEqual(floor, ["news@alumni.example"])  # ≥20 emails, 0 picks
         self.assertEqual(crit["window"]["match_rate"], 0.9)
 
     def test_owner_overrides_are_merged(self) -> None:
         # Overrides live in a gitignored, machine-local file (results/newsletter/triage/overrides.json)
         # that may not exist on this machine — stub it so the test doesn't depend on real owner data.
-        fake_overrides = {"senders": {"gustavorazzetti@substack.com": {"tier": "never", "reason": "paywalled"}}}
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
+        fake_overrides = {"senders": {"writer-a@substack.com": {"tier": "never", "reason": "paywalled"}}}
         with patch.object(cr, "load_overrides", return_value=fake_overrides):
             crit = cr.build_criteria(_STATS)
         ov = crit["sender_overrides"]
-        self.assertEqual(ov["gustavorazzetti@substack.com"]["tier"], "never")   # paywalled — owner rule
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
+        self.assertEqual(ov["writer-a@substack.com"]["tier"], "never")   # paywalled — owner rule
         self.assertIn("paywall", cr.RULES)
         self.assertIn("cadence", cr.RULES)
         self.assertIn("feedback_loop", cr.RULES)

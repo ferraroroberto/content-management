@@ -140,7 +140,7 @@ verdict, every annotation and every stored URL byte-identical.
 ## Three licence conditions, not one
 
 The illustrations are published under **CC BY-NC-ND 4.0**
-([robertoferraro.net/art](https://robertoferraro.net/art)), which is three
+([the licence page](https://robertoferraro.net/art)), which is three <!-- term-app-exempt: the licensor, watermark or licence page this check looks for term-domain-exempt: the licensor, watermark or licence page this check looks for -->
 conditions that must *all* hold. Each has its own column with the same polarity
 — `1` met, `0` violated, `2` **assessed but not establishable**, **`NULL` never
 assessed**:
@@ -151,7 +151,7 @@ assessed**:
 | `screen_noncommercial_ok` | **NC** — non-commercial | no promotional call to action **and** no paid or business context |
 | `screen_unmodified_ok` | **ND** — no derivatives | no crop, filter, added logo or text, no translation; signature intact |
 
-**A visible `ROBERTOFERRARO.ART` watermark is not credit.** The easiest rule to
+**A visible `ROBERTOFERRARO.ART` watermark is not credit.** The easiest rule to <!-- term-app-exempt: the licensor, watermark or licence page this check looks for -->
 get backwards: an intact watermark with no mention anywhere is still a BY
 violation. The watermark's *absence* is what counts against a post (as an ND
 violation), not its presence in its favour.

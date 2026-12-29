@@ -562,7 +562,7 @@ shrink it after a fix: [`docs/pipeline/verification-gates.md`](docs/pipeline/ver
 
 ## 📝 License and contact
 
-This project is free software for personal use from Roberto Ferraro 😇
+This project is free software for personal use from the repository owner 😇
 
 https://www.linkedin.com/in/ferraroroberto/
 

@@ -235,6 +235,7 @@ def clip_text(ep: Episode, words: list[dict], start: float, end: float) -> str:
 # ── copy ────────────────────────────────────────────────────────────────
 
 COPY_SYSTEM = (
+    # term-name-exempt: the podcast's public host and site
     "You write social copy for Roberto Ferraro, who curates leadership and personal-development "
     "ideas. Plain, warm, direct English. No hashtags, no buzzwords, no em dashes."
 )

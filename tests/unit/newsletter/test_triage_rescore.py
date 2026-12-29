@@ -36,9 +36,9 @@ from tools.newsletter.triage import (
 
 RUN = {"id": 18, "window_start": "2026-10-03", "window_end": "2026-10-10", "kind": "live", "status": "done",
        "stats": {"stage_a_engine": "both", "links": 3}}
-EMAILS = [{"message_id": "m2", "sender_name": "Late", "sender_address": "late@x.com", "subject": "b",
+EMAILS = [{"message_id": "m2", "sender_name": "Late", "sender_address": "late@x.example", "subject": "b",
            "ts": "2026-10-05T09:00:00+00:00"},
-          {"message_id": "m1", "sender_name": "Early", "sender_address": "early@x.com", "subject": "a",
+          {"message_id": "m1", "sender_name": "Early", "sender_address": "early@x.example", "subject": "a",
            "ts": "2026-10-04T09:00:00+00:00"}]
 CANDS = [{"cid": "m2:0", "message_id": "m2", "url": "https://b.com/p", "canonical": "https://b.com/p",
           "domain": "b.com", "title": "A stored page title", "in_notion": False, "reason": None,
@@ -52,7 +52,7 @@ CRITERIA = {"rules": {"topics": {t: {"themes": ["x"], "anti_themes": []} for t i
 
 def _priors() -> mock.MagicMock:
     p = mock.MagicMock(ranked={})
-    p.sender.side_effect = lambda addr: (0.8, "ranked", False) if addr == "late@x.com" else (1.0, "override", False)
+    p.sender.side_effect = lambda addr: (0.8, "ranked", False) if addr == "late@x.example" else (1.0, "override", False)
     p.domain.return_value = (0.25, 3)
     p.topic_prior.return_value = TOPICS[2]
     return p

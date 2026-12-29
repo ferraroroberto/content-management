@@ -74,7 +74,7 @@ def _toggle_theme() -> None:
 
 st.set_page_config(
     layout="wide",
-    page_title="Roberto · automation control panel",
+    page_title="Automation control panel",
     page_icon="🎛️",
 )
 

@@ -95,7 +95,7 @@ install at `~/.claude/hooks/notify_send.py`):
 
 ```
 $py = "$env:USERPROFILE/.fleet/config/.venv/Scripts/python.exe"
-# machine-path-exempt: legacy fallback while ~/.fleet is not yet written on every machine
+# machine-path-exempt: legacy fallback while ~/.fleet is not yet written on every machine; user-path-exempt: the same fallback
 if (-not (Test-Path $py)) { $py = "E:/automation/fleet-config/.venv/Scripts/python.exe" }
 & $py "$HOME/.claude/hooks/notify_send.py" --category attention --text "<message>"
 ```

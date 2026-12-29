@@ -110,11 +110,14 @@ class PublicationDomainTests(unittest.TestCase):
         self.assertEqual(gm.publication_domain("https://open.substack.com/pub/adamgrant/p/the-truth?utm_source=x"), "adamgrant.substack.com")
         self.assertEqual(gm.publication_domain("https://open.substack.com/pub/TheGoodBusy/p/slug"), "thegoodbusy.substack.com")
         # unresolved redirect / app-link → the sender's publication
-        self.assertEqual(gm.publication_domain("https://substack.com/redirect/abc?j=x", "mikefisher@substack.com"), "mikefisher.substack.com")
-        self.assertEqual(gm.publication_domain("https://substack.com/app-link/post?publication_id=1", "rishad+tag@substack.com"), "rishad.substack.com")
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
+        self.assertEqual(gm.publication_domain("https://substack.com/redirect/abc?j=x", "writer-a@substack.com"), "writer-a.substack.com")
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
+        self.assertEqual(gm.publication_domain("https://substack.com/app-link/post?publication_id=1", "writer-b+tag@substack.com"), "writer-b.substack.com")
         # nothing to derive from → the shared host stays (still one bucket, but only for truly unknown links)
-        self.assertEqual(gm.publication_domain("https://substack.com/redirect/abc", "someone@gmail.com"), "substack.com")
+        self.assertEqual(gm.publication_domain("https://substack.com/redirect/abc", "someone@gmail.example"), "substack.com")
         # everything else: host without www.
+        # personal-email-exempt: invented; the domain rules read this publisher's domain
         self.assertEqual(gm.publication_domain("https://www.hbr.org/2026/08/x?deliveryName=y", "x@hbr.org"), "hbr.org")
         self.assertEqual(gm.publication_domain("https://thegoodbusy.substack.com/p/x"), "thegoodbusy.substack.com")
 
