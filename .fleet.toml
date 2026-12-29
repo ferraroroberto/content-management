@@ -210,6 +210,7 @@ baseline = ".ratchets/runtime-write.json"
 # The tool packages (tools/) are this repo's code, beside src/, scripts/
 # and config/.
 code_folders = ["src", "scripts", "config", "tools"]
+may_be_empty = { "scripts" = "no Python there today; the runtime guard refuses writes to it all the same" }
 # Each returns a path under results/ or docs/screenshots/ (never a code folder): results_dir() is
 # <repo>/results/<name>, db_path()/raw_sidecar() sit under the check_ip store_folder (default
 # results/check_ip), screenshot_path() is docs/screenshots/<name>-desktop.png.

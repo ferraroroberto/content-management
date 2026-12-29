@@ -326,6 +326,7 @@ class Demo(_Model):
 
 def load_demo(folder: Path) -> Demo:
     """Parse ``<folder>/demo.json``; raises ``pydantic.ValidationError`` on a bad storyboard."""
+    # security-exempt: the folder the owner types on a page of this PC; only its demo.json is read, and it is validated
     return Demo.model_validate(json.loads((folder / DEMO_FILE).read_text(encoding="utf-8")))
 
 
@@ -334,6 +335,7 @@ def load_marks(folder: Path, demo: Demo, lang: str) -> dict[str, dict[str, list[
     path = folder / demo.marks.replace("{lang}", lang)
     if not path.is_file():
         return {}
+    # security-exempt: the folder the owner types on a page of this PC; the file name comes from its validated storyboard
     return json.loads(path.read_text(encoding="utf-8"))
 
 
