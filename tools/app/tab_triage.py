@@ -187,11 +187,13 @@ def _render_run_controls(runs: list[dict]) -> None:
                       on_click=_launch, args=(base + ["--rescore", str(stored["id"])] + (["--fresh"] if fresh else []) + tail,),
                       help="Scores the run's stored links again with the chosen engine — no Gmail fetch. Only the "
                            "top links' pages are fetched, mostly from the local cache.")
+            # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
             st.button("↻ Re-run week from Gmail", key="triage-rerun", disabled=running or not override,
                       on_click=_launch, args=(cmd + ["--force"],),
                       help="Reads the week's e-mails again (Gmail, or the history cache when offline) and "
                            "rebuilds the links from scratch.")
         else:
+            # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
             st.button("▶ Run triage", key="triage-run", type="primary", disabled=running or start >= end,
                       on_click=_launch, args=(cmd,))
         bt = st.text_input("backtest editions", value="", key="triage-backtest", placeholder="N226,N227",
@@ -345,6 +347,7 @@ def _render_lessons(run_id: int, start: str, end: str) -> None:
                        "text": st.column_config.TextColumn("lesson", width=1050)},
     )
     last = st.session_state.pop("triage-last-lessons", None)
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button("💾 Save lessons", key=f"{key}-save", on_click=_save_lessons, args=(key,),
               help="Writes text + accept flag to the store and re-exports the local lessons.json the "
                    "scoring brief reads.")
@@ -370,6 +373,7 @@ def _render_new_senders(run_id: int) -> None:
                        "emails": st.column_config.NumberColumn("emails", width="small")},
     )
     n = st.session_state.pop("triage-last-tiers", None)
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button("💾 Save sender tiers", key=f"{key}-save", on_click=_save_tiers, args=(run_id, key))
     if n is not None:
         st.success(f"saved {n} tier(s) to overrides.json")

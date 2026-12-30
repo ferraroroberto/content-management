@@ -4,3 +4,8 @@ backgroundColor = "#0E1117"
 secondaryBackgroundColor = "#262730"
 textColor = "#FAFAFA"
 font = "sans serif"
+
+[server]
+# The panel has no sign-in: only this PC may reach it. The security-exempt markers in
+# tools/app/ rest on this line.
+address = "127.0.0.1"

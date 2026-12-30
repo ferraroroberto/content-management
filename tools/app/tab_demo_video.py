@@ -64,6 +64,7 @@ def render_runbook() -> None:
         try:
             st.markdown(RUNBOOK.read_text(encoding="utf-8"))
         except OSError as exc:
+            # security-exempt: the panel binds to loopback only (.streamlit/config.toml); only this PC reads the message.
             st.warning(f"runbook not readable: {exc}")
 
 
@@ -74,6 +75,7 @@ def _load(folder: Path) -> Optional[Demo]:
     try:
         return load_demo(folder)
     except ValidationError as exc:
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); only this PC reads the message.
         st.error(f"{DEMO_FILE} is invalid:\n\n{exc}")
         return None
 

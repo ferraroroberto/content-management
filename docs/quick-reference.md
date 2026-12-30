@@ -18,7 +18,7 @@ Nothing here runs on a timer by itself: a daily or weekly schedule is set up out
 
 | Port | Serves | Notes |
 |---|---|---|
-| 8501 | control panel | Streamlit's default. It listens on every network interface and has no sign-in, so keep it off untrusted networks |
+| 8501 | control panel | Streamlit's default. Loopback only (`server.address` in `.streamlit/config.toml`): it has no sign-in, so no other machine reaches it |
 | 8470 | recorder | `podcast.recorder.port`, loopback by default |
 | 9222 | newsletter Chrome's debug port | `newsletter_archive.chrome_debug_port` |
 | 8000 | local LLM hub, a separate project | the `llm_hub_base_url` keys in the config |
