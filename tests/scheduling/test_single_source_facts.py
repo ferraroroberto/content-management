@@ -19,9 +19,8 @@ from dataclasses import fields
 from pathlib import Path
 from unittest import mock
 
-import planning_pipeline
-import reporting_pipeline as rp
-from tools.planning import run_state
+from tools.planning import planning_pipeline, run_state
+from tools.reporting import reporting_pipeline as rp
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -98,7 +97,7 @@ class StageOrderTests(unittest.TestCase):
             return planning_pipeline.PlatformResult(name="Clone")
 
         with (
-            mock.patch("sys.argv", ["planning_pipeline.py", "--dry-run"]),
+            mock.patch("sys.argv", ["planning_pipeline", "--dry-run"]),
             mock.patch.object(planning_pipeline, "_run_clone", clone),
             mock.patch.object(planning_pipeline, "run_linkedin", stub("LinkedIn")),
             mock.patch.object(planning_pipeline, "run_instagram", stub("Instagram")),
@@ -114,7 +113,7 @@ class StageOrderTests(unittest.TestCase):
     def test_help_names_every_stage_and_no_platform_count(self) -> None:
         out = io.StringIO()
         with (
-            mock.patch("sys.argv", ["planning_pipeline.py", "--help"]),
+            mock.patch("sys.argv", ["planning_pipeline", "--help"]),
             contextlib.redirect_stdout(out),
             self.assertRaises(SystemExit),
         ):

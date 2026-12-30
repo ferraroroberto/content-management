@@ -1,6 +1,6 @@
 r"""The panel restart refuses while a run is active, and stops nothing but the panel.
 
-The refusal is proven against real processes: a stand-in ``run_app.py`` started with this
+The refusal is proven against real processes: a stand-in ``tools.app.run_app`` started with this
 venv, with a Python child like the ones the panel's runner starts. Stop and start are
 replaced there, so no running panel can be touched.
 
@@ -31,7 +31,7 @@ STAND_IN_PANEL = textwrap.dedent("""
     server.bind(("127.0.0.1", 0))
     server.listen()
     run = subprocess.Popen(
-        [sys.executable, "-c", "import sys; sys.stdin.read()", "planning_pipeline.py"],
+        [sys.executable, "-c", "import sys; sys.stdin.read()", "tools/planning/planning_pipeline.py"],
         stdin=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     print(server.getsockname()[1], flush=True)
     sys.stdin.read()
@@ -44,21 +44,22 @@ def _proc(pid: int, ppid: int, name: str, exe: str, cmdline: str) -> rp.Proc:
 
 
 CONSOLE = _proc(10, 1, "cmd.exe", "cmd.exe", f"cmd  /k {ROOT}\\launch_app.bat")
-LAUNCHER = _proc(20, 10, "python.exe", VENV_PYTHON, '".\\.venv\\Scripts\\python.exe"  run_app.py')
-SERVER = _proc(30, 20, "python.exe", BASE_PYTHON, '".\\.venv\\Scripts\\python.exe"  run_app.py')
+LAUNCHER = _proc(20, 10, "python.exe", VENV_PYTHON, '".\\.venv\\Scripts\\python.exe"  -m tools.app.run_app')
+SERVER = _proc(30, 20, "python.exe", BASE_PYTHON, '".\\.venv\\Scripts\\python.exe"  -m tools.app.run_app')
 BROWSER = _proc(40, 30, "chrome.exe", "chrome.exe", "chrome.exe http://localhost:8501")
 # A shell whose command line merely mentions the script is not a panel.
-SHELL = _proc(50, 1, "bash.exe", "bash.exe", 'bash -c "grep run_app.py"')
+SHELL = _proc(50, 1, "bash.exe", "bash.exe", 'bash -c "grep -m tools.app.run_app"')
 
 
 @unittest.skipUnless(sys.platform == "win32", "the panel and its restart are Windows-only")
 class RefusalAgainstRealProcessesTests(unittest.TestCase):
     def test_refuses_while_a_run_started_by_the_panel_is_alive(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            script = Path(folder) / "run_app.py"
+            script = Path(folder) / "tools" / "app" / "run_app.py"
+            script.parent.mkdir(parents=True)
             script.write_text(STAND_IN_PANEL, encoding="utf-8")
             panel = subprocess.Popen(
-                [sys.executable, str(script)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                [sys.executable, "-m", "tools.app.run_app"], cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 text=True, creationflags=NO_WINDOW,
             )
             try:
@@ -73,7 +74,7 @@ class RefusalAgainstRealProcessesTests(unittest.TestCase):
         self.assertEqual(code, rp.EXIT_REFUSED)
         message = "\n".join(logs.output)
         self.assertIn("still active", message)
-        self.assertIn("planning_pipeline.py", message)
+        self.assertIn("tools/planning/planning_pipeline.py", message)
         kill.assert_not_called()
         start.assert_not_called()
 

@@ -22,9 +22,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import planning_pipeline
 from common.no_window import NO_WINDOW
-from tools.planning import run_state
+from tools.planning import planning_pipeline, run_state
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -33,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _KILL_BETWEEN_STAGES = """
 import logging, os, sys
 from pathlib import Path
-import planning_pipeline as pp
+from tools.planning import planning_pipeline as pp
 from tools.planning import run_state
 
 run_state.RESULTS_DIR = Path(sys.argv[1])
@@ -41,7 +40,7 @@ pp.configure_logger = lambda debug: setattr(pp, "logger", logging.getLogger("kil
 pp.run_clone = lambda: 0
 pp.run_linkedin = lambda: (0, [])
 pp.run_instagram = lambda: os._exit(1)
-sys.argv = ["planning_pipeline.py", "--dry-run"]
+sys.argv = ["planning_pipeline", "--dry-run"]
 pp.main()
 """
 
@@ -131,7 +130,7 @@ class PipelineRecordTests(unittest.TestCase):
                 mock.patch.object(planning_pipeline, "run_twitter", stage),
                 mock.patch.object(planning_pipeline, "run_threads", stage),
                 mock.patch.object(planning_pipeline, "run_videos", stage),
-                mock.patch.object(sys, "argv", ["planning_pipeline.py", "--dry-run"]),
+                mock.patch.object(sys, "argv", ["planning_pipeline", "--dry-run"]),
             ]
             with contextlib.ExitStack() as stack:
                 for p in patches:

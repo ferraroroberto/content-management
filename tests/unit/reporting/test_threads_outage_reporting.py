@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import MagicMock, patch
 
-import reporting_pipeline as rp
+from tools.reporting import reporting_pipeline as rp
 
 
 class ThreadsOutageReportingTests(unittest.TestCase):

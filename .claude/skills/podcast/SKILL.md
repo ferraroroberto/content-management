@@ -13,7 +13,7 @@ Every step is tagged **[code]** (a deterministic command), **[LLM: role]** (a hu
 
 ## Hard rules
 
-- **Never publish.** No posting, uploading, scheduling, emailing, no Notion writes, no `planning_pipeline.py`. The skill ends at the manual checklist in step 8.
+- **Never publish.** No posting, uploading, scheduling, emailing, no Notion writes, no `tools/planning/planning_pipeline.py`. The skill ends at the manual checklist in step 8.
 - **Trial mode never touches the source folder.** All writes go to the trial folder. Before and after the run, compare a listing of the source (step 1b).
 - **This repo is public.** Nothing about an episode goes into the repo, an issue, a PR or a comment: no guest names, transcript text, clip titles or paths. The episode facts live only in the episode folder.
 - **Don't start, stop or restart** the LLM hub, the whisper server or the control panel. If one is down, say so and stop. The owner owns them.
@@ -77,12 +77,12 @@ find "<source folder>" -type f -printf "%P %s %T@\n" | sort > "<scratchpad>/sour
 
 The trial reads the source's tracks by absolute path. If the source has an `episode.json`, it is copied with its facts. Otherwise the tracks are discovered, and the flags from 1a apply. Every output then lands in the trial folder: the package, `review.json`, the synced track and its own scratch folder. Nothing is written beside the source.
 
-**Validate (both cases) [code]:** `./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --status` must exit 0, with both tracks found. It writes nothing. Exit 2 means a missing track: fix `tracks`, then re-check. On a resumed episode, `--status` also tells you where to pick up. Go to the step that owns the first stage marked "to run".
+**Validate (both cases) [code]:** `./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --status` must exit 0, with both tracks found. It writes nothing. Exit 2 means a missing track: fix `tracks`, then re-check. On a resumed episode, `--status` also tells you where to pick up. Go to the step that owns the first stage marked "to run".
 
 ## 2. Sync and transcribe [code]
 
 ```
-PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --stages sync,transcribe > "<scratchpad>/run-a.log" 2>&1
+PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --stages sync,transcribe > "<scratchpad>/run-a.log" 2>&1
 ```
 
 This takes a few minutes for a 50-minute episode; run it in the background and poll the log for `✅ metrics`, `❌` or `Traceback`.
@@ -97,7 +97,7 @@ The transcript covers the whole recording. Read its first and last few minutes. 
 ## 4. Clean, select, copy, edit [LLM: clean, select, copy, caption_review]
 
 ```
-PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --stages clean,select,copy,edit > "<scratchpad>/run-b.log" 2>&1
+PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --stages clean,select,copy,edit > "<scratchpad>/run-b.log" 2>&1
 ```
 
 On the pilot this took about 15 minutes: `select` is quiet for about 7 minutes while the model works. If `select` fails on the model's JSON, re-run `--stages select` once.
@@ -112,7 +112,7 @@ Show the owner a compact table: number, title, from, length, caption doubts. Don
 ## 5. Render, episode copy, score [code + LLM: episode_copy, score]
 
 ```
-PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --stages render,episode,score > "<scratchpad>/run-c.log" 2>&1
+PYTHONUTF8=1 PYTHONUNBUFFERED=1 ./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --stages render,episode,score > "<scratchpad>/run-c.log" 2>&1
 ```
 
 The first full run stops before `covers` and `package` with "waiting for review". That is expected.
@@ -149,7 +149,7 @@ How to phrase feedback: write one note per problem, in the owner's words, and gi
 Then apply the feedback:
 
 ```
-PYTHONUTF8=1 ./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --stages revise
+PYTHONUTF8=1 ./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --stages revise
 ```
 
 About 10 s per clip. Only clips with open feedback are re-rendered, as a new version, and the old version is kept.
@@ -164,7 +164,7 @@ Loop until `show` reports every clip approved or dropped, with at least one appr
 ## 7. Covers and package [code + human]
 
 ```
-PYTHONUTF8=1 ./.venv/Scripts/python.exe podcast_pipeline.py "<folder>" --stages covers,package
+PYTHONUTF8=1 ./.venv/Scripts/python.exe -m tools.podcast.podcast_pipeline "<folder>" --stages covers,package
 ```
 
 No model call; it takes seconds.

@@ -233,7 +233,7 @@ class NormalizeStepTests(unittest.TestCase):
     """``newsletter_pipeline.step_normalize`` (and so ``create``) fails when a Notion write did."""
 
     def _step(self, names_err=None, url_err=None):
-        import newsletter_pipeline as np_
+        from tools.newsletter import newsletter_pipeline as np_
         with mock.patch.object(np_.normalize_names, "run", side_effect=names_err) as names,                 mock.patch.object(np_.normalize_url, "run", side_effect=url_err) as url,                 mock.patch.object(np_, "_banner"):
             return np_.step_normalize(days=3, debug=False), names, url
 

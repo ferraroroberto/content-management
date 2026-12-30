@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import reporting_pipeline as rp
+from tools.reporting import reporting_pipeline as rp
 
 from .test_coverage_rule import _FakeConnection, row_missing_only
 
@@ -88,7 +88,7 @@ class UndatedPostsTest(_RawFileCase):
         self.assertFalse(any("all 5 platforms" in str(c) for c in rp.logger.info.call_args_list))
 
     def test_the_run_exits_non_zero_naming_the_platform(self) -> None:
-        argv = ["reporting_pipeline.py", "-p", "-a", "-c", "-n", "-b", "--date", DATE]
+        argv = ["reporting_pipeline", "-p", "-a", "-c", "-n", "-b", "--date", DATE]
         with patch.object(sys, "argv", argv), \
                 patch.object(rp, "_load_config", return_value=CONFIG), \
                 patch.object(rp, "run_social_api_client", MagicMock(return_value=None)), \

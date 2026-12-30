@@ -17,7 +17,7 @@ Usage from a tab module:
 
     if st.button("▶ run reporting", disabled=is_running("reporting")):
         start_pipeline("reporting", [
-            str(VENV_PY), "reporting_pipeline.py", "--date", today, "--yes",
+            str(VENV_PY), "-m", "tools.reporting.reporting_pipeline", "--date", today, "--yes",
         ])
     render_log_panel("reporting")
 """

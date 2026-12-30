@@ -63,7 +63,7 @@ class RunbookCardTests(unittest.TestCase):
 class CommandTests(unittest.TestCase):
     def test_each_button_builds_its_pipeline_command(self) -> None:
         folder = Path("C:/demos/x")
-        base = [str(tab_demo_video.VENV_PY), "demo_video_pipeline.py", str(folder)]
+        base = [str(tab_demo_video.VENV_PY), "-m", "tools.demo_video.demo_video_pipeline", str(folder)]
         build = tab_demo_video.build_command
         self.assertEqual(build(folder, "🧰 prep"), [*base, "--stages", "prep"])
         self.assertEqual(build(folder, "🛡️ check", cut="en-linkedin"), [*base, "--stages", "check", "--cut", "en-linkedin"])

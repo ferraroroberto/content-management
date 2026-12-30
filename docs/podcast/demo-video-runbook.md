@@ -46,7 +46,7 @@ The last point is the one that matters: the reference video shipped a scene sayi
 ## 3. Record
 
 ```powershell
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --stages record,prep
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --stages record,prep
 ```
 
 `record` boots the app through the driver, plays every take in real Chrome and writes `rec/<lang>/<page>.webm` plus the marks file. Do a 20-second probe take first on a new app. Then open `out/prep/<lang>-<clip>.png` — one frame per beat — and confirm every beat shows what the brief says (the right item, answers on screen, the timer in the expected state).
@@ -58,7 +58,7 @@ Runs with `record` above, or alone (`--stages prep`): transcodes the recordings 
 ## 5. Checks
 
 ```powershell
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --stages check
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --stages check
 ```
 
 `overrun` (no sped-up clip runs past its beat), `privacy` (no real name or name token; no blocklisted term in a public cut) and `licence` (no private-only track in a public cut). `fail` or `unknown` stops the run (exit 3, report in `out/prep/checks.json`); `render` always runs them first. Fix overruns with a scene's `rate`/`offset` or a beat's hold; fix privacy by changing the made-up name, or — your call only — add a common first name to `privacy.allow`.
@@ -66,7 +66,7 @@ Runs with `record` above, or alone (`--stages prep`): transcodes the recordings 
 ## 6. Preview and review
 
 ```powershell
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --cut <id> --preview
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --cut <id> --preview
 ```
 
 Half scale, about 1¾ min per 83 s cut, plus `out/<cut>.preview.sheet.png` with one frame per scene. Review the sheet and the preview; change wording in `copy`, timing in `scenes` (`seconds`, `rate`, `offset`), music in `soundtrack`, and preview again. Only re-record when a beat itself must change.
@@ -74,7 +74,7 @@ Half scale, about 1¾ min per 83 s cut, plus `out/<cut>.preview.sheet.png` with 
 ## 7. Final render and delivery
 
 ```powershell
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --force
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --force
 ```
 
 Every cut at 1080p (about 2½ min per 83 s cut), each verified — size, fps, length ±1 s, an audio track, a fade at the end — with a per-scene contact sheet. Hand over the MP4s with the **before-you-share notes**: which cuts carry private-only music (never public), and what the private cut shows on screen (the real deck, the owner's own photo, …).

@@ -8,7 +8,7 @@ One owner's content operation on one Windows PC: a Streamlit control panel over 
 |---|---|---|
 | Control panel | `launch_app.bat` | serves the UI and `GET /api/version` |
 | Pipeline run | a button in the panel, a `launch_*.bat` or a `*_pipeline.py` | does one job and exits; a run started from the panel is its child process |
-| Recorder | `recorder_server.py "<episode folder>"` | holds the two-side call and takes the uploads until stopped |
+| Recorder | `python -m tools.recorder.recorder_server "<episode folder>"` | holds the two-side call and takes the uploads until stopped |
 | Newsletter Chrome | the newsletter `bootstrap` step | holds the article tabs the `archive` step reads |
 | Platform Chrome | a planning, reporting or engagement run | drives one platform with its own profile |
 

@@ -36,7 +36,7 @@ flowchart TD
 | `python -m tools.planning.videos.schedule_videos_posts --all-wip --live --skip-li --skip-th` | Schedule only the platforms not flagged with `--skip-*`. |
 | `python -m tools.planning.videos.schedule_videos_posts --all-wip --live --force` | Schedule even if already marked scheduled (`link <P>(v)` populated, or a tag-along ledger entry). |
 | `python -m tools.planning.substack.post_substack_video_note --date 20260512 --force` | Standalone Substack video-note publish (also invoked automatically by the daily pipeline on video days). |
-| `python planning_pipeline.py --live` | Full planning orchestrator: LI → IG → TW → TH → **Videos** (Videos runs last). |
+| `python -m tools.planning.planning_pipeline --live` | Full planning orchestrator: LI → IG → TW → TH → **Videos** (Videos runs last). |
 
 ## Notion fields read
 
@@ -327,7 +327,7 @@ attach helper. See:
   Note path, `tools/planning/substack/post_substack_video_note.py`).
 - `schedule_videos_posts.py` — orchestrator entry point. Implements the
   `main() -> tuple[int, list[dict]]` contract consumed by
-  `planning_pipeline.py`.
+  `tools/planning/planning_pipeline.py`.
 - `videos_ledger.py` — `TagAlongLedger`, the off-column "already scheduled"
   marker for platforms with no `link <P>(v)` column (currently TH only).
   Backed by `results/videos/tag_along_scheduled.json`; see the tag-along

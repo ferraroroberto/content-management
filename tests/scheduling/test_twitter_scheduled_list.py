@@ -25,10 +25,10 @@ from types import SimpleNamespace
 from unittest import mock
 from urllib.parse import urlsplit
 
-from planning_pipeline import PlatformResult
 from tools.planning import _scheduler_main as sm
 from tools.planning._failure import classify
 from tools.planning._wip_rows import PostPayload, ScheduleRow
+from tools.planning.planning_pipeline import PlatformResult
 from tools.planning.twitter import schedule_twitter_posts as tw
 from tools.planning.twitter import twitter_scheduled_list as scheduled
 from tools.planning.twitter.twitter_session import TwitterSession

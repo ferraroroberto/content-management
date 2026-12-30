@@ -10,7 +10,7 @@ in `tools/app/process_runner.py`.
 
 Launch via the wrapper (recommended — applies logging filters before server start):
     .\launch_app.bat
-    # or: & .\.venv\Scripts\python.exe run_app.py
+    # or: & .\.venv\Scripts\python.exe -m tools.app.run_app
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import streamlit as st
 
-# Belt-and-suspenders filter for direct launches (run_app.py applies these earlier).
+# Belt-and-suspenders filter for direct launches (tools/app/run_app.py applies these earlier).
 logging.getLogger("tornado.general").addFilter(
     type("_NoInvalidHTTP", (logging.Filter,), {
         "filter": staticmethod(lambda r: "Invalid HTTP request" not in r.getMessage())

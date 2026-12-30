@@ -2,7 +2,7 @@
   "version": 1,
   "entries": [
     {"key": "common/doc_capture/engine.py", "counts": {"port-literal": 1}},
-    {"key": "recorder_server.py", "counts": {"port-literal": 1}},
+    {"key": "tools/recorder/recorder_server.py", "counts": {"port-literal": 1}},
     {"key": "tools/app/restart_panel.py", "counts": {"port-literal": 1}},
     {"key": "tools/app/tab_engagement.py", "counts": {"port-literal": 1, "hub-literal": 1}},
     {"key": "tools/engagement/check_review_app.py", "counts": {"port-literal": 1}},

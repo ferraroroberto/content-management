@@ -26,11 +26,11 @@ flowchart LR
 ## Run
 
 ```powershell
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --status
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --stages record,prep,check
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --cut en-linkedin --preview
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>"              # every cut, final 1080p
-& .\.venv\Scripts\python.exe demo_video_pipeline.py "<demo folder>" --force      # redo existing outputs
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --status
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --stages record,prep,check
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --cut en-linkedin --preview
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>"              # every cut, final 1080p
+& .\.venv\Scripts\python.exe -m tools.demo_video.demo_video_pipeline "<demo folder>" --force      # redo existing outputs
 ```
 
 | Flag | What |

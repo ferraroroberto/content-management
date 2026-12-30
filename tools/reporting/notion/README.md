@@ -230,8 +230,8 @@ Executes SQL scripts to unify editorial data into consolidated tables.
 ## 🧰 One-time setup & manual tools (not pipeline steps)
 
 These scripts ship in this folder but are **not** imported by any pipeline
-orchestrator (`reporting_pipeline.py`, `planning_pipeline.py`,
-`newsletter_pipeline.py`) and are **not** part of the daily/sync suite above. They
+orchestrator (`tools/reporting/reporting_pipeline.py`, `tools/planning/planning_pipeline.py`,
+`tools/newsletter/newsletter_pipeline.py`) and are **not** part of the daily/sync suite above. They
 are run by hand — once when standing up the relations system, or ad hoc for a
 quick check. Listed here so a reader can tell them apart from the suite tools.
 

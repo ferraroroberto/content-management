@@ -22,10 +22,10 @@ project references in issues, PRs, commit messages, or pings.
 
 ## Step 1 — run (unless `--from-result`)
 
-- `all` → `& .\.venv\Scripts\python.exe planning_pipeline.py <mode> [--debug] [--skip-*]`
+- `all` → `& .\.venv\Scripts\python.exe -m tools.planning.planning_pipeline <mode> [--debug] [--skip-*]`
 - single platform → `& .\.venv\Scripts\python.exe -m tools.planning.<platform>.schedule_<platform>_posts --all-wip <mode> [--debug]`
 
-Then read `results/planning/latest-result.json`, written by `planning_pipeline.py`; its
+Then read `results/planning/latest-result.json`, written by `tools/planning/planning_pipeline.py`; its
 schema fields `status`, `detail`, `screenshot`, `failure_kind` live in `tools/planning/_failure.py`.
 
 ## Step 2 — triage

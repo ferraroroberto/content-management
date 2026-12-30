@@ -16,7 +16,7 @@ import sys
 import unittest
 from unittest import mock
 
-import planning_pipeline
+from tools.planning import planning_pipeline
 
 
 def _args(**overrides) -> argparse.Namespace:

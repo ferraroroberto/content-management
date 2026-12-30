@@ -22,9 +22,9 @@ from pathlib import Path
 from unittest import mock
 from unittest.mock import MagicMock
 
-import reporting_pipeline as rp
 from common.no_window import NO_WINDOW
 from tools.planning import run_state
+from tools.reporting import reporting_pipeline as rp
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _KILL_IN_INSTAGRAM = """
 import logging, os, sys
 from pathlib import Path
-import planning_pipeline as pp
+from tools.planning import planning_pipeline as pp
 from tools.planning import run_state
 
 run_state.RESULTS_DIR = Path(sys.argv[1])
@@ -41,7 +41,7 @@ pp.configure_logger = lambda debug: setattr(pp, "logger", logging.getLogger("kil
 pp.run_clone = lambda: 0
 pp.run_linkedin = lambda: (0, [])
 pp.run_instagram = lambda: os._exit(1)
-sys.argv = ["planning_pipeline.py"] + sys.argv[2:]
+sys.argv = ["planning_pipeline"] + sys.argv[2:]
 pp.main()
 """
 
@@ -84,12 +84,12 @@ class NotRunStagesTests(unittest.TestCase):
         command = run_state.resume_command(_killed_record())
         self.assertEqual(
             command,
-            "python planning_pipeline.py --live --skip-clone --skip-linkedin",
+            "python -m tools.planning.planning_pipeline --live --skip-clone --skip-linkedin",
         )
         dry = run_state.resume_command(_killed_record(mode="DRY-RUN", skipped_stages=["Videos"]))
         self.assertEqual(
             dry,
-            "python planning_pipeline.py --dry-run --skip-clone --skip-linkedin --skip-videos",
+            "python -m tools.planning.planning_pipeline --dry-run --skip-clone --skip-linkedin --skip-videos",
         )
 
 
@@ -143,7 +143,7 @@ class ReportingAlertTests(unittest.TestCase):
         self.assertIn("Planning run interrupted", message)
         self.assertIn("Instagram", message)
         self.assertIn("Not run: Twitter, Threads, Videos", message)
-        self.assertIn("python planning_pipeline.py --live --skip-clone --skip-linkedin", message)
+        self.assertIn("python -m tools.planning.planning_pipeline --live --skip-clone --skip-linkedin", message)
 
     def test_the_alert_is_sent_without_the_planning_tab(self):
         self._write(_killed_record())

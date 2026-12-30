@@ -2,7 +2,7 @@ r"""Restart this checkout's control panel, and prove the new one serves ``HEAD``
 
     & .\.venv\Scripts\python.exe -m tools.app.restart_panel
 
-The panel is the process running ``run_app.py`` with this checkout's venv. Only it, its venv
+The panel is the process running ``tools.app.run_app`` with this checkout's venv. Only it, its venv
 launcher and the ``launch_app.bat`` console hosting it are stopped, each by pid and never as a
 tree, so a browser or Chrome window the panel opened stays up.
 
@@ -44,7 +44,7 @@ _STOP_ATTEMPTS = 10
 _STOP_WAIT_S = 1.0
 
 _PYTHON_NAMES = ("python.exe", "pythonw.exe")
-_PANEL_SCRIPT = re.compile(r'(?:^|[\s"\\/])run_app\.py"?\s*$')
+_PANEL_SCRIPT = re.compile(r'(?:^|\s)-m\s+tools\.app\.run_app\s*$')
 _LAUNCHER_BAT = re.compile(r'([A-Za-z]:\\[^"]*?)\\launch_app\.bat', re.IGNORECASE)
 # An agent session's markers must not reach the new panel: it spawns `claude` itself.
 _AGENT_ENV = re.compile(r"^(CLAUDECODE|CLAUDE_CODE_.*|CLAUDE_PID|CLAUDE_EFFORT|APP_LAUNCHER_.*|AI_AGENT)$")
@@ -131,7 +131,7 @@ def _is_this_checkout(folder: Path, root: Path) -> bool:
 
 
 def panel_processes(snap: Snapshot, root: Path) -> list[Proc]:
-    """The venv launcher(s) running ``run_app.py`` from ``root``'s venv, and their Python child."""
+    """The venv launcher(s) running ``tools.app.run_app`` from ``root``'s venv, and their Python child."""
     candidates = [p for p in snap.procs if p.name in _PYTHON_NAMES and _PANEL_SCRIPT.search(p.cmdline)]
     # <root>/.venv/Scripts/python.exe. The root is resolved, never the .venv: a worktree
     # junctions that to another checkout's.

@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import reporting_pipeline as rp
+from tools.reporting import reporting_pipeline as rp
 
 DATE = "2026-10-25"
 CONFIG = {
@@ -72,7 +72,7 @@ class AllZeroPostsTest(unittest.TestCase):
     def test_run_finishes_every_platform_then_exits_non_zero(self) -> None:
         # Only the API fetch is wired to a real step; the rest are skipped so the run stays offline.
         fetch = MagicMock(return_value=None)
-        argv = ["reporting_pipeline.py", "-p", "-a", "-c", "-n", "-b", "--date", DATE]
+        argv = ["reporting_pipeline", "-p", "-a", "-c", "-n", "-b", "--date", DATE]
         with patch.object(sys, "argv", argv), \
                 patch.object(rp, "_load_config", return_value=CONFIG), \
                 patch.object(rp, "run_social_api_client", fetch), \

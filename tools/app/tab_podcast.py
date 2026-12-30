@@ -62,7 +62,7 @@ def _run_controls(folder: Path) -> None:
                           help="Re-run the selected stages even if their output exists.")
     with cols[2]:
         debug = st.toggle("debug", value=False, key="podcast-debug")
-    cmd = [str(VENV_PY), "podcast_pipeline.py", str(folder), "--stages", ",".join(stages)]
+    cmd = [str(VENV_PY), "-m", "tools.podcast.podcast_pipeline", str(folder), "--stages", ",".join(stages)]
     if force:
         cmd.append("--force")
     if debug:
@@ -107,7 +107,7 @@ def _review_bar(ep: Episode, clips: list[dict], state: dict) -> None:
             st.caption(f"review: {review_state.summary(clips, state)}. Covers and package wait until every "
                        "clip is approved or dropped.")
     with cols[1]:
-        cmd = [str(VENV_PY), "podcast_pipeline.py", str(ep.folder), "--stages", "revise"]
+        cmd = [str(VENV_PY), "-m", "tools.podcast.podcast_pipeline", str(ep.folder), "--stages", "revise"]
         st.button(f"▶ apply feedback ({len(waiting)} clip{'s' if len(waiting) != 1 else ''})",
                   key="podcast-revise", disabled=is_running(PIPELINE_NAME) or not waiting,
                   on_click=start_pipeline, args=(PIPELINE_NAME, cmd),

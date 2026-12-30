@@ -1,6 +1,6 @@
 """ASGI entry point of the control panel: the Streamlit app plus ``GET /api/version``.
 
-``run_app.py`` serves this module instead of ``app.py`` so a running panel can say which
+``tools/app/run_app.py`` serves this module instead of ``app.py`` so a running panel can say which
 commit it loaded. ``tools/app/restart_panel.py`` reads that to prove a restart took.
 """
 

@@ -4,7 +4,7 @@ Applies logging filters that suppress Windows networking noise before
 Streamlit's server starts, then delegates to Streamlit's CLI.
 
 Use via launch_app.bat or directly:
-    .venv\Scripts\python.exe run_app.py
+    .venv\Scripts\python.exe -m tools.app.run_app
 """
 
 from __future__ import annotations

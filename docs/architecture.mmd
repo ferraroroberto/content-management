@@ -12,19 +12,19 @@ flowchart TB
     LREPORT["launch_reporting.bat"]
     LPLAN["launch_planning.bat"]
     LNEWS["launch_newsletter.bat"]
-    LAPP["launch_app.bat -> run_app.py"]
+    LAPP["launch_app.bat -> tools/app/run_app.py"]
     LHEAL["launch_autoheal.bat"]
   end
 
-  RPIPE["reporting_pipeline.py"]
-  PPIPE["planning_pipeline.py --all-wip"]
-  NPIPE["newsletter_pipeline.py\nschedule / bootstrap / archive / normalize / build /\nsubstack-draft"]
+  RPIPE["tools/reporting/reporting_pipeline.py"]
+  PPIPE["python -m tools.planning.planning_pipeline --all-wip"]
+  NPIPE["tools/newsletter/newsletter_pipeline.py\nschedule / bootstrap / archive / normalize / build /\nsubstack-draft"]
   APP["tools/app/app.py — Streamlit control panel\ntab_reporting · tab_planning · tab_newsletter ·\ntab_triage · tab_editorial · tab_engagement · tab_check_ip ·
 tab_podcast · tab_demo_video"]
   AUTOHEAL["tools/app/autoheal_console.py"]
   PANELSRV["tools/app/server.py\nthe panel + GET /api/version"]
   PANELRST["tools/app/restart_panel.py\nrefuses during a run, restarts,\nverifies the served commit"]
-  PODPIPE["podcast_pipeline.py
+  PODPIPE["tools/podcast/podcast_pipeline.py
 transcribe / clean / select / copy / render /
 episode / covers / package / score"]
 
@@ -202,7 +202,7 @@ tracks; --from = a separate trial folder"]
     PREVCLI["review_cli.py
 the clip review from a terminal"]
   end
-  RECSRV["recorder_server.py + tools/recorder/
+  RECSRV["tools/recorder/recorder_server.py + tools/recorder/
 browser page (MediaRecorder, IndexedDB),
 P2P call + WebSocket signalling,
 chunk upload, join + remux,
@@ -241,7 +241,7 @@ review clips, cost, files"| PODPIPE
 (OneDrive, private; a trial folder
 under podcast.trials_root for a re-run)"]]
 
-  DEMOPIPE["demo_video_pipeline.py
+  DEMOPIPE["tools/demo_video/demo_video_pipeline.py
 record / prep / check / render (--preview, --status)"]
   subgraph demo_mod["tools/demo_video/ — demo videos (local outputs only)"]
     DSTORY["storyboard.py

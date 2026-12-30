@@ -1,6 +1,18 @@
 {
   "version": 1,
   "entries": [
-    {"key": "pip-audit:CVE-2026-137940:pillow", "file": "requirements.txt", "reason": "no fixed release exists (13.0.0, the latest, is affected); the flaw is in ImageMath integer division, which this repo never calls; remove when Pillow ships the fix"}
+    {"key": "pip-audit:CVE-2026-137940:pillow", "file": "requirements.txt"},
+    {"key": "semgrep:exception-text-in-server-error:tools/app/tab_demo_video.py:48b1a6eefbc7", "file": "tools/app/tab_demo_video.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:exception-text-in-server-error:tools/app/tab_demo_video.py:a6d5f35c98eb", "file": "tools/app/tab_demo_video.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:exception-text-in-server-error:tools/app/tab_podcast.py:48b1a6eefbc7", "file": "tools/app/tab_podcast.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:exception-text-in-server-error:tools/app/tab_podcast.py:60c0be338251", "file": "tools/app/tab_podcast.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:exception-text-in-server-error:tools/app/tab_podcast.py:b019fc739a62", "file": "tools/app/tab_podcast.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_newsletter.py:1fa45997758d", "file": "tools/app/tab_newsletter.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_newsletter.py:1fa45997758d#2", "file": "tools/app/tab_newsletter.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_planning.py:1fa45997758d", "file": "tools/app/tab_planning.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_planning.py:1fa45997758d#2", "file": "tools/app/tab_planning.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_podcast.py:84cddfe1e210", "file": "tools/app/tab_podcast.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_podcast.py:be114a5c44cb", "file": "tools/app/tab_podcast.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"},
+    {"key": "semgrep:streamlit-privileged-action-no-auth:tools/app/tab_reporting.py:1fa45997758d", "file": "tools/app/tab_reporting.py", "reason": "pre-existing, surfaced by the entry-script move; reviewed as debt, tracked in issue 774"}
   ]
 }

@@ -7,7 +7,7 @@ tab writes, for a review walked through in a terminal.
     python -m tools.podcast.review_cli "<episode folder>" pending 7
     python -m tools.podcast.review_cli "<episode folder>" feedback 4 "at 0:12 'happy' should be 'crappy'"
 
-``feedback`` opens (or extends) a round; ``podcast_pipeline.py --stages revise``
+``feedback`` opens (or extends) a round; ``python -m tools.podcast.podcast_pipeline --stages revise``
 applies it. Nothing here renders or calls a model.
 """
 

@@ -5,7 +5,7 @@ run's success/failure purely from the process exit code. A wrapper that ends
 without propagating its Python child's code returns the exit status of its
 last ``echo``/``pause`` — always 0 — so a hard crash is recorded as a green
 run. That is exactly how two days of reporting-pipeline crashes were logged as
-successes while ``reporting_pipeline.py`` was faithfully calling ``sys.exit(1)``.
+successes while ``tools/reporting/reporting_pipeline.py`` was faithfully calling ``sys.exit(1)``.
 
 Three shapes are checked, statically, across every tracked ``launch_*.bat``:
 
@@ -55,7 +55,7 @@ _BARE_ENDLOCAL_RE = re.compile(r"^\s*endlocal\s*$", re.IGNORECASE)
 _SETLOCAL_RE = re.compile(r"^\s*setlocal\b", re.IGNORECASE)
 # A bare `python foo.py` invocation — i.e. not `"%VENV_DIR%\Scripts\python.exe"`.
 # Anchored at line start so mentions inside REM/echo help text don't trip it.
-_SYSTEM_PYTHON_RE = re.compile(r"^\s*(python|py)(\.exe)?\s+\S+\.py\b", re.IGNORECASE)
+_SYSTEM_PYTHON_RE = re.compile(r"^\s*(python|py)(\.exe)?\s+(-m\s+\S+|\S+\.py\b)", re.IGNORECASE)
 
 
 def _tracked_launcher_scripts() -> list[Path]:

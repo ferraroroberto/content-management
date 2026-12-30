@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Serve the podcast recorder for one episode.
 
-    python recorder_server.py "<episode folder>" [--port 8470] [--host 127.0.0.1]
+    python -m tools.recorder.recorder_server "<episode folder>" [--port 8470] [--host 127.0.0.1]
 
 Prints the two links (host side, guest side) and serves until stopped. The
 links stay the same across restarts (``<episode folder>/recorder.json``).
@@ -19,7 +19,6 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
-sys.path.append(str(Path(__file__).parent))
 from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
@@ -58,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logger = setup_logger("recorder", file_logging=False, level=logging.INFO)
 
-    load_dotenv(Path(__file__).parent / ".env")  # the TURN credential lives there
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")  # the TURN credential lives there
     cfg = load_podcast_config()
     rcfg = cfg.get("recorder") or {}
     folder = Path(args.episode)

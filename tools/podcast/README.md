@@ -33,9 +33,9 @@ flowchart LR
 ## Run
 
 ```powershell
-& .\.venv\Scripts\python.exe podcast_pipeline.py "<episode folder>"
-& .\.venv\Scripts\python.exe podcast_pipeline.py "<episode folder>" --stages render,covers --force
-& .\.venv\Scripts\python.exe podcast_pipeline.py "<episode folder>" --status
+& .\.venv\Scripts\python.exe -m tools.podcast.podcast_pipeline "<episode folder>"
+& .\.venv\Scripts\python.exe -m tools.podcast.podcast_pipeline "<episode folder>" --stages render,covers --force
+& .\.venv\Scripts\python.exe -m tools.podcast.podcast_pipeline "<episode folder>" --status
 ```
 
 `--status` runs and writes nothing: tracks found, each stage done / to run /
