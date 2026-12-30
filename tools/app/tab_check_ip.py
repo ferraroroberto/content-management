@@ -176,6 +176,7 @@ def _render_run_controls() -> None:
         if force:
             cmd.append("--force")
 
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
         st.button(
             "▶ Run live search" if live else "▶ Dry run",
             key="check-ip-run",

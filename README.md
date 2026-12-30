@@ -284,6 +284,10 @@ would run against unpinned dependencies. `tests/unit/app/test_launcher_exit_code
 enforces both, plus the CRLF line endings `cmd` needs to execute a `.bat`
 correctly.
 
+**Who can reach it.** The panel has no sign-in, so it listens on loopback only
+(`server.address` in `.streamlit/config.toml`): open it on this PC at
+`http://localhost:8501`. No other machine can connect.
+
 **Restarting the control panel.** `python -m tools.app.restart_panel` (with the
 venv interpreter) replaces a running panel and exits `0` only once
 `GET /api/version` on :8501 reports the checkout's current commit. It refuses

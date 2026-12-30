@@ -142,6 +142,7 @@ def _render_pipeline_steps(
         )
 
     # ── ▶ combo ──────────────────────────────────────────────────────
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button(
         "▶ Run ②③④ (create newsletter)",
         key="newsletter-create",
@@ -257,6 +258,7 @@ def _render_substack_draft(
         args += ["--must-read", str(must_read)]
     args += dbg
 
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button(
         "⑤ Create Substack draft",
         key="newsletter-substack-draft",

@@ -49,6 +49,7 @@ def render_runbook() -> None:
         try:
             st.markdown(RUNBOOK.read_text(encoding="utf-8"))
         except OSError as exc:
+            # security-exempt: the panel binds to loopback only (.streamlit/config.toml); only this PC reads the message.
             st.warning(f"runbook not readable: {exc}")
 
 
@@ -67,6 +68,7 @@ def _run_controls(folder: Path) -> None:
         cmd.append("--force")
     if debug:
         cmd.append("--debug")
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button("▶ run episode pipeline", key="podcast-run", type="primary",
               disabled=is_running(PIPELINE_NAME) or not stages,
               on_click=start_pipeline, args=(PIPELINE_NAME, cmd))
@@ -125,6 +127,7 @@ def _send_feedback(ep: Episode, number: int) -> None:
 def _review_controls(ep: Episode, number: int, entry: dict) -> None:
     st.markdown(f"**{STATUS_ICON.get(entry['status'], entry['status'])}** · version {entry['version']}")
     cols = st.columns(2)
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     cols[0].button("✅ approve", key=f"podcast-approve-{number}", disabled=entry["status"] == ClipStatus.APPROVED,
                    on_click=review_state.set_status, args=(ep, number, ClipStatus.APPROVED), width="stretch")
     cols[1].button("🗑️ drop", key=f"podcast-drop-{number}", disabled=entry["status"] == ClipStatus.DROPPED,
@@ -229,6 +232,7 @@ def run() -> None:
     try:
         cfg = load_podcast_config()
     except RuntimeError as exc:
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); only this PC reads the message.
         st.warning(f"{exc}: copy the podcast block from config/config_example.json and fill it in.")
         return
     folders = list_episodes(cfg)
@@ -239,6 +243,7 @@ def run() -> None:
     try:
         ep = load_episode(folder, cfg)
     except (OSError, ValueError, KeyError) as exc:
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); only this PC reads the message.
         st.error(f"episode.json could not be read: {exc}")
         return
 

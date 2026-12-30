@@ -149,6 +149,7 @@ def run() -> None:
     # fire and reset the active tab on Streamlit's uvicorn/Starlette server.
     # container(horizontal=True) doesn't have this problem.
     with st.container(horizontal=True, gap="small"):
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
         st.button(
             "▶ run planning pipeline",
             key="planning-run",
@@ -157,6 +158,7 @@ def run() -> None:
             on_click=_launch_plain,
             args=(cmd,),
         )
+        # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
         st.button(
             "🔧 run + autoheal (console)",
             key="planning-autoheal-run",

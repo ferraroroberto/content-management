@@ -46,6 +46,7 @@ def run() -> None:
         cmd.append("--debug")
 
     run_disabled = is_running(PIPELINE_NAME)
+    # security-exempt: the panel binds to loopback only (.streamlit/config.toml); whoever presses this is at this PC.
     st.button(
         "▶ run reporting pipeline",
         key="reporting-run",
