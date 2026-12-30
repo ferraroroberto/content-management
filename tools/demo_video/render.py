@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from common.no_window import NO_WINDOW
 from common.runtime_files import ensure_folder, write_text_at
-from config.no_window import NO_WINDOW
 from tools.demo_video.storyboard import Cut, Demo, media_root, resolve_cut
 from tools.podcast.media import probe
 
@@ -25,7 +25,7 @@ COMPOSITION = "Demo"
 def load_config() -> dict:
     """The optional ``demo_video`` block of config.json (defaults when absent)."""
     try:
-        from config.loader import load_full_config  # noqa: PLC0415
+        from common.loader import load_full_config  # noqa: PLC0415
         block = load_full_config().get("demo_video") or {}
     except FileNotFoundError:
         block = {}

@@ -6,7 +6,7 @@ from pathlib import Path
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.logger_config import setup_logger
+from common.logger_config import setup_logger
 from tools.reporting.process.supabase_uploader import (
     execute_sql,
     get_db_connection,

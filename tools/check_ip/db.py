@@ -25,8 +25,8 @@ from pathlib import Path
 from typing import Iterable, Optional
 from urllib.parse import urlsplit
 
+from common.loader import load_full_config
 from common.runtime_files import ensure_folder
-from config.loader import load_full_config
 from tools.check_ip import process  # pure helpers, no store access
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

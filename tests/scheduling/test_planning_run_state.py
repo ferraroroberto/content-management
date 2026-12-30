@@ -23,7 +23,7 @@ from pathlib import Path
 from unittest import mock
 
 import planning_pipeline
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 from tools.planning import run_state
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

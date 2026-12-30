@@ -27,7 +27,7 @@ import urllib.request
 from contextlib import closing
 from pathlib import Path
 
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 from src.runtime_data import app_dir_env_var
 from src.schema_routes import read_schema
 from tools.check_ip import db

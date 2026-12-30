@@ -53,8 +53,8 @@ from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
+from common.no_window import NO_WINDOW
 from common.runtime_files import write_text_at
-from config.no_window import NO_WINDOW
 from src.request_timing import RequestTimingMiddleware
 from src.safe_files.safe_body import limited_json
 from src.static_versioning import CachingStaticFiles, fleet_hash, stamp_assets

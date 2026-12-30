@@ -34,12 +34,12 @@ from typing import Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # Run as a script (python tools/app/autoheal_console.py via the app or launch_autoheal.bat),
-# so sys.path[0] is tools/app/, not the repo root — without this the `from config.console`
+# so sys.path[0] is tools/app/, not the repo root — without this the `from common.console`
 # import below raises ModuleNotFoundError and the wrapper dies before opening its log.
 # Mirrors tools/app/app.py's own sys.path bootstrap.
 sys.path.insert(0, str(REPO_ROOT))
+from common.no_window import NO_WINDOW  # noqa: E402
 from common.runtime_files import ensure_folder, open_for_write
-from config.no_window import NO_WINDOW  # noqa: E402
 
 DEFAULT_MODEL = "claude-opus-4-8"
 
@@ -150,6 +150,7 @@ def run(skill_cmd: str, log_path: Path, model: str, claude_exe: str,
         _emit(fh, "")
         try:
             proc = subprocess.Popen(
+                # security-exempt: argv list with no shell; the skill command is built by the panel from fixed choices
                 argv,
                 cwd=str(REPO_ROOT),
                 stdout=subprocess.PIPE,
@@ -172,7 +173,7 @@ def run(skill_cmd: str, log_path: Path, model: str, claude_exe: str,
 
 
 def main() -> int:
-    from config.console import force_utf8_stdio
+    from common.console import force_utf8_stdio
     force_utf8_stdio()
 
     parser = argparse.ArgumentParser(description="Run /schedule-autoheal headless in a visible console.")

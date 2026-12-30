@@ -12,7 +12,7 @@ from typing import Optional
 
 import numpy as np
 
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 
 logger = logging.getLogger("podcast.media")
 

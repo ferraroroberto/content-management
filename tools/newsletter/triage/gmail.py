@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
-from config.loader import load_block
+from common.loader import load_block
 from src.google_oauth import GmailLabel, GmailMailbox, GmailSearch, build_gmail_client
 from src.safe_outbound import OutboundRefused
 from tools.newsletter.cache import canonicalize_url

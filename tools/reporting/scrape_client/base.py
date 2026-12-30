@@ -2,7 +2,7 @@
 
 Every per-platform scraper module in this package reuses the existing
 ``tools/planning/<platform>/<platform>_session.py`` session classes so the
-real-Chrome / stealth-launch contract from ``config/chrome_launch.py`` stays
+real-Chrome / stealth-launch contract from ``common/chrome_launch.py`` stays
 the single source of truth.
 """
 
@@ -13,8 +13,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from config.dates import parse_day
-from config.loader import load_full_config  # noqa: F401  (re-exported for per-platform modules)
+from common.dates import parse_day
+from common.loader import load_full_config  # noqa: F401  (re-exported for per-platform modules)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 class ScrapeError(RuntimeError):

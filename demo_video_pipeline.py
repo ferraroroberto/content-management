@@ -42,12 +42,12 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent))
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
 from pydantic import ValidationError  # noqa: E402
 
-from config.logger_config import setup_logger  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.demo_video.checks import run_checks, write_report  # noqa: E402
 from tools.demo_video.media import contact_sheet, verify_output  # noqa: E402
 from tools.demo_video.prep import run_prep  # noqa: E402

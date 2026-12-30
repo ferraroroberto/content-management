@@ -7,7 +7,7 @@ A feature with no mask selectors is refused, never captured raw.
 
 Run via the CLI::
 
-    & .\\.venv\\Scripts\\python.exe -m config.doc_capture all
+    & .\\.venv\\Scripts\\python.exe -m common.doc_capture all
 
-See ``config/doc_capture/engine.py`` for the mechanics and design decisions.
+See ``common/doc_capture/engine.py`` for the mechanics and design decisions.
 """

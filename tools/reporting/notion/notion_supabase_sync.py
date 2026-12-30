@@ -14,7 +14,7 @@ from psycopg2 import sql
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.logger_config import setup_logger
+from common.logger_config import setup_logger
 from src.pooled_http import pooled_request
 from tools.reporting.notion._client import (
     NOTION_REQUEST_TIMEOUT,

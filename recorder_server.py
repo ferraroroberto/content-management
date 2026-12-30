@@ -20,13 +20,13 @@ from pathlib import Path
 from typing import Optional
 
 sys.path.append(str(Path(__file__).parent))
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
 import uvicorn  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
-from config.logger_config import setup_logger  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.podcast.episode import load_podcast_config  # noqa: E402
 from tools.recorder.paths import usage_db_path  # noqa: E402
 from tools.recorder.server import create_app, ensure_links, ice_servers  # noqa: E402
@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     if not folder.is_dir():
         logger.error("❌ no episode folder %s", folder)
         return 2
+    # security-exempt: the episode folder is the operator's own command-line argument, not a request value
     staging = Path(rcfg.get("staging_dir") or Path(tempfile.gettempdir()) / "cm-recorder") / folder.name
     host, port = args.host or rcfg.get("host", "127.0.0.1"), args.port or rcfg.get("port", DEFAULT_PORT)
     links = ensure_links(folder)

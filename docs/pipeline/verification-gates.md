@@ -183,7 +183,7 @@ Fails when a Python file's count of write targets (open for writing,
 `Path.write_*`, `mkdir`, a log `FileHandler`, `sqlite3.connect`, a copy
 destination) resolving under a code folder rises above
 `.runtime-write-ratchet-baseline.json`. The code folders are `src/`, `scripts/`,
-`config/` and the tool packages, set in `code_folders` of
+`common/`, `config/` and the tool packages, set in `code_folders` of
 `[runtime_write_ratchet]`. A target the resolver cannot place is counted
 as `unresolved`, and a new one is **NOT CONFIRMED**. The script imports its
 vendored sibling, `fleet_ratchets.runtime_write_resolve`.
@@ -222,7 +222,7 @@ and keys.
 ## 11. Request budget ratchet (`fleet_ratchets.request_budget_ratchet`)
 
 Holds the recorder page (`tools/recorder/static/**`) and the Python under `src/`,
-`tools/`, `common/` and `config/` to the fleet request budget and fails when a file's
+`tools/` and `common/` to the fleet request budget and fails when a file's
 count for a rule rises above `.request-budget-ratchet-baseline.json`. The baseline is
 empty and stays empty: a new hit is fixed, declared or exempted, never baselined. Rules:
 `fixed-rate-poll` (a `setInterval` that reaches the server), `poll-floor` (a poll under
@@ -250,7 +250,7 @@ polling-budget page for the reasons behind the rules.
 
 ## 12. Port host ratchet (`fleet_ratchets.port_host_ratchet`)
 
-Fails when a tracked or unignored script or code file gains a port, a private-network host or a local hub address literal, beyond `.ratchets/port-host.json`. The baselined hits are defaults written beside their readers; no file is listed as a `resolvers` entry, because `config/loader.py` holds no default. Exit 3 (git or a file it could not read) is NOT CONFIRMED. Read the value through config, or keep it with a reasoned `port-host-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See [port-host-ratchet.md](../ratchets/machine/port-host-ratchet.md) for the rules and keys.
+Fails when a tracked or unignored script or code file gains a port, a private-network host or a local hub address literal, beyond `.ratchets/port-host.json`. The baselined hits are defaults written beside their readers; no file is listed as a `resolvers` entry, because `common/loader.py` holds no default. Exit 3 (git or a file it could not read) is NOT CONFIRMED. Read the value through config, or keep it with a reasoned `port-host-exempt: <reason>` marker. Shrink the baseline with `--update-baseline`; only `--allow-additions` adds an entry. See [port-host-ratchet.md](../ratchets/machine/port-host-ratchet.md) for the rules and keys.
 
 ## 13. Clean tree ratchet (`fleet_ratchets.clean_tree_ratchet`)
 

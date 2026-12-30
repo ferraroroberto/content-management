@@ -26,11 +26,11 @@ from typing import Any, Mapping, Optional, Union
 
 from dotenv import dotenv_values
 
-CONFIG_PATH = Path(__file__).parent / "config.json"
+CONFIG_PATH = Path(__file__).parent.parent / "config" / "config.json"
 ENV_PATH = Path(__file__).parent.parent / ".env"
 _PLACEHOLDER_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
-logger = logging.getLogger("config.loader")
+logger = logging.getLogger("common.loader")
 
 
 def _expand(value: Any, dotenv: Mapping[str, Optional[str]], unset: set[str]) -> Any:

@@ -14,7 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from config.doc_capture import engine
+from common.doc_capture import engine
 
 
 def _manifest(features: dict) -> dict:

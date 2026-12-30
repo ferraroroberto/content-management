@@ -17,7 +17,7 @@ from psycopg2.extensions import connection as PgConnection
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.logger_config import setup_logger
+from common.logger_config import setup_logger
 
 # Single-source DB helpers — canonical defs live in supabase_uploader.
 from tools.reporting.process.supabase_uploader import get_db_connection
@@ -366,6 +366,7 @@ def apply_policies_to_all_tables(connection: PgConnection, force: bool = False) 
         
     except Exception as e:
         logger.error(f"❌ Error applying policies to all tables: {e}")
+        # security-exempt: returned to this command's own main(); no server or page reads it
         return {'success': False, 'error': str(e)}
 
 def apply_security_invoker_to_all_views(connection: PgConnection) -> dict[str, Any]:
@@ -417,6 +418,7 @@ def apply_security_invoker_to_all_views(connection: PgConnection) -> dict[str, A
         return results
     except Exception as e:
         logger.error(f"❌ Error applying security_invoker to all views: {e}")
+        # security-exempt: returned to this command's own main(); no server or page reads it
         return {'success': False, 'error': str(e)}
 
 def dry_run_policy_application(connection: PgConnection) -> dict[str, Any]:
@@ -491,6 +493,7 @@ def dry_run_policy_application(connection: PgConnection) -> dict[str, Any]:
         
     except Exception as e:
         logger.error(f"❌ Error in dry run: {e}")
+        # security-exempt: returned to this command's own main(); no server or page reads it
         return {'success': False, 'error': str(e)}
 
 def main() -> None:

@@ -14,7 +14,7 @@ import types
 import unittest
 from unittest import mock
 
-from config.supabase_client import build_supabase_client
+from common.supabase_client import build_supabase_client
 from tools.newsletter import _normalizer_base as nb
 from tools.newsletter.normalize_names import NotionNameNormalizer
 from tools.newsletter.normalize_url import NotionURLNormalizer
@@ -67,7 +67,7 @@ class BuildSupabaseClientTests(unittest.TestCase):
 
     def test_anon_fallback_warns(self):
         fake = _FakeSupabase({"svc": RuntimeError("nope"), "k": RuntimeError("nope")})
-        with fake.install(), self.assertLogs("config.supabase_client", level="WARNING") as logs:
+        with fake.install(), self.assertLogs("common.supabase_client", level="WARNING") as logs:
             client = build_supabase_client(CFG, probe_table="t", probe_column="c")
         self.assertEqual(client.key, "anon")
         self.assertIn("anon_key", logs.output[0])

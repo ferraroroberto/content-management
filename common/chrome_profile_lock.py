@@ -37,8 +37,8 @@ from typing import Sequence
 from playwright.sync_api import BrowserContext, Playwright
 from playwright.sync_api import Error as PlaywrightError
 
-from config.chrome_launch import stealth_launch_kwargs
-from config.no_window import NO_WINDOW
+from common.chrome_launch import stealth_launch_kwargs
+from common.no_window import NO_WINDOW
 
 # Exponential backoff between launch re-attempts, in seconds (~15 min total).
 DEFAULT_LOCK_BACKOFF_SECONDS = (60, 120, 240, 480)

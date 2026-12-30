@@ -36,8 +36,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from common.console import force_utf8_stdio  # noqa: E402
 from common.runtime_files import ensure_folder, write_text_at
-from config.console import force_utf8_stdio  # noqa: E402
 
 TRIAGE_RESULTS_DIR = REPO_ROOT / "results" / "newsletter" / "triage"
 STATS_PATH = TRIAGE_RESULTS_DIR / "history" / "stats.json"

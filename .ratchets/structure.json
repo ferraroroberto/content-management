@@ -1,14 +1,11 @@
 {
   "version": 1,
-  "band": {"files": 3, "functions": 16},
+  "band": {"files": 3, "functions": 15},
   "root_extras": [],
   "shape_contract": {
     "root_files": ["demo_video_pipeline.py", "newsletter_pipeline.py", "planning_pipeline.py", "podcast_pipeline.py", "recorder_server.py", "reporting_pipeline.py", "run_app.py"],
     "redundant": [],
-    "folder_types": {
-      "config": 8,
-      "config/doc_capture": 3
-    }
+    "folder_types": {}
   },
   "entries": []
 }

@@ -25,7 +25,7 @@ from typing import Any, Callable, Optional
 
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
-from config.dates import parse_day
+from common.dates import parse_day
 from tools.planning._dates import parse_week_start
 from tools.planning._failure import PostMayBeLiveError, attempt_row
 from tools.planning._session_base import LoginRequiredError

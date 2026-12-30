@@ -26,8 +26,8 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse, urlunparse
 
-from config.loader import load_full_config
-from config.logger_config import configure_root_logging
+from common.loader import load_full_config
+from common.logger_config import configure_root_logging
 from src.safe_outbound import OutboundRefused
 from tools.newsletter._normalizer_base import NotionArticleNormalizer, run_cli
 from tools.newsletter.cache import host_matches

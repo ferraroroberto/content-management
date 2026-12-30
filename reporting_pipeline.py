@@ -21,12 +21,12 @@ from typing import Optional
 # Add the current directory to the Python path
 sys.path.append(str(Path(__file__).parent))
 # Console can be cp1252 on Windows; force UTF-8 so emoji in logs don't blow up.
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
-from config.dates import parse_day  # noqa: E402
-from config.loader import load_block, load_full_config  # noqa: E402
-from config.logger_config import setup_logger  # noqa: E402
+from common.dates import parse_day  # noqa: E402
+from common.loader import load_block, load_full_config  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.planning import run_state
 from tools.planning.substack.daily_pipeline import (
     EXIT_CODE_NAMES as SUBSTACK_EXIT_CODE_NAMES,
@@ -150,7 +150,7 @@ class PipelineFailures:
 def _load_config() -> dict | None:
     """Load ``config/config.json`` for the coverage checks.
 
-    Wraps ``config.loader.load_full_config`` (the project's single-source
+    Wraps ``common.loader.load_full_config`` (the project's single-source
     loader) but, unlike it, degrades to ``None`` on a missing/corrupt
     config.json rather than raising — the coverage checks are best-effort
     here; the failure alert must still fire even if config couldn't be read

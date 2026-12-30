@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Optional
 
 sys.path.append(str(Path(__file__).parents[3]))
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
-from config.logger_config import setup_logger  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.reporting.notion._client import load_editorial_notion, page_title
 from tools.reporting.notion.notion_update import (
     configure_logger,

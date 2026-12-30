@@ -19,7 +19,7 @@ from unittest import mock
 
 import fleet_helpers
 
-from config import loader
+from common import loader
 from tools.reporting.notion._client import load_project_config
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

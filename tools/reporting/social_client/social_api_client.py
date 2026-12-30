@@ -14,9 +14,9 @@ import requests
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
+from common.loader import load_full_config as load_config
+from common.logger_config import setup_logger
 from common.runtime_files import ensure_folder, open_for_write
-from config.loader import load_full_config as load_config
-from config.logger_config import setup_logger
 from src.pooled_http import pooled_request
 from tools.reporting.results_paths import results_folder
 
@@ -152,7 +152,7 @@ def get_api_data(platform_key: str, config: Optional[dict[str, Any]], reference_
     * ``"playwright"`` → delegates to ``reporting.scrape_client.<platform>.fetch_<data_type>``
       which drives the platform's persistent Chrome profile via the existing
       ``tools/planning/<platform>/<platform>_session.py`` session class (stealth
-      launch comes from ``config/chrome_launch.py``). Retried per
+      launch comes from ``common/chrome_launch.py``). Retried per
       ``SCRAPE_RETRY_BACKOFF``.
     * ``"native"`` → delegates to ``reporting.scrape_client.<platform>_native.fetch_<data_type>``
       which calls the platform's own HTTP API directly with cookie auth (no

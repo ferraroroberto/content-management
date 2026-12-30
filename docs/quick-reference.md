@@ -43,7 +43,7 @@ Nothing here runs on a timer by itself: a daily or weekly schedule is set up out
 
 | You changed | Restart |
 |---|---|
-| Python under `tools/`, `config/`, `common/` or `src/` | the panel: `& .\.venv\Scripts\python.exe -m tools.app.restart_panel` |
+| Python under `tools/`, `common/` or `src/` | the panel: `& .\.venv\Scripts\python.exe -m tools.app.restart_panel` |
 | `config/config.json` or `.env` | the panel, same command; a new pipeline run reads them fresh |
 | `requirements.txt` | install it again, then the panel |
 | anything the recorder serves, including its static files | the recorder: stop it and start it again; the links stay valid |

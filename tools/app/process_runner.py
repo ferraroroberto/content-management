@@ -37,8 +37,8 @@ from typing import Optional
 
 import streamlit as st
 
+from common.no_window import NO_WINDOW
 from common.runtime_files import ensure_folder
-from config.no_window import NO_WINDOW
 from tools.app.autoheal_console import DEFAULT_MODEL
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

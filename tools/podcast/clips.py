@@ -80,7 +80,7 @@ def style_examples(cfg: dict, ep: Episode) -> dict:
     if not db_id or not episodes_db_id:
         logger.warning("⚠️ podcast.notion.clips_db_id / episodes_db_id not set — selecting without style examples")
         return examples
-    from config.loader import load_full_config  # noqa: PLC0415
+    from common.loader import load_full_config  # noqa: PLC0415
     from tools.reporting.notion._client import init_notion_client  # noqa: PLC0415
     from tools.reporting.notion.editorial import query_rows_by_filter  # noqa: PLC0415
 

@@ -2,9 +2,9 @@
 
 Usage (from the repo root, app running on :8501)::
 
-    & .\\.venv\\Scripts\\python.exe -m config.doc_capture capture [--force] [--only NAME] [--headed]
-    & .\\.venv\\Scripts\\python.exe -m config.doc_capture readme
-    & .\\.venv\\Scripts\\python.exe -m config.doc_capture all [--force] [--only NAME] [--headed]
+    & .\\.venv\\Scripts\\python.exe -m common.doc_capture capture [--force] [--only NAME] [--headed]
+    & .\\.venv\\Scripts\\python.exe -m common.doc_capture readme
+    & .\\.venv\\Scripts\\python.exe -m common.doc_capture all [--force] [--only NAME] [--headed]
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import argparse
 import logging
 import sys
 
-from config.doc_capture import engine
+from common.doc_capture import engine
 
 
 def _add_capture_args(parser: argparse.ArgumentParser) -> None:
@@ -29,7 +29,7 @@ def _add_capture_args(parser: argparse.ArgumentParser) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python -m config.doc_capture",
+        prog="python -m common.doc_capture",
         description="Deterministic, fail-safe screenshots of the control panel + README regen.",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)

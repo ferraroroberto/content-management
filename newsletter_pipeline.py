@@ -48,8 +48,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 # Force UTF-8 stdio so emoji log lines don't crash Windows' cp1252 console.
-from config.console import force_utf8_stdio  # noqa: E402
-from config.logger_config import configure_root_logging  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
+from common.logger_config import configure_root_logging  # noqa: E402
 
 force_utf8_stdio()
 

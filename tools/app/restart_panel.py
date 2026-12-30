@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 from src import restart_check
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

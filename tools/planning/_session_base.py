@@ -35,10 +35,10 @@ from typing import Optional, Sequence
 from playwright.sync_api import BrowserContext, Page, Playwright, sync_playwright
 from playwright.sync_api import TimeoutError as PWTimeoutError
 
-from config.chrome_launch import STEALTH_INIT_SCRIPT
-from config.chrome_profile_lock import launch_persistent_context_with_lock_wait
-from config.loader import load_block, load_full_config
-from config.logger_config import setup_logger
+from common.chrome_launch import STEALTH_INIT_SCRIPT
+from common.chrome_profile_lock import launch_persistent_context_with_lock_wait
+from common.loader import load_block, load_full_config
+from common.logger_config import setup_logger
 
 # Repo root is two levels up from this file: tools/planning/_session_base.py -> repo.
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -105,7 +105,7 @@ def load_notion_token() -> str:
 
     Single-source for every platform session — platform modules re-export this
     name so existing ``from tools.planning.<P>.<P>_session import load_notion_token``
-    imports keep resolving unchanged. Reads through ``config.loader`` (the
+    imports keep resolving unchanged. Reads through ``common.loader`` (the
     project's single-source loader) rather than re-opening config.json here.
     """
     token = load_full_config().get("notion", {}).get("api_token")
@@ -121,7 +121,7 @@ def load_config_block(name: str) -> dict:
     same open/parse/raise body differing only by the block name. Platform
     modules define a thin one-liner — ``return load_config_block("<name>")``
     — so the logic lives once here. Re-export the per-platform name so
-    call sites are untouched. Thin wrapper around ``config.loader.load_block``.
+    call sites are untouched. Thin wrapper around ``common.loader.load_block``.
     """
     return load_block(name)
 

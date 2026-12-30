@@ -45,8 +45,8 @@ import logging
 import webbrowser
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from config.loader import load_block
-from config.logger_config import configure_root_logging
+from common.loader import load_block
+from common.logger_config import configure_root_logging
 from tools.newsletter.books import find_book_for_newsletter
 from tools.newsletter.build_newsletter import (
     SECTION_ORDER,
@@ -60,7 +60,7 @@ from tools.newsletter.build_newsletter import (
     top_article_names_by_topic,
 )
 
-# NOTE: config comes from ``config.loader`` rather than
+# NOTE: config comes from ``common.loader`` rather than
 # ``planning.substack.substack_session.load_substack_config`` on purpose — the
 # latter transitively imports Playwright, and this path is pure HTTP.
 from tools.planning.substack.api_client import (

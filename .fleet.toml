@@ -98,6 +98,7 @@ include = [
     "README.md",
     "docs/",
     "tools/check_ip/README.md",
+    "common/README.md",
     "config/README.md",
     "tools/demo_video/README.md",
     "tools/engagement/README.md",
@@ -168,7 +169,7 @@ enabled  = true
 baseline = ".ratchets/conventions.json"
 rules = ["no-window", "logging-not-print", "no-drive-path", "subprocess-timeout", "browser-per-iteration", "state-literal", "state-set-repeat", "state-write", "path-sep", "launcher-tmp-ignored", "hub-client-id"]
 # the default print_paths (app/, src/) would skip every tool package
-print_paths = ["tools/", "config/"]
+print_paths = ["tools/", "common/"]
 
 # A raw connect skips the WAL pragma and the schema bootstrap.
 [[conventions_ratchet.must_use]]
@@ -208,9 +209,9 @@ why    = "static assets go through CachingStaticFiles"
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
 # The tool packages (tools/) are this repo's code, beside src/, scripts/
-# and config/.
-code_folders = ["src", "scripts", "config", "tools"]
-may_be_empty = { "scripts" = "no Python there today; the runtime guard refuses writes to it all the same" }
+# common/ and config/.
+code_folders = ["src", "scripts", "config", "common", "tools"]
+may_be_empty = { "scripts" = "no Python there today; the runtime guard refuses writes to it all the same", "config" = "config files only; the runtime guard refuses writes to it all the same" }
 # Each returns a path under results/ or docs/screenshots/ (never a code folder): results_dir() is
 # <repo>/results/<name>, db_path()/raw_sidecar() sit under the check_ip store_folder (default
 # results/check_ip), screenshot_path() is docs/screenshots/<name>-desktop.png.
@@ -264,7 +265,7 @@ derive = "derive_comment_status"
 enabled       = true
 baseline      = ".ratchets/request-budget.json"
 browser_paths = ["tools/recorder/static/**"]
-server_paths  = ["src/**", "tools/**", "common/**", "config/**"]
+server_paths  = ["src/**", "tools/**", "common/**"]
 handler_dirs  = ["tools/recorder"]
 
 # Server loops that wait on something outside this process, each bounded by the job it serves
@@ -411,7 +412,7 @@ gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e", "
 
 # [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a tracked script or code
 # file gains a port, private-host or local hub address literal, beyond .ratchets/port-host.json.
-# No `resolvers`: config/loader.py holds no port or host default, the values sit beside their
+# No `resolvers`: common/loader.py holds no port or host default, the values sit beside their
 # readers. Mechanism: docs/ratchets/machine/port-host-ratchet.md.
 [port_host_ratchet]
 enabled  = true

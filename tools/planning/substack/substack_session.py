@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Optional
 
 sys.path.append(str(Path(__file__).parents[3]))
-from config.dates import COMPACT_FORMAT, parse_day  # noqa: E402
+from common.dates import COMPACT_FORMAT, parse_day  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     LoginRequiredError,
     PlatformSession,

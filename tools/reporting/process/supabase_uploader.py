@@ -13,7 +13,7 @@ from psycopg2.extensions import connection as PgConnection
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.logger_config import setup_logger
+from common.logger_config import setup_logger
 
 # Set up logger - will use existing logger if available
 logger = logging.getLogger("supabase_uploader")
@@ -169,7 +169,7 @@ def create_table(connection: PgConnection, table_name: str, df: pd.DataFrame, pr
     try:
         # Generate CREATE TABLE SQL
         create_table_sql = get_table_creation_sql(table_name, df, primary_keys)
-        logger.info(f"Creating table with SQL: {create_table_sql}")
+        logger.info(f"Creating table {table_name} ({len(df.columns)} columns)")
         
         # Execute the SQL
         with connection.cursor() as cursor:
