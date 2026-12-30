@@ -37,11 +37,12 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 
 from __future__ import annotations
 
-import pytest
 import re
 import subprocess
 import unittest
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

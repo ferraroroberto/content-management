@@ -15,12 +15,13 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 
 from __future__ import annotations
 
-import pytest
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
