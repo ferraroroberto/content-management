@@ -1,3 +1,6 @@
 [tool.ruff.lint.isort]
 # Shared helpers arrive on `src` from the fleet-helpers package, so ruff cannot see their files.
 known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+markers = ["windows_only: needs Windows; the Mac nightly leaves it out, the local gate runs it"]

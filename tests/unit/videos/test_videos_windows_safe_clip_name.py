@@ -15,6 +15,7 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 
 from __future__ import annotations
 
+import pytest
 import sys
 import tempfile
 import unittest
@@ -40,6 +41,7 @@ class WindowsSafeFilenameTests(unittest.TestCase):
         self.assertEqual(vs.windows_safe_filename(name), name)
 
 
+@pytest.mark.windows_only
 class LoadClipPayloadPathTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

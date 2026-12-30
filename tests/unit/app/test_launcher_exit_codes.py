@@ -37,6 +37,7 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 
 from __future__ import annotations
 
+import pytest
 import re
 import subprocess
 import unittest
@@ -119,6 +120,7 @@ class LauncherExitCodeTests(unittest.TestCase):
             "launcher(s) losing RC across endlocal (issue #174):\n  " + "\n  ".join(offenders),
         )
 
+    @pytest.mark.windows_only
     def test_every_launcher_uses_crlf_line_endings(self):
         offenders: list[str] = []
         for path in self.scripts:
