@@ -15,7 +15,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from config.logger_config import configure_root_logging
+from common.logger_config import configure_root_logging
 from tools.newsletter import notion_io
 
 

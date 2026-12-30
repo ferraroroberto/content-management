@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable, Optional
 
-logger = logging.getLogger("config.supabase_client")
+logger = logging.getLogger("common.supabase_client")
 
 KEY_PRIORITY = ("service_role_key", "key", "anon_key")
 

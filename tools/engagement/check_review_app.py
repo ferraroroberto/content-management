@@ -30,8 +30,8 @@ from playwright.sync_api import TimeoutError as PWTimeoutError
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(REPO_ROOT))
 
-from config.chrome_launch import doc_capture_context_kwargs, doc_capture_launch_kwargs  # noqa: E402
-from config.console import force_utf8_stdio  # noqa: E402
+from common.chrome_launch import doc_capture_context_kwargs, doc_capture_launch_kwargs  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 from tools.engagement.db.client import supabase_client  # noqa: E402
 from tools.engagement.db.comment_status import CommentStatus  # noqa: E402
 

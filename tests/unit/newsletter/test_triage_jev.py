@@ -144,7 +144,7 @@ class TransportTests(unittest.TestCase):
         slept.assert_called_once_with(1.0)
 
     def test_no_direct_vendor_calls_in_the_repo(self) -> None:
-        hits = [str(p.relative_to(REPO_ROOT)) for d in ("newsletter", "app", "config")
+        hits = [str(p.relative_to(REPO_ROOT)) for d in ("tools/newsletter", "tools/app", "common")
                 for p in (REPO_ROOT / d).rglob("*.py") if "api.typesafe.ai" in p.read_text(encoding="utf-8")]
         self.assertEqual(hits, [])
 

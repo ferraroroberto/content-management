@@ -11,8 +11,8 @@ from notion_client import Client
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
+from common.logger_config import setup_logger
 from common.runtime_files import REPO_ROOT, ensure_folder, open_for_write
-from config.logger_config import setup_logger
 from src.safe_files.safe_export import safe_frame
 from tools.reporting.notion._client import (
     extract_property_value,

@@ -27,9 +27,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from common.console import force_utf8_stdio  # noqa: E402
+from common.loader import load_block, load_full_config  # noqa: E402
 from common.runtime_files import ensure_folder, write_text_at  # noqa: E402
-from config.console import force_utf8_stdio  # noqa: E402
-from config.loader import load_block, load_full_config  # noqa: E402
 from tools.newsletter import llm  # noqa: E402
 from tools.newsletter.triage import db  # noqa: E402
 from tools.newsletter.triage.score import LESSONS_PATH, _criteria_brief, _parse_json  # noqa: E402

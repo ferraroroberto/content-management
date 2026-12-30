@@ -1,5 +1,5 @@
 {
-  "_readme": "Contract for config/doc_capture (issue #110). Per feature: description/title feed the README block; source_globs drive input-hash idempotency; reach/wait drive navigation; mask is REQUIRED — an entry without mask selectors is refused, never captured raw. input_hash/captured_at/files are engine-maintained.",
+  "_readme": "Contract for common/doc_capture (issue #110). Per feature: description/title feed the README block; source_globs drive input-hash idempotency; reach/wait drive navigation; mask is REQUIRED — an entry without mask selectors is refused, never captured raw. input_hash/captured_at/files are engine-maintained.",
   "app": {
     "base_url": "http://localhost:8501",
     "start_hint": "launch_app.bat"

@@ -39,10 +39,10 @@ from notion_client.errors import (
     RequestTimeoutError,
 )
 
+from common.loader import load_full_config
+from common.logger_config import configure_root_logging
+from common.no_window import NO_WINDOW
 from common.runtime_files import write_text_at
-from config.loader import load_full_config
-from config.logger_config import configure_root_logging
-from config.no_window import NO_WINDOW
 from tools.newsletter import notion_io
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

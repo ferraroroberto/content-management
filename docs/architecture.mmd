@@ -273,8 +273,8 @@ prep / check / preview / render / status"| DEMOPIPE
   DREMOTION --> DEMOOUT[["<demo folder>/out/<cut>.mp4
 (outside the repo)"]]
 
-  subgraph shared["config/ — shared by every pipeline + app"]
-    CFGLOADER["loader.py\nconfig.json + mapping.json"]
+  subgraph shared["common/ — config, logging, Chrome, Supabase"]
+    CFGLOADER["loader.py\nreads config/config.json + mapping.json"]
     CHROMELAUNCH["chrome_launch.py +\nchrome_profile_lock.py"]
     LOGCFG["logger_config.py + console.py"]
     SBCLIENT["supabase_client.py\nkey-fallback builder"]

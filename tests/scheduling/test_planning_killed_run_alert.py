@@ -23,7 +23,7 @@ from unittest import mock
 from unittest.mock import MagicMock
 
 import reporting_pipeline as rp
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 from tools.planning import run_state
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

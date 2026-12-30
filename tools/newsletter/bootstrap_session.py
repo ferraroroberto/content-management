@@ -22,7 +22,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from config.chrome_launch import STEALTH_INIT_SCRIPT, stealth_launch_kwargs  # noqa: E402
+from common.chrome_launch import STEALTH_INIT_SCRIPT, stealth_launch_kwargs  # noqa: E402
 
 USER_DATA_DIR = Path(__file__).parent / "chrome_user_data"
 LANDING_URL = "https://mail.google.com/"

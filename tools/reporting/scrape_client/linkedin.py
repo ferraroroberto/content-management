@@ -2,7 +2,7 @@
 
 Reuses the existing ``tools/planning/linkedin`` persistent profile via
 ``LinkedInSession`` so the real-Chrome + stealth contract from
-``config/chrome_launch.py`` stays the single source of truth.
+``common/chrome_launch.py`` stays the single source of truth.
 
 Profile page: ``https://www.linkedin.com/in/<handle>/``
   → follower count from the "111,518 followers" line in the bio.

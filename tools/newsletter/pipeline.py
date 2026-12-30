@@ -19,12 +19,12 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 # Console emojis crash on Windows' default cp1252; force UTF-8 stdio.
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
 
-from config.loader import load_full_config as load_config  # noqa: E402
-from config.logger_config import setup_logger  # noqa: E402
+from common.loader import load_full_config as load_config  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.newsletter import (  # noqa: E402
     author_resolver,
     chrome_tabs,

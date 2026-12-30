@@ -10,9 +10,9 @@ from psycopg2.extensions import connection as PgConnection
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.dates import parse_day
-from config.loader import load_full_config
-from config.logger_config import setup_logger
+from common.dates import parse_day
+from common.loader import load_full_config
+from common.logger_config import setup_logger
 
 # init_notion_client / format_database_id / extract_property_value /
 # prepare_notion_update live in the shared _client module; re-exported here

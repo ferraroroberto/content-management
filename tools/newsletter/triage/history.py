@@ -45,9 +45,9 @@ if str(REPO_ROOT) not in sys.path:
 from rapidfuzz import fuzz  # noqa: E402
 from rapidfuzz import utils as rf_utils
 
+from common.console import force_utf8_stdio  # noqa: E402
+from common.loader import load_block, load_full_config  # noqa: E402
 from common.runtime_files import ensure_folder, open_for_write
-from config.console import force_utf8_stdio  # noqa: E402
-from config.loader import load_block, load_full_config  # noqa: E402
 from tools.newsletter import notion_io  # noqa: E402
 from tools.newsletter.cache import canonicalize_url  # noqa: E402
 from tools.newsletter.topics import TOPICS  # noqa: E402

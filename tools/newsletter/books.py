@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 from typing import Optional, TypedDict
 
-from config.loader import load_full_config
+from common.loader import load_full_config
 from tools.reporting.notion._client import extract_property_value, init_notion_client
 from tools.reporting.notion.editorial import query_rows_by_filter
 

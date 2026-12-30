@@ -39,10 +39,10 @@ from typing import Callable, Optional
 
 sys.path.append(str(Path(__file__).parent))
 # Console can be cp1252 on Windows; force UTF-8 so emoji in summaries don't blow up.
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
-from config.logger_config import setup_logger  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from tools.planning import run_state  # noqa: E402
 from tools.planning._failure import classify as classify_failure  # noqa: E402
 from tools.planning._failure import extract_screenshot

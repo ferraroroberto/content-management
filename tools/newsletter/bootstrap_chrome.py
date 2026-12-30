@@ -11,9 +11,9 @@ Behaviour (idempotent):
   "never kill a live holder" — your debug Chrome and its open tabs are left
   alone.
 * Else, if the dedicated newsletter profile is held by a non-debug Chrome →
-  **wait**, never kill (via :func:`config.chrome_profile_lock.pids_holding_profile`,
+  **wait**, never kill (via :func:`common.chrome_profile_lock.pids_holding_profile`,
   which matches only ``--user-data-dir=<this profile>``, and the same
-  exponential backoff schedule as ``config.chrome_profile_lock``). Re-checks
+  exponential backoff schedule as ``common.chrome_profile_lock``). Re-checks
   each cycle whether the holder has exited on its own; only after the full
   schedule is a still-held profile reported as a precise, non-fatal error —
   the holder is treated as genuinely wedged, not force-killed.
@@ -44,11 +44,11 @@ if str(REPO_ROOT) not in sys.path:
 
 import requests  # noqa: E402
 
-from config.chrome_profile_lock import (  # noqa: E402
+from common.chrome_profile_lock import (  # noqa: E402
     DEFAULT_LOCK_BACKOFF_SECONDS,
     pids_holding_profile,
 )
-from config.loader import load_block  # noqa: E402
+from common.loader import load_block  # noqa: E402
 from src.pooled_http import pooled_request
 
 USER_DATA_DIR = Path(__file__).parent / "chrome_user_data"
@@ -174,7 +174,7 @@ def ensure_chrome(*, timeout_s: int = 15) -> int:
 
 def main() -> int:
     # Force UTF-8 stdio so emoji log lines don't crash Windows' cp1252 console.
-    from config.console import force_utf8_stdio
+    from common.console import force_utf8_stdio
     force_utf8_stdio()
     if not logging.getLogger().handlers:
         logging.basicConfig(

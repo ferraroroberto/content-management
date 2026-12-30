@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import fleet_ratchets
 
-from config.no_window import NO_WINDOW  # noqa: E402
+from common.no_window import NO_WINDOW  # noqa: E402
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 

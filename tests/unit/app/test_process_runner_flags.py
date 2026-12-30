@@ -1,7 +1,7 @@
 r"""Pin the ``creationflags`` the control panel's process runner passes (issue #408).
 
 ``start_pipeline`` and ``stop_pipeline``'s ``taskkill`` must take their
-no-console-window flag from ``config.no_window.NO_WINDOW`` (fleet-config#399)
+no-console-window flag from ``common.no_window.NO_WINDOW`` (fleet-config#399)
 rather than hand-rolling ``subprocess.CREATE_NO_WINDOW``. ``NO_WINDOW`` is
 patched to a sentinel bit so a hand-rolled flag would show up as a mismatch.
 

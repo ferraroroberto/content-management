@@ -16,7 +16,7 @@ from typing import Callable
 
 from playwright.sync_api import sync_playwright
 
-from config.chrome_launch import STEALTH_INIT_SCRIPT, stealth_launch_kwargs
+from common.chrome_launch import STEALTH_INIT_SCRIPT, stealth_launch_kwargs
 
 
 def parse_bootstrap_args(description: str) -> argparse.Namespace:
@@ -51,6 +51,7 @@ def run_bootstrap(
     cfg = load_config()
     user_data_dir = resolve_user_data_dir(cfg["user_data_dir"])
     # runtime-write-exempt: the persistent Chrome login profile the platform's user_data_dir config names; moving it logs the session out
+    # security-exempt: the profile folder comes from this machine's own config file, set by its operator
     user_data_dir.mkdir(parents=True, exist_ok=True)
 
     login_url = cfg.get("login_url", default_login_url)

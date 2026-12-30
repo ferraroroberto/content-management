@@ -33,9 +33,9 @@ from playwright.sync_api import TimeoutError as PWTimeoutError
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.append(str(REPO_ROOT))
 
+from common.console import force_utf8_stdio  # noqa: E402
+from common.logger_config import setup_logger  # noqa: E402
 from common.runtime_files import ensure_folder
-from config.console import force_utf8_stdio  # noqa: E402
-from config.logger_config import setup_logger  # noqa: E402
 from tools.engagement.db.client import (  # noqa: E402
     load_config,
     mark_replied_as_ignored,

@@ -19,7 +19,7 @@ if str(REPO_ROOT) not in sys.path:
 from starlette.testclient import TestClient  # noqa: E402
 from starlette.websockets import WebSocketDisconnect  # noqa: E402
 
-from config.no_window import NO_WINDOW  # noqa: E402
+from common.no_window import NO_WINDOW  # noqa: E402
 from tools.recorder import server, store  # noqa: E402
 from tools.recorder.store import ChunkStore, MissingChunks  # noqa: E402
 

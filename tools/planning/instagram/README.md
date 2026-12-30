@@ -50,7 +50,7 @@ flowchart TD
 
 A real-Chrome window opens at `business.facebook.com/`. Log in manually (both Facebook and the connected Instagram business account must be accessible), then return to the terminal and press **Enter**. The session is persisted under `instagram/chrome_user_data/` (gitignored; **separate** from your normal Chrome profile and every other platform's profile).
 
-The bootstrap uses the same stealth flags as every other platform (see `config/chrome_launch.py`) — no automation infobar, `navigator.webdriver` is undefined.
+The bootstrap uses the same stealth flags as every other platform (see `common/chrome_launch.py`) — no automation infobar, `navigator.webdriver` is undefined.
 
 ---
 
@@ -151,7 +151,7 @@ The IG-side Sunday caption is a static template ("Ten visuals on personal develo
 
 ## How the browser session is hardened against bot detection
 
-Single source of truth: `config/chrome_launch.py`. Every per-platform module (`substack/`, `linkedin/`, `instagram/`, future `twitter/` / `threads/`) imports `stealth_launch_kwargs` and `STEALTH_INIT_SCRIPT` from there. No automation tells are inlined elsewhere.
+Single source of truth: `common/chrome_launch.py`. Every per-platform module (`substack/`, `linkedin/`, `instagram/`, future `twitter/` / `threads/`) imports `stealth_launch_kwargs` and `STEALTH_INIT_SCRIPT` from there. No automation tells are inlined elsewhere.
 
 See `linkedin/README.md` § "How the browser session is hardened against bot detection" for the full rationale.
 
@@ -174,8 +174,8 @@ Cross-module dependencies:
 
 - `notion/editorial.py` — shared Notion helper used by every platform.
 - `notion/notion_update.py` — for `prepare_notion_update` (handles relation/rich_text/checkbox payloads) and `format_database_id`.
-- `config/chrome_launch.py` — shared stealth launch flags.
-- `config/logger_config.py` — shared logger setup.
+- `common/chrome_launch.py` — shared stealth launch flags.
+- `common/logger_config.py` — shared logger setup.
 
 ---
 

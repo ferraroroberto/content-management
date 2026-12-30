@@ -13,7 +13,7 @@ Design:
   stale. PNG output bytes are never hashed (they drift run-to-run).
 * **Stable filenames** — ``docs/screenshots/<feature>-desktop.png``; the
   timestamp lives in manifest metadata only, so git diffs stay clean.
-* Browser launch options come from ``config.chrome_launch`` (the
+* Browser launch options come from ``common.chrome_launch`` (the
   ``doc_capture_*`` variant) — never re-inlined here.
 """
 
@@ -255,7 +255,7 @@ def capture_features(
 
     from playwright.sync_api import sync_playwright
 
-    from config.chrome_launch import (
+    from common.chrome_launch import (
         DOC_CAPTURE_SETTLE_CSS,
         doc_capture_context_kwargs,
         doc_capture_launch_kwargs,

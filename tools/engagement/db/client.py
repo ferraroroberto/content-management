@@ -19,8 +19,8 @@ from typing import Any, Iterable, Optional
 
 # Add the repo root to sys.path to allow importing the shared config loader.
 sys.path.append(str(Path(__file__).resolve().parents[3]))
-from config.loader import load_full_config as load_config  # noqa: E402
-from config.supabase_client import build_supabase_client  # noqa: E402
+from common.loader import load_full_config as load_config  # noqa: E402
+from common.supabase_client import build_supabase_client  # noqa: E402
 
 # Leaf module (no dependency on this module) — safe to import without a cycle.
 from tools.engagement.classify.phrases_io import pick_thanks_reply  # noqa: E402

@@ -27,7 +27,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import uvicorn  # noqa: E402
 
-from config.no_window import NO_WINDOW  # noqa: E402
+from common.no_window import NO_WINDOW  # noqa: E402
 from tools.recorder import server  # noqa: E402
 from tools.recorder.store import ChunkStore  # noqa: E402
 

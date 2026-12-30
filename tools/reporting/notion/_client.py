@@ -22,8 +22,8 @@ from notion_client import Client
 
 # Add the repo root to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from config.loader import load_full_config, read_config
-from config.logger_config import setup_logger
+from common.loader import load_full_config, read_config
+from common.logger_config import setup_logger
 
 # Set up logger - will use existing logger if available
 logger = logging.getLogger("notion_client_helpers")
@@ -48,7 +48,7 @@ def load_project_config(config_path: Optional[str] = None,
                         logger: Optional[logging.Logger] = None) -> dict:
     """Load project config from JSON file.
 
-    With no override, reads through ``config.loader`` (the project's
+    With no override, reads through ``common.loader`` (the project's
     single-source loader) so the default path stays in exactly one place.
     An explicit ``config_path`` reads that file instead (same ``${VAR}``
     filling) — used by CLI tools' ``--config`` flag. Single-source for what was a byte-identical
@@ -57,7 +57,7 @@ def load_project_config(config_path: Optional[str] = None,
     """
     log = logger or logging.getLogger(__name__)
     if config_path is None:
-        log.debug("📂 Loading configuration via config.loader (config/config.json)")
+        log.debug("📂 Loading configuration via common.loader (config/config.json)")
         config = load_full_config()
         log.info("✅ Configuration loaded successfully")
         return config
@@ -77,7 +77,7 @@ def load_project_config(config_path: Optional[str] = None,
 def load_notion_block() -> dict:
     """Return the ``notion`` block of ``config.json`` (``{}`` if absent).
 
-    Single-source read of the Notion settings through ``config.loader`` — the
+    Single-source read of the Notion settings through ``common.loader`` — the
     scripts that used to open ``config.json`` by hand (``notion_update``,
     ``notion_database_structure``, ``next_relation_check``) all go through it.
     """

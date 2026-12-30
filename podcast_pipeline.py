@@ -26,11 +26,11 @@ from pathlib import Path
 from typing import Callable
 
 sys.path.append(str(Path(__file__).parent))
-from config.console import force_utf8_stdio  # noqa: E402
+from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()
+from common.logger_config import setup_logger  # noqa: E402
 from common.runtime_files import ensure_folder
-from config.logger_config import setup_logger  # noqa: E402
 from tools.podcast.episode import Episode, load_episode, load_podcast_config  # noqa: E402
 from tools.podcast.metrics import stage_timer  # noqa: E402
 from tools.podcast.review_state import (  # noqa: E402

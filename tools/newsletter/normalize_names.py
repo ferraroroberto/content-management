@@ -31,8 +31,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from config.loader import load_full_config
-from config.logger_config import configure_root_logging
+from common.loader import load_full_config
+from common.logger_config import configure_root_logging
 from tools.newsletter._normalizer_base import NotionArticleNormalizer, run_cli
 
 WORDS_CONFIG = Path(__file__).parent / "normalize_names_words.json"

@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from config.no_window import NO_WINDOW
+from common.no_window import NO_WINDOW
 from tools.app import restart_panel as rp
 
 ROOT = Path("C:/repo-a") if sys.platform == "win32" else Path("/repo")

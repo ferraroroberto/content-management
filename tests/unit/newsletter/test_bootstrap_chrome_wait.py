@@ -4,7 +4,7 @@
 newsletter profile immediately, with no wait and no retry — violating the
 fleet rule "never kill a live holder; wait with exponential backoff,
 re-attempting each cycle, and only raise after the full schedule" (the
-compliant pattern already lives in `config.chrome_profile_lock`). These tests
+compliant pattern already lives in `common.chrome_profile_lock`). These tests
 pin the fixed behaviour: wait, re-check, and only report (never kill) a
 holder still present after the full backoff schedule.
 

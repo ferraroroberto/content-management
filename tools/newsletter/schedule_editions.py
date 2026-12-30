@@ -24,8 +24,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from config.loader import load_full_config
-from config.logger_config import setup_logger
+from common.loader import load_full_config
+from common.logger_config import setup_logger
 from tools.newsletter import notion_io
 
 logger = logging.getLogger("newsletter_archive.schedule_editions")

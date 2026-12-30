@@ -15,7 +15,7 @@ or lockouts.
 
 Usage:
 
-    from config.chrome_launch import stealth_launch_kwargs, STEALTH_INIT_SCRIPT
+    from common.chrome_launch import stealth_launch_kwargs, STEALTH_INIT_SCRIPT
 
     context = pw.chromium.launch_persistent_context(
         **stealth_launch_kwargs(str(user_data_dir), headless=False)
@@ -91,7 +91,7 @@ def stealth_launch_kwargs(user_data_dir: str, *, headless: bool = False) -> dict
 
 # ── doc-capture variant ─────────────────────────────────────────────
 #
-# Used by ``config/doc_capture`` to screenshot the Streamlit
+# Used by ``common/doc_capture`` to screenshot the Streamlit
 # control panel for the README. Deliberately NOT the stealth profile above:
 # doc capture drives our own localhost app, so there is nothing to hide
 # from — what matters is determinism (identical pixels for identical

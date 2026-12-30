@@ -1,6 +1,6 @@
 """The shared day parser and page-title reader every caller now goes through.
 
-``config.dates.parse_day`` is the one ``YYYYMMDD`` / ``YYYY-MM-DD`` parser;
+``common.dates.parse_day`` is the one ``YYYYMMDD`` / ``YYYY-MM-DD`` parser;
 ``reporting.notion._client.page_title`` is the one first-title-property reader.
 Their callers used to carry hand-written copies with different failure and
 multi-segment behaviour, so the contract is pinned here.
@@ -13,7 +13,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-from config.dates import parse_day
+from common.dates import parse_day
 from tools.planning.substack.substack_session import normalize_day
 from tools.reporting.notion._client import page_title
 from tools.reporting.scrape_client.base import normalize_target_date

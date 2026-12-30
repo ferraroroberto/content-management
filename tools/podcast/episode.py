@@ -27,8 +27,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from common.loader import load_block
 from common.runtime_files import ensure_folder
-from config.loader import load_block
 
 SPEAKERS = ("guest", "host")
 SYNC_FILE = "sync.json"

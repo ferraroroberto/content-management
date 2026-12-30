@@ -12,9 +12,9 @@ import pandas as pd
 
 # Add the parent directory to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
+from common.loader import load_full_config as load_config
+from common.logger_config import setup_logger
 from common.runtime_files import ensure_folder
-from config.loader import load_full_config as load_config
-from config.logger_config import setup_logger
 from tools.reporting.process.supabase_uploader import upload_all_dataframes
 from tools.reporting.results_paths import results_folder
 

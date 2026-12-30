@@ -51,6 +51,7 @@ class Driver(Protocol):
 
 def load_driver(path: Path, args: dict) -> Driver:
     """Import a driver file from the demo folder and call its ``make_driver(args)``."""
+    # security-exempt: the driver is the demo folder's own code, which recording that demo exists to run
     spec = importlib.util.spec_from_file_location(f"demo_driver_{path.stem}", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load driver {path}")
@@ -203,7 +204,7 @@ def run_recording(demo: Demo, folder: Path, lang: str) -> Path:
     """Record every take for ``lang``; writes ``rec/<lang>/*.webm`` and that language's marks file."""
     from playwright.sync_api import sync_playwright  # noqa: PLC0415
 
-    from config.chrome_launch import doc_capture_launch_kwargs  # noqa: PLC0415
+    from common.chrome_launch import doc_capture_launch_kwargs  # noqa: PLC0415
 
     rec = demo.recording
     if rec is None:

@@ -251,11 +251,11 @@ never inventing people.
 - Bootstrap is **targeted and idempotent**: it reuses an existing `:9222` if one is up, and
   otherwise checks for a Chrome whose command line carries
   `--user-data-dir=<newsletter profile>` (via
-  `config.chrome_profile_lock.pids_holding_profile`) — never `taskkill /IM
+  `common.chrome_profile_lock.pids_holding_profile`) — never `taskkill /IM
   chrome.exe`, and never force-kills that process either. Your everyday
   browser is never touched. If a *non-debug* Chrome is holding the newsletter
   profile, bootstrap **waits** with the same exponential backoff schedule as
-  `config.chrome_profile_lock` (60→120→240→480 s), re-checking each cycle;
+  `common.chrome_profile_lock` (60→120→240→480 s), re-checking each cycle;
   only if the profile is still held after the full ~15 min schedule does it
   report the holder as likely wedged (exit code 4) instead of relaunching —
   close that window yourself to free the profile sooner.

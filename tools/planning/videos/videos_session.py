@@ -41,8 +41,8 @@ from playwright.sync_api import TimeoutError as PWTimeoutError
 
 sys.path.append(str(Path(__file__).parents[3]))
 from common.atomic_write import atomic_output_path  # noqa: E402
+from common.no_window import NO_WINDOW  # noqa: E402
 from common.runtime_files import ensure_folder
-from config.no_window import NO_WINDOW  # noqa: E402
 from tools.planning._failure import PostMayBeLiveError  # noqa: E402
 from tools.planning._session_base import (  # noqa: E402
     LoginRequiredError,

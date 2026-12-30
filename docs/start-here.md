@@ -40,7 +40,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 In `config/config.json`, replace the placeholder values for the tools you use: `supabase.url`, the Notion database ids, your handles, the `illustrations_folder` paths, and the `podcast` block for episodes. What each block holds: [config/README.md](../config/README.md).
 
-- **Check:** `& .\.venv\Scripts\python.exe -c "from config.loader import load_full_config; load_full_config(); print('ok')"` prints `ok`. A warning naming unset variables is expected until step 4.
+- **Check:** `& .\.venv\Scripts\python.exe -c "from common.loader import load_full_config; load_full_config(); print('ok')"` prints `ok`. A warning naming unset variables is expected until step 4.
 - **If it fails:** the traceback names the line of `config/config.json` that is not valid JSON. Fix it and run the check again.
 
 ## 4. Secrets (human)

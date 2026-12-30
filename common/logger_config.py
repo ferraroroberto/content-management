@@ -2,7 +2,7 @@ import logging
 import os
 import sys
 
-from config.console import force_utf8_stdio
+from common.console import force_utf8_stdio
 
 
 def setup_logger(name, level=logging.INFO, file_logging=True):
@@ -26,7 +26,7 @@ def setup_logger(name, level=logging.INFO, file_logging=True):
         logger.handlers.clear()
 
     # Make the console sink robust to emoji on Windows cp1252 consoles before
-    # attaching the StreamHandler (see config.console.force_utf8_stdio).
+    # attaching the StreamHandler (see common.console.force_utf8_stdio).
     force_utf8_stdio()
 
     # Create console handler

@@ -86,7 +86,7 @@ def main(argv: Optional[list[str]] = None, cfg: Optional[dict] = None) -> int:
 
 
 if __name__ == "__main__":
-    from config.logger_config import setup_logger  # noqa: PLC0415
+    from common.logger_config import setup_logger  # noqa: PLC0415
 
     setup_logger("podcast", file_logging=False)
     sys.exit(main())

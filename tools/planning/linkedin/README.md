@@ -70,7 +70,7 @@ flowchart TD
 
 A real-Chrome window opens at LinkedIn's login page. Log in manually, then return to the terminal and press **Enter**. The session is persisted under `linkedin/chrome_user_data/` (gitignored; **separate** from your normal Chrome profile).
 
-The bootstrap uses the same stealth flags as every other run (see `config/chrome_launch.py`) so the login Chrome looks identical to a hand-driven session — no automation infobar, `navigator.webdriver` is undefined.
+The bootstrap uses the same stealth flags as every other run (see `common/chrome_launch.py`) so the login Chrome looks identical to a hand-driven session — no automation infobar, `navigator.webdriver` is undefined.
 
 ---
 
@@ -188,7 +188,7 @@ If an illustration has never been published before (empty `publishIG`), the scri
 
 ## How the browser session is hardened against bot detection
 
-Single source of truth: `config/chrome_launch.py`. Every per-platform module (`substack/`, `linkedin/`, future `twitter/` / `threads/` / `instagram/`) imports `stealth_launch_kwargs` and `STEALTH_INIT_SCRIPT` from there. No automation tells are inlined elsewhere.
+Single source of truth: `common/chrome_launch.py`. Every per-platform module (`substack/`, `linkedin/`, future `twitter/` / `threads/` / `instagram/`) imports `stealth_launch_kwargs` and `STEALTH_INIT_SCRIPT` from there. No automation tells are inlined elsewhere.
 
 What it does:
 
@@ -220,8 +220,8 @@ What it does:
 Cross-module dependencies:
 
 - `tools/reporting/notion/editorial.py` — shared Notion helper (`query_rows_by_filter`, `get_field`, `set_field`, `retrieve_page`, `get_page_body_text` — the last includes `code` blocks).
-- `config/chrome_launch.py` — shared stealth launch flags.
-- `config/logger_config.py` — shared logger setup.
+- `common/chrome_launch.py` — shared stealth launch flags.
+- `common/logger_config.py` — shared logger setup.
 - `tools/planning/videos/videos_linkedin.py` — imports its schedule-dialog helpers and `finalize_schedule` from `linkedin_composer` and `set_schedule_datetime` from `linkedin_schedule_picker`; no dependency on `schedule_linkedin_posts` in either direction.
 
 ---
