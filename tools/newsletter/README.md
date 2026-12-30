@@ -75,7 +75,7 @@ flowchart LR
 launch_newsletter.bat
 ```
 
-That launcher runs `newsletter_pipeline.py all` — the full interactive console
+That launcher runs `python -m tools.newsletter.newsletter_pipeline all` — the full interactive console
 sequence:
 
 1. **Bootstrap Chrome** — launches the dedicated newsletter Chrome on `:9222`
@@ -114,14 +114,14 @@ same ones the Streamlit app drives, so nothing is app-only:
 
 | Command | What it does |
 |---|---|
-| `newsletter_pipeline.py schedule [--count N] [--target 8] [--dry-run] [--debug]` | Create the missing **future** newsletter rows in Notion so `archive` always has somewhere to file an article. |
-| `newsletter_pipeline.py bootstrap` | Ensure Chrome is up on `:9222` (targeted — never kills the everyday browser). |
-| `newsletter_pipeline.py archive [--debug]` | Archive every eligible open tab → Notion, write + close. |
-| `newsletter_pipeline.py normalize [--days 14] [--debug]` | normalize_names + normalize_url. |
-| `newsletter_pipeline.py build --newsletter 057 [--no-open] [--must-read 1\|2\|3 \| --no-must-read]` | Render HTML + write the topics sidecar. |
-| `newsletter_pipeline.py create --newsletter 057 [--days 14]` | archive → normalize → build (non-interactive). |
-| `newsletter_pipeline.py all [--newsletter 057] [--days 14]` | Full interactive console sequence (default when no subcommand). |
-| `newsletter_pipeline.py substack-draft --newsletter 057 [--title T] [--subtitle S] [--must-read 1\|2\|3] [--delete-after]` | Create a **private** Substack draft edition from the same Notion content. Never publishes. |
+| `python -m tools.newsletter.newsletter_pipeline schedule [--count N] [--target 8] [--dry-run] [--debug]` | Create the missing **future** newsletter rows in Notion so `archive` always has somewhere to file an article. |
+| `python -m tools.newsletter.newsletter_pipeline bootstrap` | Ensure Chrome is up on `:9222` (targeted — never kills the everyday browser). |
+| `python -m tools.newsletter.newsletter_pipeline archive [--debug]` | Archive every eligible open tab → Notion, write + close. |
+| `python -m tools.newsletter.newsletter_pipeline normalize [--days 14] [--debug]` | normalize_names + normalize_url. |
+| `python -m tools.newsletter.newsletter_pipeline build --newsletter 057 [--no-open] [--must-read 1\|2\|3 \| --no-must-read]` | Render HTML + write the topics sidecar. |
+| `python -m tools.newsletter.newsletter_pipeline create --newsletter 057 [--days 14]` | archive → normalize → build (non-interactive). |
+| `python -m tools.newsletter.newsletter_pipeline all [--newsletter 057] [--days 14]` | Full interactive console sequence (default when no subcommand). |
+| `python -m tools.newsletter.newsletter_pipeline substack-draft --newsletter 057 [--title T] [--subtitle S] [--must-read 1\|2\|3] [--delete-after]` | Create a **private** Substack draft edition from the same Notion content. Never publishes. |
 
 Lower-level module entry points:
 
@@ -163,9 +163,9 @@ once, takes the highest `number` and the highest `Date` **independently**, and
 creates the rows that follow:
 
 ```powershell
-& .\.venv\Scripts\python.exe newsletter_pipeline.py schedule --dry-run   # plan only, writes nothing
-& .\.venv\Scripts\python.exe newsletter_pipeline.py schedule             # top up to 8 future editions
-& .\.venv\Scripts\python.exe newsletter_pipeline.py schedule --count 4   # create exactly 4
+& .\.venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline schedule --dry-run   # plan only, writes nothing
+& .\.venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline schedule             # top up to 8 future editions
+& .\.venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline schedule --count 4   # create exactly 4
 ```
 
 - **Numbering** continues from the highest edition anywhere in the table, zero-padded to three digits (`N234`) — `build_newsletter.normalize_newsletter_number` rejects anything else, so an unpadded number would only fail later, at ④ Build. Taking the max number separately from the max date is what makes a duplicate impossible even if the two ever disagree.
@@ -496,7 +496,7 @@ The last step of the weekly run used to be manual: open
 no DOM selectors.
 
 ```powershell
-& .\.venv\Scripts\python.exe newsletter_pipeline.py substack-draft --newsletter 057 --must-read 1
+& .\.venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline substack-draft --newsletter 057 --must-read 1
 ```
 
 It reads exactly what `build` reads (the Notion articles + newsletter DBs) and

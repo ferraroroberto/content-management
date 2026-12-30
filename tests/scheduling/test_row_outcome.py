@@ -15,13 +15,13 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-from planning_pipeline import (
+from tools.planning._failure import classify
+from tools.planning.planning_pipeline import (
     PlatformResult,
     _build_result_json,
     _build_summary_md,
     _platform_failed,
 )
-from tools.planning._failure import classify
 from tools.planning.row_outcome import (
     RowStatus,
     derive_row_status,

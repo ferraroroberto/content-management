@@ -15,9 +15,12 @@ if str(REPO_ROOT) not in sys.path:
 
 from starlette.testclient import TestClient  # noqa: E402
 
-import recorder_server  # noqa: E402
 from src.safe_outbound import OutboundRefused, Response  # noqa: E402
-from tools.recorder import server, turn  # noqa: E402
+from tools.recorder import (  # noqa: E402
+    recorder_server,  # noqa: E402
+    server,
+    turn,
+)
 from tools.recorder.store import ChunkStore  # noqa: E402
 
 KEY_ID, TOKEN = "example-key-id", "example-api-token"

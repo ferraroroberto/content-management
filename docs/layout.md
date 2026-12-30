@@ -34,7 +34,7 @@ Hidden folders: `.streamlit/` (Streamlit config), `.claude/skills/` (the repo's 
 
 ## Root files
 
-Each pipeline has one orchestrator at the root next to its launcher: `reporting_pipeline.py`, `planning_pipeline.py`, `newsletter_pipeline.py`, `podcast_pipeline.py`, `demo_video_pipeline.py`, `recorder_server.py`, `run_app.py` and the `launch_*.bat` files.
+The root holds the `launch_*.bat` files and no Python. Each pipeline's orchestrator lives in its tool package and runs from the repo root with `python -m`: `tools.reporting.reporting_pipeline`, `tools.planning.planning_pipeline`, `tools.newsletter.newsletter_pipeline`, `tools.podcast.podcast_pipeline`, `tools.demo_video.demo_video_pipeline`, `tools.recorder.recorder_server` and `tools.app.run_app`.
 
 ## Baselined offenders
 

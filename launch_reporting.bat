@@ -1,5 +1,5 @@
 @echo off
-REM Visible launcher for reporting_pipeline.py - keeps CMD window open for logging.
+REM Visible launcher for tools/reporting/reporting_pipeline.py - keeps CMD window open for logging.
 REM Runs the daily reporting pipeline (social APIs -> Supabase -> Notion -> Substack daily Note)
 REM using the virtual environment interpreter directly.
 REM
@@ -114,7 +114,7 @@ echo.
 REM Run the script with Python from the venv (no activation needed).
 REM This call must stay at top level, NOT inside an if/else: %ERRORLEVEL%
 REM inside a parenthesised block is expanded at parse time and reads stale.
-"%VENV_DIR%\Scripts\python.exe" reporting_pipeline.py --date %TARGET_DATE% %YES_FLAG%
+"%VENV_DIR%\Scripts\python.exe" -m tools.reporting.reporting_pipeline --date %TARGET_DATE% %YES_FLAG%
 REM Capture on the very next line — any intervening command overwrites it.
 set RC=%ERRORLEVEL%
 
@@ -137,6 +137,6 @@ pause >nul
 :EOL
 
 REM Propagate the pipeline's exit code so the scheduler records a crashed
-REM run as failed. reporting_pipeline.py deliberately sys.exit(1)s on any
+REM run as failed. tools/reporting/reporting_pipeline.py deliberately sys.exit(1)s on any
 REM step failure "so the launcher / scheduler can react" — this is that.
 exit /b %RC%

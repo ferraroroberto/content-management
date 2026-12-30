@@ -71,7 +71,7 @@ Then run just that platform to validate:
 ```
 
 The new envelope lands in `results/raw/linkedin_*_<today>.json`.
-Re-run `reporting_pipeline.py` (or just `data_processor`) and confirm the
+Re-run `tools/reporting/reporting_pipeline.py` (or just `data_processor`) and confirm the
 Notion row matches what you expect.
 
 ## Rolling back to RapidAPI

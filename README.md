@@ -2,10 +2,10 @@
 
 Seven surfaces, one repo:
 
-- **Reporting** (`tools/reporting/`, `reporting_pipeline.py`) — pulls daily
+- **Reporting** (`tools/reporting/`, `tools/reporting/reporting_pipeline.py`) — pulls daily
   metrics from social media APIs, processes through Supabase, syncs to
   Notion, and runs the daily Substack Note.
-- **Planning** (`tools/planning/`, `planning_pipeline.py`) — schedules next
+- **Planning** (`tools/planning/`, `tools/planning/planning_pipeline.py`) — schedules next
   week's (or weeks') content on LinkedIn, Instagram (+ Meta planner story
   + post), Twitter, Threads, and the weekly **video** clip (cross-platform
   LI/IG/TW/TH at 19:00 Madrid + a Substack video Note posted by the daily
@@ -13,7 +13,7 @@ Seven surfaces, one repo:
   with a dedicated profile. The Instagram step also clones captions /
   illustrations into the TW/TH/SB Notion columns so the other planners
   and the daily Substack run can consume them.
-- **Newsletter** (`tools/newsletter/`, `newsletter_pipeline.py`) — the weekly
+- **Newsletter** (`tools/newsletter/`, `tools/newsletter/newsletter_pipeline.py`) — the weekly
   newsletter workflow, split into independent non-interactive steps
   (`schedule` / `bootstrap` / `archive` / `normalize` / `build`, plus
   `create` and `all` composites) so each runs on its own from the app or
@@ -85,7 +85,7 @@ Seven surfaces, one repo:
   never files a report, and cannot write the verdict. See
   [`tools/check_ip/README.md`](tools/check_ip/README.md).
 
-- **Podcast** (`tools/podcast/`, `podcast_pipeline.py`) — turns a raw two-track
+- **Podcast** (`tools/podcast/`, `tools/podcast/podcast_pipeline.py`) — turns a raw two-track
   interview recording into the episode package, locally: a cleaned
   transcript (whisper per track, with a mic-bleed gate and loop repair),
   15 clips in 1:1 and 9:16 with word-timed captions in the house style
@@ -103,11 +103,11 @@ Seven surfaces, one repo:
   folder. Start to finish, one episode:
   [`docs/podcast/podcast-runbook.md`](docs/podcast/podcast-runbook.md); module reference:
   [`tools/podcast/README.md`](tools/podcast/README.md). The recorder (`tools/recorder/`,
-  `recorder_server.py`) holds the interview's peer-to-peer video call and
+  `tools/recorder/recorder_server.py`) holds the interview's peer-to-peer video call and
   records each side in the browser, uploading into the episode folder,
   replacing Riverside for that job: [`tools/recorder/README.md`](tools/recorder/README.md).
 
-- **Demo videos** (`tools/demo_video/`, `demo_video_pipeline.py`) — turns screen
+- **Demo videos** (`tools/demo_video/`, `tools/demo_video/demo_video_pipeline.py`) — turns screen
   recordings of an app plus music into an animated product demo video
   (16:9, 1:1 or 4:5) from one `demo.json` storyboard, rendered through a
   data-driven Remotion template: a new video is new data, not new code.
@@ -126,7 +126,7 @@ selector list — this README is the orientation map.
 
 ```mermaid
 flowchart TB
-    subgraph Reporting[" Reporting pipeline — reporting_pipeline.py "]
+    subgraph Reporting[" Reporting pipeline — python -m tools.reporting.reporting_pipeline "]
         direction LR
         R1[social APIs<br/>RapidAPI] --> R2[data_processor]
         R2 --> R3[(Supabase<br/>PostgreSQL)]
@@ -135,7 +135,7 @@ flowchart TB
         R5 --> R6[substack daily_pipeline<br/>Note + followers]
     end
 
-    subgraph Planning[" Planning pipeline — planning_pipeline.py "]
+    subgraph Planning[" Planning pipeline — python -m tools.planning.planning_pipeline "]
         direction LR
         P0[Notion editorial DB<br/>WIP-LI ticked] --> P1[planning.linkedin]
         P0 --> P2[planning.instagram<br/>clone_to_other_platforms<br/>+ Meta planner]
@@ -164,7 +164,7 @@ native-scheduler driver under `tools/planning/`.
 
 ```
 content-management/                   # repo root
-├── tools/                            # one package per tool (see docs/layout.md)
+├── tools/                            # one package per tool, with its orchestrator (see docs/layout.md)
 │   ├── app/                              # Streamlit control panel (tabs: reporting/editorial/planning/newsletter/triage/engagement/check-IP/podcast/demo-video/settings)
 │   ├── planning/                         # weekly publishing — drives platform schedulers
 │   │   ├── linkedin/                     # LinkedIn weekly post scheduler
@@ -215,12 +215,6 @@ content-management/                   # repo root
 ├── docs/                             # durable topic reference docs (tracked)
 │   └── screenshots/                  # manifest.json + generated per-tab screenshots (tracked)
 ├── tests/                            # unittest + pytest-style suite — see Verification below
-├── planning_pipeline.py              # orchestrator: LI → IG → TW → TH (--all-wip)
-├── reporting_pipeline.py             # orchestrator: APIs → Supabase → Notion → Substack
-├── newsletter_pipeline.py            # orchestrator: schedule/bootstrap/archive/normalize/build subcommands
-├── podcast_pipeline.py               # orchestrator: one episode folder → its podcast package (resumable stages)
-├── demo_video_pipeline.py            # orchestrator: one demo folder → its cuts (record, prep, check, render; --preview, --status)
-├── recorder_server.py                # serves the recorder for one episode (host + guest links)
 ├── launch_app.bat                    # Streamlit control panel launcher (Windows CMD)
 ├── launch_planning.bat               # planning launcher (Windows CMD)
 ├── launch_reporting.bat              # reporting launcher (Windows CMD)
@@ -366,7 +360,7 @@ Runs the judgment-free stages of an app demo video — validate the storyboard, 
 
 ```mermaid
 flowchart LR
-    A[Notion editorial DB<br/>WIP-* checkboxes] --> B[planning_pipeline.py<br/>--all-wip]
+    A[Notion editorial DB<br/>WIP-* checkboxes] --> B[tools/planning/planning_pipeline.py<br/>--all-wip]
     B --> L[planning.linkedin<br/>schedule_linkedin_posts]
     L --> I[planning.instagram<br/>schedule_instagram_posts<br/>story + post]
     I --> T[planning.twitter<br/>schedule_twitter_posts]
@@ -453,7 +447,7 @@ flowchart LR
 ```
 
 - Idempotent upserts: re-running for the same date is a no-op.
-- All seven steps run as one script (`reporting_pipeline.py`). Steps 1-6 have
+- All seven steps run as one script (`tools/reporting/reporting_pipeline.py`). Steps 1-6 have
   per-step `--skip-*` flags for partial reruns; step 7 (the Supabase RLS /
   policy-drift posture check) always runs — read-only and
   independent of the daily data, so it has no `--skip-*` flag.
@@ -491,8 +485,8 @@ Install and run it step by step with [`docs/start-here.md`](docs/start-here.md);
 ```powershell
 .\launch_reporting.bat auto
 # OR per-step:
-& .\.venv\Scripts\python.exe reporting_pipeline.py --date 20260517 --yes
-& .\.venv\Scripts\python.exe reporting_pipeline.py --date 20260517 --yes --skip-substack
+& .\.venv\Scripts\python.exe -m tools.reporting.reporting_pipeline --date 20260517 --yes
+& .\.venv\Scripts\python.exe -m tools.reporting.reporting_pipeline --date 20260517 --yes --skip-substack
 ```
 
 Each reporting endpoint in `config/config.json` picks its data source

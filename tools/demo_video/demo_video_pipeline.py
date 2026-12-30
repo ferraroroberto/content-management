@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Demo-video pipeline.
 
-    python demo_video_pipeline.py "<demo folder>" [--stages record,prep,check,render] [--cut <id>] [--preview] [--force]
-    python demo_video_pipeline.py "<demo folder>" --status
+    python -m tools.demo_video.demo_video_pipeline "<demo folder>" [--stages record,prep,check,render] [--cut <id>] [--preview] [--force]
+    python -m tools.demo_video.demo_video_pipeline "<demo folder>" --status
 
 A demo folder holds ``demo.json`` (the storyboard: cuts, copy per language,
 scenes, soundtrack), its marks file, a media folder with the clips and music,
@@ -41,7 +41,6 @@ import logging
 import sys
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent))
 from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()

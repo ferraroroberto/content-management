@@ -1,5 +1,5 @@
 @echo off
-REM Visible launcher for planning_pipeline.py — keeps CMD window open for the
+REM Visible launcher for tools/planning/planning_pipeline.py — keeps CMD window open for the
 REM final markdown summary.
 REM
 REM Usage:
@@ -61,11 +61,11 @@ if not exist "%VENV_DIR%\Scripts\python.exe" (
     goto END
 )
 
-echo [INFO] Running: python planning_pipeline.py %EXTRA_ARGS%
+echo [INFO] Running: python -m tools.planning.planning_pipeline %EXTRA_ARGS%
 echo.
 REM Keep this call at top level, NOT inside an if/else: %ERRORLEVEL% inside a
 REM parenthesised block is expanded at parse time and reads stale.
-"%VENV_DIR%\Scripts\python.exe" planning_pipeline.py %EXTRA_ARGS%
+"%VENV_DIR%\Scripts\python.exe" -m tools.planning.planning_pipeline %EXTRA_ARGS%
 REM Capture on the very next line — any intervening command overwrites it.
 set RC=%ERRORLEVEL%
 

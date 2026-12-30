@@ -102,7 +102,7 @@ missing. This catches a newly-created table or view that slipped through
 without RLS on the project's own clock, rather than waiting for the weekly
 Supabase security-advisor email.
 
-The daily reporting pipeline (`reporting_pipeline.py`, Step 7) runs this same
+The daily reporting pipeline (`tools/reporting/reporting_pipeline.py`, Step 7) runs this same
 check on every run: drift is folded into the pipeline's consolidated failure
 alert and makes the pipeline exit non-zero, so a red daily run is the signal.
 

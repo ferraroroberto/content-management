@@ -2,7 +2,7 @@
 plus the optional Substack draft step.
 
 Each step is an independent, non-interactive subcommand of
-``newsletter_pipeline.py``. All buttons share the single
+``tools/newsletter/newsletter_pipeline.py``. All buttons share the single
 ``"newsletter"`` process slot, so the status badge / log panel / sidebar
 status work unchanged. The must-read picker reads the topics sidecar that
 ``build`` writes, so it never blocks on stdin.
@@ -78,7 +78,7 @@ def run() -> None:
     has_num = bool(num)
     running = is_running(PIPELINE_NAME)
 
-    base = [str(VENV_PY), "newsletter_pipeline.py"]
+    base = [str(VENV_PY), "-m", "tools.newsletter.newsletter_pipeline"]
     dbg = ["--debug"] if debug else []
 
     _sync_buffer_cache(running)

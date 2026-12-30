@@ -15,7 +15,11 @@ from __future__ import annotations
 
 import unittest
 
-from planning_pipeline import PlatformResult, _any_platform_failed, _platform_failed
+from tools.planning.planning_pipeline import (
+    PlatformResult,
+    _any_platform_failed,
+    _platform_failed,
+)
 
 
 class PlatformFailedTests(unittest.TestCase):

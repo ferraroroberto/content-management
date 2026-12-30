@@ -46,8 +46,8 @@ ACTIONS: dict[str, list[str]] = {
 
 
 def build_command(folder: Path, action: str, *, cut: Optional[str] = None, force: bool = False) -> list[str]:
-    """The ``demo_video_pipeline.py`` command line for one of the tab's buttons."""
-    cmd = [str(VENV_PY), "demo_video_pipeline.py", str(folder), *ACTIONS[action]]
+    """The ``tools/demo_video/demo_video_pipeline.py`` command line for one of the tab's buttons."""
+    cmd = [str(VENV_PY), "-m", "tools.demo_video.demo_video_pipeline", str(folder), *ACTIONS[action]]
     if action == "ℹ️ status":
         return cmd
     if cut and cut != ALL_CUTS:

@@ -43,9 +43,9 @@ A driver that fails from the platform's final Schedule click onward raises `Post
 
 | Reader | Where | Calls |
 |---|---|---|
-| Summary table buckets | `PlatformResult.status_counts` in `planning_pipeline.py` | `parse` |
-| Failure flag, exit code, JSON verdict | `_platform_failed` in `planning_pipeline.py` | `is_failure` |
-| Markdown verdict ("Mixed result") | `_build_summary_md` in `planning_pipeline.py` | `has_scheduled`, `is_failure` |
+| Summary table buckets | `PlatformResult.status_counts` in `tools/planning/planning_pipeline.py` | `parse` |
+| Failure flag, exit code, JSON verdict | `_platform_failed` in `tools/planning/planning_pipeline.py` | `is_failure` |
+| Markdown verdict ("Mixed result") | `_build_summary_md` in `tools/planning/planning_pipeline.py` | `has_scheduled`, `is_failure` |
 | Failure kind in the result JSON | `classify` in `tools/planning/_failure.py` | `parse` |
 | Per-platform exit code | each driver's `failed = [...]` list | `is_failure` |
 | Videos row status | `_aggregate_row_status` in `tools/planning/videos/schedule_videos_posts.py` | `derive_row_status` |

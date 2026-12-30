@@ -1,5 +1,5 @@
 @echo off
-REM Launcher for the Streamlit control panel (run_app.py).
+REM Launcher for the Streamlit control panel (tools/app/run_app.py).
 cd /d "%~dp0"
 
 REM Fail closed: reaching :END without a completed run (missing venv) exits
@@ -17,7 +17,7 @@ if not exist "%VENV_DIR%\Scripts\python.exe" (
 
 REM Keep this call at top level, NOT inside an if/else: %ERRORLEVEL% inside a
 REM parenthesised block is expanded at parse time and reads stale.
-"%VENV_DIR%\Scripts\python.exe" run_app.py
+"%VENV_DIR%\Scripts\python.exe" -m tools.app.run_app
 REM Capture on the very next line — any intervening command overwrites it.
 set RC=%ERRORLEVEL%
 

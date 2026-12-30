@@ -13,7 +13,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import podcast_pipeline  # noqa: E402
 from tools.podcast import (  # noqa: E402
     captions,
     clips,
@@ -21,6 +20,7 @@ from tools.podcast import (  # noqa: E402
     edit,
     metrics,
     package,
+    podcast_pipeline,  # noqa: E402
     review,
     score,
     transcribe,

@@ -4,7 +4,7 @@
 -- and fails loud with a pointer to this file when the tables are missing.
 --
 -- Every table carries RLS + the four permissive anon_* policies (stanza at the bottom) — the
--- project-wide convention that reporting_pipeline.py step 7 (supabase_policy_script --check)
+-- project-wide convention that tools/reporting/reporting_pipeline.py step 7 (supabase_policy_script --check)
 -- enforces fail-closed on the whole public schema. A table without it fails the daily job (#222).
 
 -- one engine run = one window (closed Saturday→Saturday week) of one kind.

@@ -134,7 +134,7 @@ def run() -> None:
         with skip_cols[i]:
             skips[plat] = st.toggle(f"skip {plat[:2].upper()}", value=False, key=f"planning-skip-{plat}")
 
-    cmd = [str(VENV_PY), "planning_pipeline.py", f"--{mode}"]
+    cmd = [str(VENV_PY), "-m", "tools.planning.planning_pipeline", f"--{mode}"]
     if debug:
         cmd.append("--debug")
     for plat, val in skips.items():

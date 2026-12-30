@@ -10,7 +10,7 @@ Canonical instructions for AI coding agents working in this repository. Claude C
 - All mutable state in `st.session_state`. No module-level globals.
 - `@st.cache_data` for DataFrames/files; `@st.cache_resource` for DB clients/models.
 - Every widget needs a stable, explicit `key=`.
-- UI code only in the UI modules (`tools/app/`, `tools/engagement/ui.py`, `tools/engagement/review_app.py`; `run_app.py` imports `streamlit.web.cli` only to launch). Data logic stays in the non-UI packages. Keep `streamlit` imports out of non-UI code. Guidance, not a guarantee: no lint rule enforces the boundary.
+- UI code only in the UI modules (`tools/app/`, `tools/engagement/ui.py`, `tools/engagement/review_app.py`; `tools/app/run_app.py` imports `streamlit.web.cli` only to launch). Data logic stays in the non-UI packages. Keep `streamlit` imports out of non-UI code. Guidance, not a guarantee: no lint rule enforces the boundary.
 - User feedback via `st.error()` / `st.warning()` / `st.success()`, not `st.write()`.
 - **App layout:** main file (e.g. `app.py`) handles only page config, shared state, sidebar, and tab/radio routing. Each tab/mode lives in its own file exposing a `main(...)` (or `render_*`) function. Default to `st.tabs()`; use a sidebar radio only when asked.
 
@@ -63,7 +63,7 @@ After a merge that the running panel should serve, run this from the primary che
 & .\.venv\Scripts\python.exe -m tools.app.restart_panel
 ```
 
-- **May stop:** only this checkout's panel on :8501, meaning its `run_app.py` processes and the `launch_app.bat` console around them. It starts the panel when none is running.
+- **May stop:** only this checkout's panel on :8501, meaning its `tools/app/run_app.py` processes and the `launch_app.bat` console around them. It starts the panel when none is running.
 - **Success:** exit 0, after `GET http://127.0.0.1:8501/api/version` answers from a new process with `git_sha` equal to `HEAD`.
 - **Exit 3, refused:** a run started from the panel is still active, or something else holds the port. Wait or report it; never stop a process by hand to get past it.
 - **Exit 1 or 2:** the restart failed or is not confirmed. Report the output.

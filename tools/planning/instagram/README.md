@@ -56,11 +56,11 @@ The bootstrap uses the same stealth flags as every other platform (see `common/c
 
 ## Daily / weekly use
 
-The clone runs automatically as **step 0** of `planning_pipeline.py`, so the per-script invocations below are only needed for ad-hoc / single-step runs. Pass `--skip-clone` to the orchestrator to opt out.
+The clone runs automatically as **step 0** of `tools/planning/planning_pipeline.py`, so the per-script invocations below are only needed for ad-hoc / single-step runs. Pass `--skip-clone` to the orchestrator to opt out.
 
 ```powershell
 # 1) Clone IG plan to TW/TH/SB columns (Notion-only; safe to run repeatedly).
-#    Skip if you're running planning_pipeline.py — it does this automatically.
+#    Skip if you're running tools/planning/planning_pipeline.py — it does this automatically.
 & .\.venv\Scripts\python.exe -m tools.planning.instagram.clone_to_other_platforms --week-start 2026-05-25 --dry-run
 & .\.venv\Scripts\python.exe -m tools.planning.instagram.clone_to_other_platforms --week-start 2026-05-25 --live
 

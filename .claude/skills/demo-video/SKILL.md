@@ -49,7 +49,7 @@ Run and report in one block; fix and re-check until all pass:
 1. `node --version` (20+). `tools/demo_video/remotion/node_modules` exists — if not, `npm install --no-audit --no-fund` there (a fresh checkout or worktree has none).
 2. `ffmpeg -version` and `ffprobe -version` resolve.
 3. The app's checkout and its `.venv` interpreter exist (ask for the path if it isn't a sibling repo under the fleet root: `~/.fleet/root`, or `fleet_root` from `python -m src.fleet_paths --json`).
-4. The demo folder is outside this repo. With `demo.json` present: `demo_video_pipeline.py "<folder>" --status` — read it out.
+4. The demo folder is outside this repo. With `demo.json` present: `python -m tools.demo_video.demo_video_pipeline "<folder>" --status` — read it out.
 
 ## 1. The message brief [human]
 
@@ -66,7 +66,7 @@ Ask in **one message**: who watches it and where; the cuts (id, language, aspect
 
 1. **Probe first** on a new app or driver: a copy of `demo.json` with one take and one short beat, `--stages record`, then look at one frame of each `.webm` (`ffmpeg -ss <t> -i <webm> -frames:v 1 <png>`). Fix the driver before the full run.
 2. Note the live app's version endpoint and state-file mtimes.
-3. `demo_video_pipeline.py "<folder>" --stages record,prep` in the background with a log; poll to completion.
+3. `python -m tools.demo_video.demo_video_pipeline "<folder>" --stages record,prep` in the background with a log; poll to completion.
 4. Check every `.webm` with `ffprobe` against the marks (a short video is the screencast symptom — see the runbook), confirm the live app is unchanged, and read `out/prep/<lang>-<clip>.png`: each beat must show what its scene needs (right item, answers on screen, timer states). Re-record only what's wrong.
 
 ## 4. Prep [code]
@@ -83,7 +83,7 @@ For each cut: `--cut <id> --preview` (background + poll), then look at `out/<cut
 
 ## 7. Final render and hand-over [code]
 
-`demo_video_pipeline.py "<folder>" --force` (background + poll). Every cut must log `✅ output … pass`; a `fail`/`unknown` verification is reported, never shipped as done. Hand over the MP4 paths (send them where the session can) with the **before-you-share notes**: which cuts carry private-only music and must never be posted publicly, and anything personal or client-specific visible in a private cut.
+`python -m tools.demo_video.demo_video_pipeline "<folder>" --force` (background + poll). Every cut must log `✅ output … pass`; a `fail`/`unknown` verification is reported, never shipped as done. Hand over the MP4 paths (send them where the session can) with the **before-you-share notes**: which cuts carry private-only music and must never be posted publicly, and anything personal or client-specific visible in a private cut.
 
 ## When something fails
 

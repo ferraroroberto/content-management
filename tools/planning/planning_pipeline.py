@@ -20,7 +20,7 @@ automated. The script only places pre-written, already-illustrated content
 into the respective platforms' native schedulers.
 
 CLI:
-    python planning_pipeline.py [--dry-run | --live] [--debug] [--force]
+    python -m tools.planning.planning_pipeline [--dry-run | --live] [--debug] [--force]
         [--skip-clone]
         [--skip-linkedin] [--skip-instagram] [--skip-twitter] [--skip-threads]
         [--skip-videos]
@@ -37,7 +37,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-sys.path.append(str(Path(__file__).parent))
 # Console can be cp1252 on Windows; force UTF-8 so emoji in summaries don't blow up.
 from common.console import force_utf8_stdio  # noqa: E402
 

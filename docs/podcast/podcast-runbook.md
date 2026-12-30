@@ -64,7 +64,7 @@ folder's `video editing/` subfolder. Create the episode folder under
 
 **With the recorder** (preferred, see `tools/recorder/README.md`):
 
-1. **[human]** `& .\.venv\Scripts\python.exe recorder_server.py "<episode folder>"`.
+1. **[human]** `& .\.venv\Scripts\python.exe -m tools.recorder.recorder_server "<episode folder>"`.
    It prints a host link and a guest link.
 2. **[human]** For a guest on another network: map an HTTPS Funnel entry to
    the recorder port and set `podcast.recorder.public_url`; a hosted TURN
@@ -121,7 +121,7 @@ From the 🎙️ podcast tab (pick the episode, keep all stages selected,
 **▶ run episode pipeline**) or the CLI:
 
 ```powershell
-& .\.venv\Scripts\python.exe podcast_pipeline.py "<episode folder>"
+& .\.venv\Scripts\python.exe -m tools.podcast.podcast_pipeline "<episode folder>"
 ```
 
 Stages run in order. Each one is skipped when its output exists, so a run

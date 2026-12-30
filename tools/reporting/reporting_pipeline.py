@@ -18,8 +18,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
-# Add the current directory to the Python path
-sys.path.append(str(Path(__file__).parent))
 # Console can be cp1252 on Windows; force UTF-8 so emoji in logs don't blow up.
 from common.console import force_utf8_stdio  # noqa: E402
 

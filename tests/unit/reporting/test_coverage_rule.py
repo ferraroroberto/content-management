@@ -15,7 +15,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import MagicMock, patch
 
-import reporting_pipeline as rp
+from tools.reporting import reporting_pipeline as rp
 
 COLUMNS = {"title_day": "day", "caption_text": "synthetic", "text_body": "synthetic"}
 BLOCK = {"editorial_db_id": "db", "editorial_columns": COLUMNS, "notion_columns": COLUMNS}

@@ -13,7 +13,7 @@ import argparse
 import unittest
 from unittest import mock
 
-import reporting_pipeline as rp
+from tools.reporting import reporting_pipeline as rp
 
 
 class ResolveProcessingDateTests(unittest.TestCase):

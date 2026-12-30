@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Podcast episode pipeline.
 
-    python podcast_pipeline.py "<episode folder>" [--stages transcribe,clean,...] [--force] [--unreviewed]
-    python podcast_pipeline.py "<episode folder>" --status
+    python -m tools.podcast.podcast_pipeline "<episode folder>" [--stages transcribe,clean,...] [--force] [--unreviewed]
+    python -m tools.podcast.podcast_pipeline "<episode folder>" --status
 
 Stages run in order and each one writes its output into
 ``<episode folder>/<podcast.package_dirname>/``. A stage whose output already
@@ -25,7 +25,6 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-sys.path.append(str(Path(__file__).parent))
 from common.console import force_utf8_stdio  # noqa: E402
 
 force_utf8_stdio()

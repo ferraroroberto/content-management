@@ -7,15 +7,15 @@ Streamlit-only path.
 
 Subcommands::
 
-    newsletter_pipeline.py bootstrap                         # ensure Chrome on :9222 (targeted)
-    newsletter_pipeline.py schedule  [--count N] [--target 8] [--dry-run] [--debug]
-    newsletter_pipeline.py archive   [--debug]               # open tabs -> Notion
-    newsletter_pipeline.py normalize [--days 14] [--debug]   # titles + URLs
-    newsletter_pipeline.py build     --newsletter NNN [--debug] [--no-open]
+    python -m tools.newsletter.newsletter_pipeline bootstrap                         # ensure Chrome on :9222 (targeted)
+    python -m tools.newsletter.newsletter_pipeline schedule  [--count N] [--target 8] [--dry-run] [--debug]
+    python -m tools.newsletter.newsletter_pipeline archive   [--debug]               # open tabs -> Notion
+    python -m tools.newsletter.newsletter_pipeline normalize [--days 14] [--debug]   # titles + URLs
+    python -m tools.newsletter.newsletter_pipeline build     --newsletter NNN [--debug] [--no-open]
                                      [--must-read 1|2|3 | --no-must-read]
-    newsletter_pipeline.py create    --newsletter NNN [--days 14] [--debug]
-    newsletter_pipeline.py all       [--newsletter NNN] [--days 14] [--debug]
-    newsletter_pipeline.py substack-draft --newsletter NNN [--title T] [--subtitle S]
+    python -m tools.newsletter.newsletter_pipeline create    --newsletter NNN [--days 14] [--debug]
+    python -m tools.newsletter.newsletter_pipeline all       [--newsletter NNN] [--days 14] [--debug]
+    python -m tools.newsletter.newsletter_pipeline substack-draft --newsletter NNN [--title T] [--subtitle S]
                                      [--must-read 1|2|3] [--delete-after] [--no-open] [--debug]
 
 * ``bootstrap`` launches the dedicated newsletter Chrome on :9222 **without**
@@ -33,19 +33,16 @@ Subcommands::
   the native HTTP API. Deliberately **not** part of ``create`` / ``all``: it
   writes to an external platform, so it stays an explicit, re-runnable step.
 
-Mirrors the shape of ``reporting_pipeline.py`` / ``planning_pipeline.py``.
+Mirrors the shape of ``tools/reporting/reporting_pipeline.py`` / ``tools/planning/planning_pipeline.py``.
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Force UTF-8 stdio so emoji log lines don't crash Windows' cp1252 console.
 from common.console import force_utf8_stdio  # noqa: E402
@@ -104,7 +101,7 @@ def step_archive(debug: bool) -> int:
         logger.error(
             "❌ Chrome isn't responding on its debug port — run the bootstrap step first\n"
             "   (the '① Bootstrap Chrome' button, or:\n"
-            "       newsletter_pipeline.py bootstrap )"
+            "       python -m tools.newsletter.newsletter_pipeline bootstrap )"
         )
         return 1
     return archive_pipeline.run_batch(write=True, debug=debug)

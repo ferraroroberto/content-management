@@ -2,7 +2,7 @@
 REM Visible launcher for the newsletter pipeline — keeps CMD window open until
 REM you've reviewed the final HTML / must-read line.
 REM
-REM Runs the full interactive console sequence (newsletter_pipeline.py "all"):
+REM Runs the full interactive console sequence (python -m tools.newsletter.newsletter_pipeline "all"):
 REM   1. Bootstrap the dedicated newsletter Chrome on :9222 (targeted — does
 REM      NOT kill your everyday browser; see tools\newsletter\bootstrap_chrome.py)
 REM   2. Wait for you to open the newsletter article tabs in that window
@@ -18,9 +18,9 @@ REM   launch_newsletter.bat --days 7           - tighter normalise window
 REM   launch_newsletter.bat --debug            - verbose logs everywhere
 REM
 REM To run a single step instead, call the subcommand directly, e.g.:
-REM   .venv\Scripts\python.exe newsletter_pipeline.py bootstrap
-REM   .venv\Scripts\python.exe newsletter_pipeline.py archive
-REM   .venv\Scripts\python.exe newsletter_pipeline.py build --newsletter 057
+REM   .venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline bootstrap
+REM   .venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline archive
+REM   .venv\Scripts\python.exe -m tools.newsletter.newsletter_pipeline build --newsletter 057
 
 setlocal
 
@@ -39,7 +39,7 @@ echo Starting Newsletter Pipeline
 echo ========================================
 echo.
 
-"%VENV_DIR%\Scripts\python.exe" newsletter_pipeline.py all %*
+"%VENV_DIR%\Scripts\python.exe" -m tools.newsletter.newsletter_pipeline all %*
 set RC=%ERRORLEVEL%
 
 echo.

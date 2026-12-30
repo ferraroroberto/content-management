@@ -39,7 +39,7 @@ def run() -> None:
     with cols[2]:
         debug = st.toggle("debug", value=False, key="reporting-debug")
 
-    cmd = [str(VENV_PY), "reporting_pipeline.py", "--date", run_date.strftime("%Y%m%d"), "--yes"]
+    cmd = [str(VENV_PY), "-m", "tools.reporting.reporting_pipeline", "--date", run_date.strftime("%Y%m%d"), "--yes"]
     if skip_substack:
         cmd.append("--skip-substack")
     if debug:

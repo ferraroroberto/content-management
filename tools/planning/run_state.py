@@ -1,6 +1,6 @@
 """Run state of the planning pipeline's result record.
 
-``planning_pipeline.py`` writes a ``running`` record when a run starts and before
+``tools/planning/planning_pipeline.py`` writes a ``running`` record when a run starts and before
 each stage, then replaces it with the final record. A process that is killed
 cannot write anything, so a record still saying ``running`` whose process is gone
 is the only trace such a run leaves: ``effective_verdict`` reads it as
@@ -131,7 +131,7 @@ def resume_command(result: dict) -> str:
     already populated, so the re-run is idempotent for rows that landed.
     """
     done = {*(result.get("completed_stages") or []), *(result.get("skipped_stages") or [])}
-    parts = ["python planning_pipeline.py"]
+    parts = ["python -m tools.planning.planning_pipeline"]
     flag = _MODE_FLAGS.get(str(result.get("mode")))
     if flag:
         parts.append(flag)

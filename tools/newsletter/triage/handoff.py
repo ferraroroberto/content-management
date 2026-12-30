@@ -7,7 +7,7 @@
 ``--open``: ``bootstrap_chrome.ensure_chrome()`` (targeted, idempotent) then one new tab per ticked URL
 of the run's window (from ``triage_decisions``; falls back to the engine's suggested picks only when
 the owner has not applied a review, and says so). Idempotent against tabs already open. The unchanged
-``newsletter_pipeline.py archive`` step then takes over.
+``python -m tools.newsletter.newsletter_pipeline archive`` step then takes over.
 
 ``--mark-reviewed``: exactly one comment on the configured task page (``config.newsletter_triage.
 notion_task_page_id``) in the owner's own style — ``until Fri 07/08 3:17 PM > included`` — where the
@@ -235,7 +235,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"🌐 dry run: would open {res['would_open']} tab(s), {res['skipped_open']} already open — nothing opened")
     elif args.open:
         res = open_in_chrome(urls)
-        print(f"🌐 opened {res['opened']} tab(s), {res['skipped_open']} already open — now run `newsletter_pipeline.py archive`")
+        print(f"🌐 opened {res['opened']} tab(s), {res['skipped_open']} already open — now run `python -m tools.newsletter.newsletter_pipeline archive`")
     else:
         print(f"🌐 would open {len(urls)} tab(s) in the :9222 Chrome (--open):")
         for u in urls:

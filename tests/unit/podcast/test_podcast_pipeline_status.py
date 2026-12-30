@@ -1,4 +1,4 @@
-"""``podcast_pipeline.py --status``: where an episode stands, read-only (issue #350)."""
+"""``python -m tools.podcast.podcast_pipeline --status``: where an episode stands, read-only (issue #350)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import podcast_pipeline  # noqa: E402
+from tools.podcast import podcast_pipeline  # noqa: E402
 
 CFG = {"package_dirname": "podcast package", "host": {"first": "Sam", "name": "Sam Host"}}
 

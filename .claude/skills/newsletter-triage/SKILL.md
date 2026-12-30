@@ -18,7 +18,7 @@ This is a **public repo** — never put secrets, tokens or private identifiers i
 - `--backtest` = replay past editions offline from the history cache (stored as `kind=backtest` with the real picks as decisions) and print precision/recall.
 - `--feedback <report>` = ingest the owner's ticks from a markdown report → `triage_decisions` + `results/newsletter/triage/overrides.json` sender tiers.
 - `--lessons <run-id>` = distil the applied review of a stored run into ≤ 3 proposed criteria notes (hub alias `claude_sonnet`); list them — the owner accepts them in the tab or with `-m tools.newsletter.triage.lessons --accept <ids>`.
-- `--open <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --open`: ensure the newsletter Chrome, one tab per ticked URL of the applied review (already-open tabs skipped); the unchanged `newsletter_pipeline.py archive` then takes over. With no applied review it falls back to the engine's suggested picks and says so.
+- `--open <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --open`: ensure the newsletter Chrome, one tab per ticked URL of the applied review (already-open tabs skipped); the unchanged `python -m tools.newsletter.newsletter_pipeline archive` then takes over. With no applied review it falls back to the engine's suggested picks and says so.
 - `--mark-reviewed <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --mark-reviewed`: exactly one `until <newest e-mail, Gmail style> > included` comment on the task page + `state.json → reviewed_until`. `-m tools.newsletter.triage.handoff --run <id>` alone prints both (URLs + line) and writes nothing.
 
 ## Step 1 — pre-flight

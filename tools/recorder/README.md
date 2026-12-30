@@ -3,7 +3,7 @@
 Each participant opens their own link. The page holds a **peer-to-peer video
 call** between the two, and records each side's camera and mic **locally at
 full resolution**, uploading in chunks while it runs. The finished files land
-in the episode's `video editing/` folder, which is where `podcast_pipeline.py`
+in the episode's `video editing/` folder, which is where `tools/podcast/podcast_pipeline.py`
 reads its tracks from. This replaces the one job Riverside did for the
 podcast. It covers the browser recorder, the peer-to-peer call, and the
 track sync (the pipeline's `sync` stage, see `tools/podcast/README.md`).
@@ -11,8 +11,8 @@ track sync (the pipeline's `sync` stage, see `tools/podcast/README.md`).
 ## Run
 
 ```powershell
-& .\.venv\Scripts\python.exe recorder_server.py "<episode folder>"
-& .\.venv\Scripts\python.exe recorder_server.py "<folder name under podcast.episodes_root>" --port 8470
+& .\.venv\Scripts\python.exe -m tools.recorder.recorder_server "<episode folder>"
+& .\.venv\Scripts\python.exe -m tools.recorder.recorder_server "<folder name under podcast.episodes_root>" --port 8470
 ```
 
 It prints two links, one for the **host** side and one for the **guest**
