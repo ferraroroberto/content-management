@@ -21,6 +21,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from tools.planning.videos import videos_session as vs  # noqa: E402
@@ -40,6 +42,7 @@ class WindowsSafeFilenameTests(unittest.TestCase):
         self.assertEqual(vs.windows_safe_filename(name), name)
 
 
+@pytest.mark.windows_only
 class LoadClipPayloadPathTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

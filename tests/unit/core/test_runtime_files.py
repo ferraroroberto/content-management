@@ -68,7 +68,7 @@ class RuntimeFilesTests(unittest.TestCase):
         src = self.root / "src.txt"
         src.write_text("x", encoding="utf-8")
         dst = self.root / "dst.txt"
-        self.assertEqual(copy_file_to(src, dst), dst)
+        self.assertEqual(copy_file_to(src, dst).resolve(), dst.resolve())
         self.assertEqual(dst.read_text(encoding="utf-8"), "x")
 
 

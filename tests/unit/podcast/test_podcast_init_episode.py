@@ -117,7 +117,7 @@ class TrialTests(unittest.TestCase):
                                            cfg=CFG), 0)
         self.assertEqual(_listing(self.source), before)
         spec = json.loads((self.trial / "episode.json").read_text(encoding="utf-8"))
-        self.assertEqual(Path(spec["tracks"]["host"]),
+        self.assertEqual(Path(spec["tracks"]["host"]).resolve(),
                          (self.source / "video editing" / "recorder - host - 2026-09-30 101500.mp4").resolve())
         ep = load_episode(self.trial, {**CFG, "package_dirname": "podcast package"})
         self.assertEqual(ep.package, self.trial / "podcast package")

@@ -2,7 +2,6 @@ import argparse
 import importlib
 import json
 import logging
-import msvcrt
 import os
 import sys
 import time
@@ -20,6 +19,9 @@ from common.runtime_files import ensure_folder, open_for_write
 from src.pooled_http import pooled_request
 from tools.reporting.results_paths import results_folder
 
+if sys.platform == "win32":
+    import msvcrt
+
 # Set up logger. Module-scope default is a real (unconfigured) Logger — never
 # None — so `logger.xxx(...)` calls elsewhere in this module are plain Logger
 # calls with no Optional to work around. `configure_logger()` replaces it
@@ -30,7 +32,7 @@ def interruptible_sleep(seconds: int) -> bool:
     """Sleep up to `seconds`, returning True immediately if user presses 'x'."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
-        if msvcrt.kbhit() and msvcrt.getwch().lower() == 'x':
+        if sys.platform == "win32" and msvcrt.kbhit() and msvcrt.getwch().lower() == 'x':
             return True
         time.sleep(0.1)
     return False

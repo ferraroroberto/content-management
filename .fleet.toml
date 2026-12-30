@@ -475,3 +475,10 @@ not_run      = [
     "fleet_ratchets.security_ratchet: its scanners are not on a host by default",
     "the ten test files passed to --ignore: they import msvcrt, which only Windows has",
 ]
+
+# Nightly CI on the Mac (project-scaffolding docs/testing/mac-runner.md).
+[ci.nightly]
+python       = "3.14"
+requirements = ["requirements.txt"]
+# The deselected tests read the gitignored config/config.json, which the Mac has no copy of.
+unit         = ["tests", "--ignore=tests/e2e", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_missing_shows_the_command_and_the_stand_in", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_unreadable_report_reads_unknown", "--deselect=tests/unit/newsletter/test_triage_state_unreadable.py::LessonsTests::test_unparseable_reply_warns_but_empty_reply_does_not"]

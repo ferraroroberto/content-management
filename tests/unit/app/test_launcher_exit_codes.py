@@ -42,6 +42,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -119,6 +121,7 @@ class LauncherExitCodeTests(unittest.TestCase):
             "launcher(s) losing RC across endlocal (issue #174):\n  " + "\n  ".join(offenders),
         )
 
+    @pytest.mark.windows_only
     def test_every_launcher_uses_crlf_line_endings(self):
         offenders: list[str] = []
         for path in self.scripts:
