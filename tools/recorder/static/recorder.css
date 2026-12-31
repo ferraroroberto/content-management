@@ -13,6 +13,9 @@
   --ink: var(--fg); --line: var(--border);
   --neutral-soft: color-mix(in srgb, var(--muted) 16%, transparent);
   --input-bg: var(--canvas-subtle);
+  /* the names the vendored settings-group and row-control components read */
+  --card-2: #f6f8fa; --line-muted: #d8dee4; --radius: var(--radius-lg);
+  --font-body: 1rem; --font-body-sm: 0.875rem; --row-md: 52px; --space-md: 16px;
   --control-h: 36px; --row-sm: 44px; --hit-min: 44px; --icon-inline: 16px; --icon-title: 18px;
 }
 :root[data-theme="dark"] {
@@ -20,6 +23,7 @@
   --fg: #e6edf3; --fg-muted: #7d8590; --muted: #7d8590; --accent: #2f81f7; --accent-fill: #1f6feb;
   --accent-text: #58a6ff;
   --input-bg: #21262d;   /* a step above the dark card: canvas-subtle would read as a hole */
+  --card-2: #21262d; --line-muted: #21262d;
   --success: #3fb950; --danger: #f85149; --attention: #d29922;
   --success-text: #56d364; --danger-text: #ff7b72; --attention-text: #e3b341; --control-border: #6e7681;
 }
@@ -36,9 +40,8 @@ h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
 .muted, .meta { color: var(--fg-muted); font-size: 0.875rem; line-height: 1.45; }
 video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-md); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-label { font-weight: 600; font-size: 0.875rem; }
-select { height: 36px; border-radius: var(--radius-md); border: 1px solid var(--control-border);
-         background: var(--input-bg); color: var(--fg); padding: 0 8px; flex: 1 1 200px; min-width: 0; }
+.choice label { font-weight: 600; font-size: 0.875rem; }
+.devices { margin-top: var(--gutter); margin-bottom: var(--space-sm); }
 .choice { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; line-height: 1.1; padding: 0 20px;
          border: 1px solid var(--border); background: var(--input-bg); color: var(--fg); cursor: pointer; }

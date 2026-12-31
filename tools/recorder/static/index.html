@@ -29,6 +29,8 @@
 <link rel="stylesheet" href="/static/_vendored/controls/icon-button/icon-button.css">
 <link rel="stylesheet" href="/static/_vendored/controls/segmented/segmented.css">
 <link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css">
+<link rel="stylesheet" href="/static/_vendored/surfaces/settings-group/settings-group.css">
+<link rel="stylesheet" href="/static/_vendored/controls/row-control/row-control.css">
 <link rel="stylesheet" href="/static/recorder.css">
 </head>
 <body>
@@ -47,6 +49,9 @@
   </symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none">
     <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+  </symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none">
+    <path d="m6 9 6 6 6-6" />
   </symbol>
   <symbol id="i-square" viewBox="0 0 24 24" fill="none">
     <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -87,11 +92,17 @@
 
   <section class="card">
     <video id="preview" autoplay muted playsinline></video>
-    <div class="row" style="margin-top:12px">
-      <label for="camera">Camera</label><select id="camera" data-track="camera"></select>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <label for="mic">Microphone</label><select id="mic" data-track="mic"></select>
+    <div class="row-control-group devices" data-row-surface="edit">
+      <label class="settings-row row-control">
+        <span class="settings-row-label">Camera</span>
+        <select class="settings-row-select" id="camera" data-track="camera"></select>
+        <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </label>
+      <label class="settings-row row-control">
+        <span class="settings-row-label">Microphone</span>
+        <select class="settings-row-select" id="mic" data-track="mic"></select>
+        <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </label>
     </div>
     <div class="row" style="margin-top:8px" role="radiogroup" aria-label="Resolution" data-track="resolution">
       <span class="choice"><input type="radio" name="res" id="res1080" value="1080" checked><label for="res1080">1080p</label></span>
