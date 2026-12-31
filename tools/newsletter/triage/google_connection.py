@@ -54,10 +54,12 @@ class ConnectionView:
 
 
 def shared_token_path(cfg: Dict[str, Any]) -> Path:
+    # security-exempt: only the owner's hand-edited config.json sets this; a token outside the repo is allowed.
     return REPO_ROOT / cfg.get("gmail_shared_token_path", SHARED_TOKEN_DEFAULT)
 
 
 def earlier_token_path(cfg: Dict[str, Any]) -> Path:
+    # security-exempt: only the owner's hand-edited config.json sets this; a token outside the repo is allowed.
     return REPO_ROOT / cfg.get("gmail_token_path", EARLIER_TOKEN_DEFAULT)
 
 
