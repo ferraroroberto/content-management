@@ -7,11 +7,13 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest tests.unit.ratchets.test_dead_c
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
@@ -36,6 +38,10 @@ class UncalledFunctionTurnsTheGateRedTests(unittest.TestCase):
     _git = sibling.GrowthTurnsTheGateRedTests._git
 
     def setUp(self) -> None:
+        # dead code is a weekly check: a per-change run exits 0 without judging
+        weekly = mock.patch.dict(os.environ, {"FLEET_RATCHET_TIER": "weekly"})
+        weekly.start()
+        self.addCleanup(weekly.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
