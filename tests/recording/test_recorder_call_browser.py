@@ -210,6 +210,18 @@ class CallInTheBrowserTests(unittest.TestCase):
         page.wait_for_function("!document.getElementById('call').textContent.includes('relay unavailable')",
                                timeout=TIMEOUT_S * 1000)
 
+    def test_the_device_pickers_are_borderless_rows(self) -> None:
+        page = self._open("host")
+        page.wait_for_selector("#camera option", state="attached", timeout=TIMEOUT_S * 1000)
+        rows = page.evaluate("""['camera', 'mic'].map((id) => {
+            const field = document.getElementById(id), style = getComputedStyle(field);
+            return { border: style.borderTopWidth, fill: style.backgroundColor,
+                     height: field.closest('.row-control').getBoundingClientRect().height };
+        })""")
+        for row in rows:
+            self.assertEqual((row["border"], row["fill"]), ("0px", "rgba(0, 0, 0, 0)"))
+            self.assertGreaterEqual(row["height"], 44)
+
     def test_the_page_ends_with_one_build_footer(self) -> None:
         page = self._open("host")
         page.wait_for_function("document.getElementById('buildReadout').textContent.startsWith('Build: ')",

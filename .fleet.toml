@@ -29,16 +29,16 @@ port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sh
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
 start_here_ratchet_doc = { src = "docs/ratchets/writing/start-here-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/start-here-ratchet.md" }
 rec-wave = { src = "app/webapp/static/_vendored/controls/rec-wave", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/controls/rec-wave" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "tools/recorder/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/recorder/static/_vendored/shell/page-foot" }
 usage-log = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/data/usage-log" }
 poll = { src = "app/webapp/static/_vendored/data/poll", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/data/poll" }
 data-structure = { src = "app/webapp/static/_vendored/data/data-structure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/data/data-structure" }
 card = { src = "app/webapp/static/_vendored/surfaces/card", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/surfaces/card" }
-modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/surfaces/modal" }
+modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/app/data_structure_view/_vendored/surfaces/modal" }
 button = { src = "app/webapp/static/_vendored/controls/button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/controls/button" }
 icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/controls/icon-button" }
 segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/controls/segmented" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/surfaces/settings-group" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/app/data_structure_view/_vendored/surfaces/settings-group" }
 color-scheme = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/shell/color-scheme" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/app/data_structure_view/_vendored/shell/icons" }
 # The recorder page's copies; a component the data-structure frame already holds takes a
@@ -48,6 +48,8 @@ icons-recorder = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc
 icon-button-recorder = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/controls/icon-button" }
 segmented-recorder = { src = "app/webapp/static/_vendored/controls/segmented", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/controls/segmented" }
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/shell/text-size" }
+row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/recorder/static/_vendored/controls/row-control" }
+settings-group-recorder = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/recorder/static/_vendored/surfaces/settings-group" }
 
 # Comment ratchet (project-scaffolding docs/ratchets/code/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above
