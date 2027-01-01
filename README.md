@@ -210,6 +210,7 @@ content-management/                   # repo root
 ├── src/                              # shared helpers (pinned package) plus one repo-owned helper
 │   ├── __init__.py                   # puts the pinned fleet-helpers package on `src`
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
+├── scripts/                          # classify_e2e.py: how much of tests/e2e a diff needs (vendored)
 ├── results/                          # outputs — planning summaries + raw API JSON
 ├── logs/                             # per-module .log files
 ├── docs/                             # durable topic reference docs (tracked)
