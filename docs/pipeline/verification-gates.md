@@ -22,6 +22,12 @@ The suite holds undefined names at zero:
 the whole tree, with no baseline. Such a name raises only when its line runs,
 so a browser driver no test executes would otherwise ship it.
 
+`scripts/classify_e2e.py` tells the `/e2e` skill how much of `tests/e2e/` a diff
+needs, from the `[e2e]` table in `.fleet.toml`: a path no rule matches runs the
+whole suite. The gate's own test command is not routed and runs every test.
+`tests/unit/ratchets/test_classify_e2e.py` pins each rule and fails when a file
+the browser tests import routes below the whole suite.
+
 A test run leaves nothing in the temp folder.
 `tests/unit/ratchets/test_temp_leak_guard.py`, imported by discovery before any test
 runs, points `TEMP`, `TMP`, `TMPDIR` and `tempfile.tempdir` at one fresh

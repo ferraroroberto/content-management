@@ -50,6 +50,7 @@ segmented-recorder = { src = "app/webapp/static/_vendored/controls/segmented", s
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "tools/recorder/static/_vendored/shell/text-size" }
 row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/recorder/static/_vendored/controls/row-control" }
 settings-group-recorder = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "tools/recorder/static/_vendored/surfaces/settings-group" }
+classify_e2e = { src = "scripts/classify_e2e.py", sha = "825121f274a140ddb7af1c716f1fb0c35d0b38a3", dest = "scripts/classify_e2e.py" }
 
 # Comment ratchet (project-scaffolding docs/ratchets/code/comment-ratchet.md): fails the pre-ship
 # gate when a file's count of `#NNN` issue references inside comments rises above
@@ -213,7 +214,7 @@ baseline = ".ratchets/runtime-write.json"
 # The tool packages (tools/) are this repo's code, beside src/, scripts/
 # common/ and config/.
 code_folders = ["src", "scripts", "config", "common", "tools"]
-may_be_empty = { "scripts" = "no Python there today; the runtime guard refuses writes to it all the same", "config" = "config files only; the runtime guard refuses writes to it all the same" }
+may_be_empty = { "config" = "config files only; the runtime guard refuses writes to it all the same" }
 # Each returns a path under results/ or docs/screenshots/ (never a code folder): results_dir() is
 # <repo>/results/<name>, db_path()/raw_sidecar() sit under the check_ip store_folder (default
 # results/check_ip), screenshot_path() is docs/screenshots/<name>-desktop.png.
@@ -484,3 +485,67 @@ python       = "3.14"
 requirements = ["requirements.txt"]
 # The deselected tests read the gitignored config/config.json, which the Mac has no copy of.
 unit         = ["tests", "--ignore=tests/e2e", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_missing_shows_the_command_and_the_stand_in", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_unreadable_report_reads_unknown", "--deselect=tests/unit/newsletter/test_triage_state_unreadable.py::LessonsTests::test_unparseable_reply_warns_but_empty_reply_does_not"]
+
+# Diff-proportionate e2e routing (project-scaffolding docs/testing/e2e-routing.md):
+# scripts/classify_e2e.py picks how much of tests/e2e a diff needs. First match wins,
+# and a path no rule matches runs the whole suite.
+# tests/unit/ratchets/test_classify_e2e.py pins the rules.
+[e2e]
+full_pytest_target = "tests/e2e"
+
+# The browser suite itself.
+[[e2e.rule]]
+tier   = "full"
+prefix = "tests/e2e/"
+
+# The other tests run in the gate's test stage, never in a browser-suite slice.
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tests/"
+extensions = ["py"]
+
+# What the X browser tests import: shared code, the schedulers and the reporting scrapers.
+[[e2e.rule]]
+tier       = "full"
+prefix     = "common/"
+extensions = ["py"]
+
+[[e2e.rule]]
+tier       = "full"
+prefix     = "tools/planning/"
+extensions = ["py"]
+
+# The RapidAPI fetchers drive no browser. Must precede the tools/reporting/ rule.
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tools/reporting/social_client/"
+extensions = ["py"]
+
+[[e2e.rule]]
+tier       = "full"
+prefix     = "tools/reporting/"
+extensions = ["py"]
+
+# Backend packages no browser test imports. Any other path matches no rule and runs full.
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tools/newsletter/"
+extensions = ["py"]
+
+[[e2e.rule]]
+tier       = "none"
+prefix     = "tools/check_ip/"
+extensions = ["py"]
+
+# Prose and ratchet baselines.
+[[e2e.rule]]
+tier       = "none"
+extensions = ["md"]
+
+[[e2e.rule]]
+tier   = "none"
+prefix = "docs/"
+
+[[e2e.rule]]
+tier   = "none"
+prefix = ".ratchets/"
