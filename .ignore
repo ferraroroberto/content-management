@@ -17,6 +17,7 @@
 /docs/ratchets/writing/glossary-ratchet.md
 /docs/ratchets/writing/instruction-ratchet.md
 /docs/ratchets/writing/start-here-ratchet.md
+/scripts/classify_e2e.py
 /tools/app/data_structure_view/_vendored/controls/button
 /tools/app/data_structure_view/_vendored/controls/icon-button
 /tools/app/data_structure_view/_vendored/controls/segmented
@@ -28,6 +29,7 @@
 /tools/app/data_structure_view/_vendored/surfaces/settings-group
 /tools/recorder/static/_vendored/controls/icon-button
 /tools/recorder/static/_vendored/controls/rec-wave
+/tools/recorder/static/_vendored/controls/row-control
 /tools/recorder/static/_vendored/controls/segmented
 /tools/recorder/static/_vendored/data/poll
 /tools/recorder/static/_vendored/data/usage-log
@@ -35,4 +37,5 @@
 /tools/recorder/static/_vendored/shell/icons
 /tools/recorder/static/_vendored/shell/page-foot
 /tools/recorder/static/_vendored/shell/text-size
+/tools/recorder/static/_vendored/surfaces/settings-group
 # END vendored-copies
