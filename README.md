@@ -209,6 +209,7 @@ content-management/                   # repo root
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
 ├── src/                              # shared helpers (pinned package) plus one repo-owned helper
 │   ├── __init__.py                   # puts the pinned fleet-helpers package on `src`
+│   ├── schema_routes.py              # vendored: the schema route behind Data structure
 │   └── static_versioning.py          # repo-owned: cache-busted static serving for the recorder
 ├── scripts/                          # classify_e2e.py: how much of tests/e2e a diff needs (vendored)
 ├── results/                          # outputs — planning summaries + raw API JSON
