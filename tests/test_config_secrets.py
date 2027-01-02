@@ -20,7 +20,6 @@ from unittest import mock
 import fleet_helpers
 
 from common import loader
-from tools.reporting.notion._client import load_project_config
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SECRET_KEYS = {"api_key", "api_token", "key", "service_role_key", "anon_key",
@@ -96,11 +95,6 @@ class ReadConfigTests(unittest.TestCase):
 
         self.assertEqual(result, {"api_token": ""})
         self.assertIn("SYN_UNSET", logs.output[0])
-
-    def test_an_explicit_config_path_is_filled_too(self) -> None:
-        path = self.write({"notion": {"api_token": "${SYN_FILE}"}})
-
-        self.assertEqual(load_project_config(str(path))["notion"]["api_token"], "from-file")
 
 
 class ExampleFilesTests(unittest.TestCase):

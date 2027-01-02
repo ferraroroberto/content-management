@@ -1,8 +1,6 @@
 """Shared Notion client helpers.
 
-Single-source for the helpers that were previously copy-pasted across
-``notion_update.py``, ``notion_database_structure.py`` and
-``notion_supabase_sync.py`` (and imported by ``editorial.py``): initializing
+Single-source for the helpers ``notion_update.py`` and ``editorial.py`` share: initializing
 the Notion ``Client``, formatting a 32-char database id into hyphenated UUID
 form, and converting a raw Notion property object into a plain Python value.
 
@@ -12,7 +10,6 @@ regardless of which caller imports it.
 """
 
 import logging
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -22,7 +19,7 @@ from notion_client import Client
 
 # Add the repo root to sys.path to allow importing from sibling packages
 sys.path.append(str(Path(__file__).parents[3]))
-from common.loader import load_full_config, read_config
+from common.loader import load_full_config
 from common.logger_config import setup_logger
 from tools.reporting.notion.calendar_store import MirroredClient, TableClient, store_of
 
@@ -55,42 +52,11 @@ def init_notion_client(api_token, *, store: Optional[str] = None):
         return None
 
 
-def load_project_config(config_path: Optional[str] = None,
-                        logger: Optional[logging.Logger] = None) -> dict:
-    """Load project config from JSON file.
-
-    With no override, reads through ``common.loader`` (the project's
-    single-source loader) so the default path stays in exactly one place.
-    An explicit ``config_path`` reads that file instead (same ``${VAR}``
-    filling) — used by CLI tools' ``--config`` flag. Single-source for what was a byte-identical
-    ``_load_config`` copy in ``notion_database_list.NotionDatabaseLister``
-    and ``notion_supabase_sync.NotionSupabaseSync``.
-    """
-    log = logger or logging.getLogger(__name__)
-    if config_path is None:
-        log.debug("📂 Loading configuration via common.loader (config/config.json)")
-        config = load_full_config()
-        log.info("✅ Configuration loaded successfully")
-        return config
-
-    log.debug(f"📂 Loading configuration from {config_path}")
-
-    if not os.path.exists(config_path):
-        log.error(f"❌ Configuration file not found: {config_path}")
-        raise FileNotFoundError(f"Configuration file not found: {config_path}")
-
-    config = read_config(config_path)
-
-    log.info("✅ Configuration loaded successfully")
-    return config
-
-
 def load_notion_block() -> dict:
     """Return the ``notion`` block of ``config.json`` (``{}`` if absent).
 
     Single-source read of the Notion settings through ``common.loader`` — the
-    scripts that used to open ``config.json`` by hand (``notion_update``,
-    ``notion_database_structure``, ``next_relation_check``) all go through it.
+    scripts (``notion_update``, ``next_relation_check``) all go through it.
     """
     return load_full_config().get("notion", {})
 
@@ -112,39 +78,6 @@ def load_editorial_notion(database_id_override: Optional[str] = None) -> tuple[s
     if not databases:
         raise ValueError("notion.databases is empty in config.json")
     return api_token, databases[0]["id"]
-
-
-# (connect, read) seconds for the hand-rolled ``requests`` callers. The read
-# leg must outlast the slowest legitimate response, a 100-row database query
-# or search page, which Notion can take tens of seconds to serve; a stalled
-# socket still fails well inside a minute and a half instead of hanging.
-NOTION_REQUEST_TIMEOUT = (10, 90)
-
-
-def notion_rest_headers(api_token: str) -> dict:
-    """Standard Notion REST API headers for the hand-rolled ``requests``
-    callers (``notion_database_list.py``, ``notion_supabase_sync.py``) that
-    predate the official SDK client used elsewhere in this package."""
-    return {
-        "Authorization": f"Bearer {api_token}",
-        "Content-Type": "application/json",
-        "Notion-Version": "2022-06-28",
-    }
-
-
-def slugify_identifier(name: str) -> str:
-    """Lowercase + replace non-alnum/underscore characters with ``_``,
-    collapsing repeats. Shared first pass for the DB-name → table-name
-    (``notion_database_list._normalize_table_name``) and property-name →
-    column-name (``notion_supabase_sync._normalize_column_name``)
-    normalizers, which then apply their own digit-prefix and
-    case-specific empty-string fallback.
-    """
-    normalized = name.lower().strip()
-    normalized = "".join(c if c.isalnum() or c == "_" else "_" for c in normalized)
-    while "__" in normalized:
-        normalized = normalized.replace("__", "_")
-    return normalized
 
 
 def format_database_id(database_id):
@@ -183,14 +116,8 @@ def _extract_rollup_value(rollup: dict) -> Any:
 def extract_property_value(prop: dict) -> Any:
     """Convert a raw Notion property object into a plain Python value.
 
-    Single-source for the property-value converter that had **drifted** into
-    three independent implementations (``notion_update.py``,
-    ``notion_database_structure.py``, ``notion_supabase_sync.py``) with
-    different type coverage in each. This is the most complete of the three
-    (adds ``rollup`` array recursion, ``email``/``phone_number``/``status``,
-    full title/rich_text concatenation instead of first-segment-only, and a
-    raw-dict JSONB-style fallback for unrecognized types instead of losing
-    the value to ``None``) — every caller now goes through this one.
+    Every caller goes through this one. An unrecognized type gives the raw property back
+    instead of losing its value.
     """
     prop_type = prop.get("type")
 

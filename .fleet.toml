@@ -313,12 +313,6 @@ interval_s = 1
 why        = "waits at most the timeout (600 s by default) for OneDrive to hydrate one file before it is uploaded, and ends when the placeholder attribute clears"
 
 [[request_budget.loops]]
-path       = "tools/reporting/notion/notion_supabase_sync.py"
-function   = "NotionSupabaseSync.run_continuous"
-interval_s = 300
-why        = "the continuous-sync mode keeps Supabase current from Notion at the owner's configured notion.poll_every (300 s in the documented setup); --once is the form that runs without a loop"
-
-[[request_budget.loops]]
 path       = "tools/reporting/social_client/social_api_client.py"
 function   = "interruptible_sleep"
 interval_s = 0.1
