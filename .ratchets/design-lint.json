@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "streamlit-color: tools/app/app.py", "items": {"rgba(128,128,128,0.2)": 1}},
+    {"key": "streamlit-color: tools/app/data_structure_view/host.css", "items": {"#010409": 1, "#0550ae": 1, "#0969da": 2, "#0d1117": 1, "#161b22": 1, "#1f2328": 1, "#1f6feb": 1, "#21262d": 2, "#2f81f7": 1, "#30363d": 1, "#58a6ff": 1, "#656d76": 1, "#6e7681": 1, "#7d4e00": 1, "#7d8590": 1, "#818b98": 1, "#a40e26": 1, "#cf222e": 1, "#d1d9e0": 1, "#d8dee4": 1, "#e3b341": 1, "#e6edf3": 1, "#f6f8fa": 2, "#f85149": 1, "#ff7b72": 1, "#ffffff": 3}},
+    {"key": "streamlit-copy: tools/app/process_runner.py", "items": {"render_log_panel": 1}}
+  ]
+}

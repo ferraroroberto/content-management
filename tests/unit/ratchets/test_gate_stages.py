@@ -29,6 +29,7 @@ STAGES = [
     "conventions",
     "runtime_write",
     "usage_track",
+    "design_lint",
     "request_budget",
     "port_host",
     "clean_tree",
