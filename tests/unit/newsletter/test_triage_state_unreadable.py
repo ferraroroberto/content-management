@@ -52,7 +52,8 @@ class LessonsTests(unittest.TestCase):
     def _propose(self, reply: str):
         run = {"window_start": "2026-08-14", "window_end": "2026-08-22"}
         deltas = {"dropped": [], "promoted": [], "noted": []}
-        with mock.patch.object(lessons.db, "get_run", return_value=run), \
+        with mock.patch.object(lessons, "load_block", return_value={}), \
+                mock.patch.object(lessons.db, "get_run", return_value=run), \
                 mock.patch.object(lessons.db, "get_review", return_value={"comment": ""}), \
                 mock.patch.object(lessons.db, "candidates", return_value=[]), \
                 mock.patch.object(lessons.db, "load_decisions", return_value=[]), \
