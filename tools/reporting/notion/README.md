@@ -6,6 +6,7 @@ This folder contains a comprehensive collection of Python scripts for reading an
 
 - **notion_update.py** updates the calendar's rows with the day's numbers from Supabase, as a step of the daily reporting run
 - **editorial.py** and **_client.py** are the shared helpers every calendar job reads and writes with
+- **calendar_store.py** holds the clients for the [two stores](#where-the-calendar-lives-notionstore), and **store_compare.py** compares them
 - **add_editorial_dates.py** and **next_relation_check.py** are run [by hand](#-manual-tools-not-pipeline-steps)
 
 ## 📋 Prerequisites
@@ -57,6 +58,18 @@ This folder contains a comprehensive collection of Python scripts for reading an
   }
 }
 ```
+
+### Where the calendar lives: `notion.store`
+
+One setting for every job that reads or writes the calendar: reporting, planning and the comment scrape. `calendar_store.py` holds the clients; `init_notion_client` gives the one the setting names, so no job knows which store it has.
+
+- `notion` (the default): Notion alone.
+- `both`: Notion answers and is written first, and each write is repeated in the local data service. A local table that is silent or refuses is logged and never stops a job. Text typed in Notion and new day rows reach the table only with the service's own import.
+- `table`: the local data service alone. It needs the service's client and its address and token ([start-here](../../../docs/start-here.md)).
+
+`store_compare.py` compares the daily numbers of the two stores and writes one line per day to `results/reporting/calendar-store-comparison.jsonl`, with the names of the fields that differ and never a value. With `both`, the daily reporting run does it after its own writes. `--explain DAY --cause "..."` writes down why a day differs.
+
+`tools/planning/store_schedules.py` builds each planner's schedule from both stores, without a browser and without a write, and compares them. `--any-row` takes a week that is already unticked.
 
 ## 🛠️ Tools Documentation
 

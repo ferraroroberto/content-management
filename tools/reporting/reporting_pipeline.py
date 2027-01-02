@@ -32,6 +32,8 @@ from tools.planning.substack.daily_pipeline import (
 from tools.planning.substack.daily_pipeline import (
     main as run_substack_daily_pipeline,
 )
+from tools.reporting.notion import store_compare
+from tools.reporting.notion.calendar_store import store_of
 from tools.reporting.notion.notion_update import (
     configure_logger as configure_notion_logger,
 )
@@ -624,6 +626,21 @@ def run_module(module_func, module_name, debug_mode=False, extra_args=None, fail
         # Restore original arguments
         sys.argv = original_argv.copy()
 
+def _compare_calendar_stores() -> None:
+    """While the calendar is written to two stores, record whether the daily numbers are equal in both.
+
+    Only logged: Notion has the numbers, so a difference is a finding about the second store and the
+    run did its work.
+    """
+    try:
+        if store_of(load_full_config().get("notion", {})) != "both":
+            return
+        logger.info("🪞 Comparing the calendar's two stores")
+        store_compare.log_summary(store_compare.compare(), logger)
+    except Exception as e:
+        logger.warning(f"⚠️ The calendar's two stores were not compared: {e}")
+
+
 def _resolve_processing_date(reference_date) -> str:
     """The run's date as YYYY-MM-DD: the reference date given, else today.
 
@@ -745,6 +762,7 @@ def run_pipeline(debug_mode=False, skip_api=False, skip_processing=False,
         if auto_confirm:
             notion_extra_args.append('--yes')
         run_module(run_notion_update, "Notion Update", debug_mode, notion_extra_args, failures=failures)
+        _compare_calendar_stores()
     else:
         logger.info("⏭️ Skipping Notion Update step")
 

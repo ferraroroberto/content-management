@@ -32,7 +32,7 @@ class BookRecommendation(TypedDict):
 
 def _rows_from_notion(cfg: dict, newsletter_page_id: str) -> Optional[list[dict[str, Any]]]:
     """Values by property name of each linked book, or ``None`` when Notion could not be opened."""
-    notion = init_notion_client(cfg["notion"]["api_token"])
+    notion = init_notion_client(cfg["notion"]["api_token"], store="notion")
     if notion is None:
         logging.error("❌ Could not initialize Notion client for the books lookup")
         return None

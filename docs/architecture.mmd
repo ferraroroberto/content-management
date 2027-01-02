@@ -53,6 +53,7 @@ settings > Data structure: vendored viewer in a component frame"]
   PROC --> SUPA[("Supabase / PostgreSQL")]
   PROC --> NOTIONMOD
   NOTIONMOD --> NOTION[("Notion editorial DB\n(shared by all 4 pipelines)")]
+  NOTIONMOD -.->|"every calendar job, when notion.store is both or table\n(notion/calendar_store.py)"| LOCALTABLES
   RPIPE -->|"step 6"| SUBSTACKDAILY
 
   subgraph planning_mod["tools/planning/ — weekly schedulers (native UI, one Chrome profile each)"]
