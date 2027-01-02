@@ -206,6 +206,7 @@ content-management/                   # repo root
 │   ├── doc_capture/                  # deterministic control-panel screenshot engine (README tour)
 │   ├── atomic_write.py               # the one atomic file writer
 │   ├── hub_client.py                 # X-Client-Id header + served-model check for local LLM hub calls
+│   ├── local_tables.py               # Reads tables of the local data service through its client module
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
 ├── src/                              # shared helpers (pinned package) plus one repo-owned helper
 │   ├── __init__.py                   # puts the pinned fleet-helpers package on `src`
