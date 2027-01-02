@@ -21,6 +21,9 @@ from tools.newsletter.triage import handoff as ho  # noqa: E402
 
 class HandoffTests(unittest.TestCase):
     def setUp(self) -> None:
+        # The comment is written only while the rows are in Notion, whatever this computer's own settings say.
+        self.enterContext(unittest.mock.patch.object(
+            ho, "load_full_config", return_value={"newsletter_archive": {"source": "notion"}}))
         self.fake = FakeSupabase()
         db.set_client(self.fake)
         self.run_id = db.register_run("2026-08-14", "2026-08-22", source="cache", model="m", criteria_version="1")
