@@ -310,11 +310,11 @@ def _render_handoff(run: dict, run_id: int, prior: dict | None) -> None:
                   on_click=_launch, args=(handoff + ["--open"],),
                   help="ensure_chrome() then one tab per ticked URL (already-open tabs skipped) — then run "
                        "② Archive → Notion in the newsletter tab as usual.")
-        st.button("📝 Mark reviewed in Notion", key=f"triage-mark-{run_id}", disabled=running or prior is None
+        st.button("📝 Mark reviewed", key=f"triage-mark-{run_id}", disabled=running or prior is None
                   or run.get("kind") != "live",
                   on_click=_launch, args=(handoff + ["--mark-reviewed"],),
-                  help="Writes exactly one 'until <newest e-mail> > included' comment on the newsletters task page "
-                       "and advances the local watermark. Without clicking, the run only prints the line.")
+                  help="Advances the local watermark and, while the newsletter's rows are in Notion, writes one "
+                       "'until <newest e-mail> > included' comment on the newsletters task page. Without clicking, the run only prints the line.")
         st.button("👀 Dry run (Chrome plan)", key=f"triage-preview-{run_id}", disabled=running,
                   on_click=_launch, args=(handoff + ["--open", "--dry-run"],),
                   help="Ensure Chrome, connect, list its tabs and print what would open / is already open, plus the "

@@ -57,7 +57,7 @@ flowchart LR
    `url_preserve_domains` (youtube / vimeo / twitter / x),
    `books_db_id` (the Notion "books" database, for the `substack-draft`
    "one book" trailer section — see [Substack draft edition](#substack-draft-edition)),
-   `books_source` (`notion`, the default, or `table`, the local copy).
+   `source` (`notion`, the default, or `table` — see [Where the rows live](#where-the-rows-live)).
 4. Make sure a connection named exactly **`(not classified)`** exists in
    the connections DB. It's the fallback used when the author can't be
    identified — required so the pipeline never invents people.
@@ -175,6 +175,22 @@ creates the rows that follow:
 - New rows carry `number` and `Date` only — every other column on that DB is a rollup over the related `articles` DB, so they fill themselves in as articles are archived.
 - The maximum is re-read inside the step, at write time. The ⓪ block in the app's 📰 tab only *pre-fills* the count from a cached read, so a stale caption can never produce a duplicate number.
 
+## Where the rows live
+
+`newsletter_archive.source` picks the store for every step: archive, schedule, normalise, build, Substack draft, book lookup, and the triage's history and duplicate check.
+
+- `notion`, the default: the Notion databases.
+- `table`: the same databases as tables of the local data service, by the same ids (`table_store.py`). It needs the service's client and its address and token ([start-here](../../docs/start-here.md)).
+
+With `table`:
+
+- The per-topic counts are the service's own calculated columns, so an article counts as soon as it is saved.
+- An article is saved with its links and its body in one step. A link that is there already writes nothing.
+- The body is kept whole; in Notion it stops at 99 paragraphs.
+- `handoff --mark-reviewed` writes no comment. The line stays in `state.json` under `watermarks`, and the next run starts from `reviewed_until` as before.
+
+Before changing it to `table`, the service has to keep the rows written in the articles, newsletter and books tables. While those tables follow an import, the next import removes what the pipeline saved there. From then on, stars, niches, edition links and books are edited in the service too.
+
 ## Notion field map
 
 | Article DB field | Source |
@@ -288,7 +304,8 @@ never inventing people.
 - `summarizer.py` — 3-line summarizer.
 - `author_resolver.py` — byline / LLM-pick-primary / `(not classified)` fallback.
 - `cache.py` — in-memory caches + URL canonicaliser + fuzzy name match.
-- `notion_io.py` — DB read/write helpers with retry-with-backoff.
+- `notion_io.py` — DB read/write helpers with retry-with-backoff; they take either store.
+- `table_store.py` — the same rows in the local data service, in Notion's page shape.
 - `pipeline.py` — archive batch orchestrator.
 - `schedule_editions.py` — future-edition scheduler: buffer state + the pure number/date sequence generator.
 - `dry_run.py` — single-tab entrypoint.
@@ -453,9 +470,9 @@ markdown report renders in an expander (one source, no second copy).
 | `python -m tools.newsletter.triage.lessons --run <id>` / `--accept 1,2` / `--list` | Distil / accept / list lessons from the CLI. |
 | `python -m tools.newsletter.triage.handoff --run <id>` | Hand-off preview: the ticked URLs + the `until <newest e-mail> > included` watermark line — no writes. |
 | `python -m tools.newsletter.triage.handoff --run <id> --open` | `ensure_chrome()` then one tab per ticked URL in the `:9222` Chrome (already-open tabs skipped) → run ② Archive as usual. |
-| `python -m tools.newsletter.triage.handoff --run <id> --mark-reviewed` | Exactly one watermark comment on the `newsletters processing` task page (`notion_task_page_id`) + `state.json → reviewed_until`. |
+| `python -m tools.newsletter.triage.handoff --run <id> --mark-reviewed` | With `source` on `notion`, exactly one watermark comment on the `newsletters processing` task page (`notion_task_page_id`); always `state.json → reviewed_until`. |
 
-The tab's **🌐 Open ticked in Chrome** / **📝 Mark reviewed in Notion** /
+The tab's **🌐 Open ticked in Chrome** / **📝 Mark reviewed** /
 **👀 Preview hand-off** buttons run the same commands in the `triage` log
 panel (enabled once a review is applied; mark-reviewed only for live runs).
 
@@ -510,9 +527,9 @@ also trails with a "One book" section — title, author, link — when a book is
 linked to the newsletter via the Notion "books" database's `newsletter`
 relation (`tools/newsletter/books.py`); omitted when no book is linked. The books
 database id is the `books_db_id` key in the `newsletter_archive` config block
-(see [One-time setup](#one-time-setup)). `books_source` stays `notion` while
-newsletters are entered there: the local copy follows only when it is imported.
-With `table`, a newsletter the copy does not have stops the draft with an error.
+(see [One-time setup](#one-time-setup)). With
+`source` on `table`, a newsletter the table does not have stops the draft with an
+error.
 
 - **It never publishes.** The draft is private and emails no one — publishing
   stays a deliberate action in the Substack editor. There is no `--confirm`

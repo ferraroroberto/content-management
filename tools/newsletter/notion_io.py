@@ -1,11 +1,15 @@
-"""Notion read + write for the newsletter archive pipeline."""
+"""Read + write of the newsletter's rows, for the whole newsletter pipeline.
+
+The rows live in Notion or in the local data service, as ``newsletter_archive.source`` says;
+every function here takes the client ``init_client`` gave and answers the same for both.
+"""
 
 from __future__ import annotations
 
 import logging
 import time
 from datetime import date
-from typing import Any, Callable, Dict, Iterator, List, Optional, TypeVar
+from typing import Any, Callable, Dict, Iterator, List, Optional, TypeVar, Union
 
 from notion_client import Client
 from notion_client.errors import (
@@ -14,7 +18,9 @@ from notion_client.errors import (
     RequestTimeoutError,
 )
 
+from common.loader import load_full_config
 from tools.newsletter.cache import CacheState, Connection, canonicalize_url
+from tools.newsletter.table_store import TableStore, source_of
 
 logger = logging.getLogger("newsletter_archive.notion_io")
 
@@ -22,6 +28,7 @@ NOTION_RICH_TEXT_LIMIT = 2000
 NOTION_BLOCK_LIMIT = 100
 
 T = TypeVar("T")
+Store = Union[Client, TableStore]
 
 
 def _retry(fn: Callable[[], T], *, label: str, retries: int = 4,
@@ -50,12 +57,15 @@ def _retry(fn: Callable[[], T], *, label: str, retries: int = 4,
     raise last_exc
 
 
-def init_client(api_token: str) -> Client:
+def init_client(api_token: str) -> Store:
+    """The store ``newsletter_archive.source`` names; the token is for Notion only."""
+    if source_of(load_full_config().get("newsletter_archive", {})) == "table":
+        return TableStore()
     return Client(auth=api_token)
 
 
 def query_database(
-    client: Client, db_id: str, *, query_filter: Optional[Dict[str, Any]] = None,
+    client: Store, db_id: str, *, query_filter: Optional[Dict[str, Any]] = None,
     sorts: Optional[List[Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """Paginated, retried query returning every matching row.
@@ -70,8 +80,10 @@ def query_database(
     return list(iter_database(client, db_id, query_filter=query_filter, sorts=sorts))
 
 
-def update_page(client: Client, page_id: str, properties: Dict[str, Any]) -> Dict[str, Any]:
+def update_page(client: Store, page_id: str, properties: Dict[str, Any]) -> Dict[str, Any]:
     """Patch a page's properties with the shared retry/backoff."""
+    if isinstance(client, TableStore):
+        return client.update(page_id, properties)
     return _retry(
         lambda: client.pages.update(page_id=page_id, properties=properties),
         label=f"update page {page_id[:8]}…",
@@ -118,9 +130,12 @@ def read_rollup_number(page: Dict[str, Any], prop_name: str) -> Optional[float]:
 # pagination
 
 
-def iter_database(client: Client, db_id: str, *, page_size: int = 100,
+def iter_database(client: Store, db_id: str, *, page_size: int = 100,
                    query_filter: Optional[Dict[str, Any]] = None,
                    sorts: Optional[List[Dict[str, Any]]] = None) -> Iterator[Dict[str, Any]]:
+    if isinstance(client, TableStore):
+        yield from client.pages(db_id, query_filter=query_filter, sorts=sorts)
+        return
     cursor: Optional[str] = None
     while True:
         kwargs: Dict[str, Any] = {"database_id": db_id, "page_size": page_size}
@@ -143,11 +158,11 @@ def iter_database(client: Client, db_id: str, *, page_size: int = 100,
 # cache hydration
 
 
-def hydrate_cache(client: Client, *, articles_db_id: str, connections_db_id: str,
+def hydrate_cache(client: Store, *, articles_db_id: str, connections_db_id: str,
                   fuzzy_threshold: int) -> CacheState:
     state = CacheState(fuzzy_threshold=fuzzy_threshold)
 
-    logger.info("⏬ Loading connections from Notion…")
+    logger.info("⏬ Loading connections…")
     for page in iter_database(client, connections_db_id):
         name = read_title(page, "name")
         if not name:
@@ -156,7 +171,7 @@ def hydrate_cache(client: Client, *, articles_db_id: str, connections_db_id: str
         state.register_connection(Connection(page_id=page["id"], name=name, topic=topic))
     logger.info("✅ %d connections loaded", len(state.connections))
 
-    logger.info("⏬ Loading existing article URLs from Notion…")
+    logger.info("⏬ Loading existing article URLs…")
     count = 0
     for page in iter_database(client, articles_db_id):
         link = _read_url(page, "link")
@@ -173,7 +188,7 @@ def hydrate_cache(client: Client, *, articles_db_id: str, connections_db_id: str
 
 
 def pick_newsletter(
-    client: Client, *, newsletter_db_id: str, topic: str,
+    client: Store, *, newsletter_db_id: str, topic: str,
     topic_to_rollup: Dict[str, str], category_cap: int,
     today: Optional[date] = None,
 ) -> Optional[Dict[str, Any]]:
@@ -194,7 +209,7 @@ def pick_newsletter(
 
 
 def iter_newsletter_editions(
-    client: Client, *, newsletter_db_id: str,
+    client: Store, *, newsletter_db_id: str,
 ) -> Iterator[Dict[str, Any]]:
     """Yield every row of the newsletter DB, oldest first.
 
@@ -210,8 +225,17 @@ def iter_newsletter_editions(
 # writes
 
 
+def _create_page(client: Store, db_id: str, properties: Dict[str, Any], *, label: str) -> Dict[str, Any]:
+    if isinstance(client, TableStore):
+        return client.create(db_id, properties)
+    return _retry(
+        lambda: client.pages.create(parent={"database_id": db_id}, properties=properties),
+        label=label,
+    )
+
+
 def create_newsletter_edition(
-    client: Client, *, newsletter_db_id: str, number: str, edition_date: date,
+    client: Store, *, newsletter_db_id: str, number: str, edition_date: date,
 ) -> Dict[str, Any]:
     """Create an empty future edition row — ``number`` (title) + ``Date`` only.
 
@@ -219,32 +243,20 @@ def create_newsletter_edition(
     ``articles`` DB, so a fresh row fills itself in as articles are archived
     against it.
     """
-    page = _retry(
-        lambda: client.pages.create(
-            parent={"database_id": newsletter_db_id},
-            properties={
-                "number": {"title": [{"type": "text", "text": {"content": number}}]},
-                "Date": {"date": {"start": edition_date.isoformat()}},
-            },
-        ),
-        label=f"create newsletter {number}",
-    )
+    page = _create_page(client, newsletter_db_id, {
+        "number": {"title": [{"type": "text", "text": {"content": number}}]},
+        "Date": {"date": {"start": edition_date.isoformat()}},
+    }, label=f"create newsletter {number}")
     logger.info("➕ Created newsletter edition: %s (%s)", number, edition_date.isoformat())
     return page
 
 
-def create_connection(client: Client, *, connections_db_id: str, name: str,
+def create_connection(client: Store, *, connections_db_id: str, name: str,
                       topic: str, cache: CacheState) -> Connection:
-    page = _retry(
-        lambda: client.pages.create(
-            parent={"database_id": connections_db_id},
-            properties={
-                "name": {"title": [{"type": "text", "text": {"content": name}}]},
-                "topic": {"select": {"name": topic}},
-            },
-        ),
-        label="create connection",
-    )
+    page = _create_page(client, connections_db_id, {
+        "name": {"title": [{"type": "text", "text": {"content": name}}]},
+        "topic": {"select": {"name": topic}},
+    }, label="create connection")
     conn = Connection(page_id=page["id"], name=name, topic=topic)
     cache.register_connection(conn)
     logger.info("➕ Created connection: %s (topic=%s)", name, topic)
@@ -294,7 +306,7 @@ def _body_to_blocks(body_text: str, *, max_blocks: int = NOTION_BLOCK_LIMIT - 1)
 
 
 def create_article(
-    client: Client, *, articles_db_id: str, title: str, link: str, summary: str,
+    client: Store, *, articles_db_id: str, title: str, link: str, summary: str,
     topic: str, author_id: Optional[str], newsletter_id: str, body_text: str,
     cache: CacheState,
 ) -> Dict[str, Any]:
@@ -308,6 +320,14 @@ def create_article(
     }
     if author_id:
         properties["author or source"] = {"relation": [{"id": author_id}]}
+    if isinstance(client, TableStore):
+        created, page = client.save_article(articles_db_id, properties, body_text)
+        cache.register_article(link)
+        if created:
+            logger.info("➕ Created article: %s", title)
+        else:
+            logger.warning("⏭️  An article with this link is there already, nothing written: %s", link)
+        return page
     children = _body_to_blocks(body_text)
     page = _retry(
         lambda: client.pages.create(

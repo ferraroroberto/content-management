@@ -5,7 +5,7 @@ description: Triage the 'newsletters' Gmail label into an edition-sized shortlis
 
 # newsletter-triage
 
-**Goal:** replace the manual inbox review with a stored, reviewable shortlist. Run the deterministic engine once, synchronously, read the report it wrote, summarise the shortlist in chat, and stop. The interactive review (tick / untick / promote, Apply, distil lessons) is the control panel's **🧭 triage** tab. The only external writes are the two explicit hand-off flags — `--open` (tabs in the `:9222` Chrome) and `--mark-reviewed` (one Notion comment) — never run without the owner asking for them in this conversation.
+**Goal:** replace the manual inbox review with a stored, reviewable shortlist. Run the deterministic engine once, synchronously, read the report it wrote, summarise the shortlist in chat, and stop. The interactive review (tick / untick / promote, Apply, distil lessons) is the control panel's **🧭 triage** tab. The only external writes are the two explicit hand-off flags — `--open` (tabs in the `:9222` Chrome) and `--mark-reviewed` (the watermark, with one Notion comment while `newsletter_archive.source` is `notion`) — never run without the owner asking for them in this conversation.
 
 This is a **public repo** — never put secrets, tokens or private identifiers in issues, PRs, commits or the report.
 
@@ -19,7 +19,7 @@ This is a **public repo** — never put secrets, tokens or private identifiers i
 - `--feedback <report>` = ingest the owner's ticks from a markdown report → `triage_decisions` + `results/newsletter/triage/overrides.json` sender tiers.
 - `--lessons <run-id>` = distil the applied review of a stored run into ≤ 3 proposed criteria notes (hub alias `claude_sonnet`); list them — the owner accepts them in the tab or with `-m tools.newsletter.triage.lessons --accept <ids>`.
 - `--open <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --open`: ensure the newsletter Chrome, one tab per ticked URL of the applied review (already-open tabs skipped); the unchanged `python -m tools.newsletter.newsletter_pipeline archive` then takes over. With no applied review it falls back to the engine's suggested picks and says so.
-- `--mark-reviewed <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --mark-reviewed`: exactly one `until <newest e-mail, Gmail style> > included` comment on the task page + `state.json → reviewed_until`. `-m tools.newsletter.triage.handoff --run <id>` alone prints both (URLs + line) and writes nothing.
+- `--mark-reviewed <run-id>` = `-m tools.newsletter.triage.handoff --run <id> --mark-reviewed`: exactly one `until <newest e-mail, Gmail style> > included` comment on the task page (none when `newsletter_archive.source` is `table`) + `state.json → reviewed_until`. `-m tools.newsletter.triage.handoff --run <id>` alone prints both (URLs + line) and writes nothing.
 
 ## Step 1 — pre-flight
 

@@ -115,13 +115,14 @@ settings > Data structure: vendored viewer in a component frame"]
   NTRIAGEREVIEW -->|"handoff.py --mark-reviewed:\none 'until … > included' comment"| NOTION
   TRIAGESKILL["newsletter-triage skill\n(.claude/skills/)"] --> NTRIAGERUN
   NARCHIVE -->|"readability-lxml extraction"| NOTION
+  NARCHIVE -.->|"every newsletter step, when source is table\n(newsletter/table_store.py)"| LOCALTABLES
   NARCHIVE --> LLMHUB[("local LLM hub\n127.0.0.1:8000\ntopic + 3-line summary")]
   NBUILD --> RESULTSNEWS[["results/newsletter/N{NNN}.html"]]
   NPIPE -->|"substack-draft"| NSBDRAFT
   NSBDRAFT -->|"same grouped articles\n+ article summary property"| NOTION
   NSBDRAFT --> NBOOKS
   NBOOKS -->|"books DB, filtered by\nnewsletter relation"| NOTION
-  NBOOKS -.->|"the same, when books_source is table"| LOCALTABLES[("Local data service\n(common/local_tables.py)")]
+  NBOOKS -.->|"the same, when source is table"| LOCALTABLES[("Local data service\n(common/local_tables.py)")]
   NSBDRAFT -->|"create_draft_from_sections\none-must-read + one-book leads/trails\nprivate draft — never published"| SBAPI
 
   subgraph engagement_mod["tools/engagement/ — anti-AI comment triage"]

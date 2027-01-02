@@ -318,7 +318,7 @@ class FindBookForNewsletterTests(unittest.TestCase):
         from tools.newsletter.books import find_book_for_newsletter
 
         with patch("tools.newsletter.books.load_full_config", return_value={
-            "newsletter_archive": {"books_db_id": "books", "newsletter_db_id": "newsletters", "books_source": "table"},
+            "newsletter_archive": {"books_db_id": "books", "newsletter_db_id": "newsletters", "source": "table"},
         }), patch("tools.newsletter.books.local_tables.ask", side_effect=lambda read: read(database)):
             return find_book_for_newsletter("page-id")
 

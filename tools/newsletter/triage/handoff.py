@@ -1,7 +1,7 @@
 """Hand-off after a review — the two writes the triage never does on its own.
 
     python -m tools.newsletter.triage.handoff --run 6 --open              # ticked URLs → tabs in the :9222 Chrome
-    python -m tools.newsletter.triage.handoff --run 6 --mark-reviewed     # "until … > included" comment on the Notion task page
+    python -m tools.newsletter.triage.handoff --run 6 --mark-reviewed     # close the window, with its "until … > included" line
     python -m tools.newsletter.triage.handoff --run 6                     # neither: print what both would do
 
 ``--open``: ``bootstrap_chrome.ensure_chrome()`` (targeted, idempotent) then one new tab per ticked URL
@@ -12,7 +12,8 @@ the owner has not applied a review, and says so). Idempotent against tabs alread
 ``--mark-reviewed``: exactly one comment on the configured task page (``config.newsletter_triage.
 notion_task_page_id``) in the owner's own style — ``until Fri 07/08 3:17 PM > included`` — where the
 timestamp is the newest e-mail of the window in local time, then ``state.json → reviewed_until``.
-Without the flag the line is only printed.
+Without the flag the line is only printed. With ``newsletter_archive.source`` on ``table`` no comment
+is written: ``state.json`` keeps the same line under ``watermarks``, and the next run starts from it.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from tools.newsletter.cache import (  # noqa: E402
     TRACKING_PARAM_PREFIXES,
     canonicalize_url,
 )
+from tools.newsletter.table_store import source_of  # noqa: E402
 from tools.newsletter.triage import db  # noqa: E402
 from tools.newsletter.triage.state import load_state, save_state  # noqa: E402
 
@@ -173,8 +175,8 @@ def watermark_line(until: datetime, *, window: Optional[Tuple[str, str]] = None)
     return line
 
 
-def mark_reviewed(run_id: int, *, line: str, page_id: Optional[str] = None, client: Any = None) -> Dict[str, Any]:
-    """Create exactly one comment on the task page and advance the local watermark. Returns the comment id."""
+def _comment(line: str, page_id: Optional[str], client: Any) -> Optional[str]:
+    """Create exactly one comment on the configured task page and return its id."""
     page_id = page_id or load_block("newsletter_triage").get("notion_task_page_id")
     if not page_id:
         raise RuntimeError("config.newsletter_triage.notion_task_page_id is not set")
@@ -182,16 +184,26 @@ def mark_reviewed(run_id: int, *, line: str, page_id: Optional[str] = None, clie
         from tools.newsletter import notion_io  # noqa: PLC0415
         client = notion_io.init_client(load_full_config()["notion"]["api_token"])
     res = client.comments.create(parent={"page_id": page_id}, rich_text=[{"type": "text", "text": {"content": line}}])
+    logger.info("📝 Notion comment created (%s): %s", res.get("id"), line)
+    return res.get("id")
+
+
+def mark_reviewed(run_id: int, *, line: str, page_id: Optional[str] = None, client: Any = None) -> Dict[str, Any]:
+    """Advance the local watermark, after one comment on the task page when the rows live in Notion.
+
+    The returned ``comment_id`` is ``None`` when there is no comment.
+    """
+    in_notion = source_of(load_full_config().get("newsletter_archive", {})) == "notion"
+    comment_id = _comment(line, page_id, client) if in_notion else None
     run = db.get_run(run_id) or {}
     state = load_state()
     end = str(run.get("window_end") or "")[:10]
     if end and end > (state.get("reviewed_until") or "")[:10]:
         state["reviewed_until"] = end
-    state.setdefault("watermarks", []).append({"run_id": run_id, "line": line, "comment_id": res.get("id"),
+    state.setdefault("watermarks", []).append({"run_id": run_id, "line": line, "comment_id": comment_id,
                                                "at": datetime.now(timezone.utc).isoformat()})
     save_state(state)
-    logger.info("📝 Notion comment created (%s): %s", res.get("id"), line)
-    return {"comment_id": res.get("id"), "line": line, "reviewed_until": state.get("reviewed_until")}
+    return {"comment_id": comment_id, "line": line, "reviewed_until": state.get("reviewed_until")}
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +215,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", type=int, required=True, help="stored run id (control panel → stored run)")
     ap.add_argument("--open", action="store_true", help="open the ticked URLs as tabs in the :9222 Chrome")
-    ap.add_argument("--mark-reviewed", action="store_true", help="write the watermark comment on the Notion task page")
+    ap.add_argument("--mark-reviewed", action="store_true", help="advance the watermark, with its comment on the task page when the rows are in Notion")
     ap.add_argument("--dry-run", action="store_true",
                     help="with --open: ensure Chrome, connect, list tabs and print the plan — open nothing")
     ap.add_argument("--debug", action="store_true")
@@ -244,7 +256,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("📝 no e-mails in this run — no watermark line")
     elif args.mark_reviewed:
         res = mark_reviewed(args.run, line=line)
-        print(f"📝 comment {res['comment_id']} written · reviewed_until = {res['reviewed_until']}")
+        wrote = f"comment {res['comment_id']} written" if res["comment_id"] else "line kept in state.json"
+        print(f"📝 {wrote} · reviewed_until = {res['reviewed_until']}")
     else:
         print(f"📝 watermark line (paste on the task page, or re-run with --mark-reviewed): {line}")
     return 0
