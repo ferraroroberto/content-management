@@ -115,6 +115,7 @@
     },
     "notion": {
         "api_token": "${NOTION_API_TOKEN}",
+        "store": "notion",
         "databases": [
             {
                 "id": "your_database_id_here",

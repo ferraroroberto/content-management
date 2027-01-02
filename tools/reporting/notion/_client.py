@@ -24,6 +24,7 @@ from notion_client import Client
 sys.path.append(str(Path(__file__).parents[3]))
 from common.loader import load_full_config, read_config
 from common.logger_config import setup_logger
+from tools.reporting.notion.calendar_store import MirroredClient, TableClient, store_of
 
 # Set up logger - will use existing logger if available
 logger = logging.getLogger("notion_client_helpers")
@@ -32,11 +33,21 @@ if not logger.handlers:
     logger = setup_logger("notion_client_helpers", file_logging=False)
 
 
-def init_notion_client(api_token):
-    """Initialize Notion Client using the provided API token."""
+def init_notion_client(api_token, *, store: Optional[str] = None):
+    """The client the calendar jobs read and write with, for the store ``notion.store`` names.
+
+    ``store`` overrides the setting, for a caller that means Notion itself.
+    """
     logger.debug("🔑 Initializing Notion client")
     try:
+        store = store or store_of(load_notion_block())
+        if store == "table":
+            logger.info("✅ Calendar store: the local tables")
+            return TableClient()
         client = Client(auth=api_token)
+        if store == "both":
+            client = MirroredClient(client, TableClient())
+            logger.info("✅ Calendar store: Notion, repeated in the local tables")
         logger.info("✅ Notion client initialized successfully")
         return client
     except Exception as e:

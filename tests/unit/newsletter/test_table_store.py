@@ -21,6 +21,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from notion_client import Client  # noqa: E402
 
+from common.local_pages import page_property  # noqa: E402
 from tools.newsletter import (  # noqa: E402
     build_newsletter,
     normalize_url,
@@ -232,8 +233,8 @@ class ShapeTests(unittest.TestCase):
     def test_a_date_loses_its_end_and_its_zone(self) -> None:
         for value, start, end in (("2030-01-01", "2030-01-01", None), ("2030-01-01/2030-01-02", "2030-01-01", "2030-01-02"),
                                   ("2030-01-01T10:00:00[Europe/Madrid]", "2030-01-01T10:00:00", None)):
-            self.assertEqual(table_store._date(value), {"start": start, "end": end})
-        self.assertIsNone(table_store._date(None))
+            self.assertEqual(page_property("date", value)["date"], {"start": start, "end": end})
+        self.assertIsNone(page_property("date", None)["date"])
 
     def test_the_body_reads_as_the_text_it_was(self) -> None:
         self.assertEqual(
