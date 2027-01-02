@@ -26,6 +26,7 @@
 /tools/app/data_structure_view/_vendored/data/data-structure
 /tools/app/data_structure_view/_vendored/shell/color-scheme
 /tools/app/data_structure_view/_vendored/shell/icons
+/tools/app/data_structure_view/_vendored/shell/scrollbar
 /tools/app/data_structure_view/_vendored/surfaces/card
 /tools/app/data_structure_view/_vendored/surfaces/modal
 /tools/app/data_structure_view/_vendored/surfaces/settings-group
@@ -38,6 +39,7 @@
 /tools/recorder/static/_vendored/shell/color-scheme
 /tools/recorder/static/_vendored/shell/icons
 /tools/recorder/static/_vendored/shell/page-foot
+/tools/recorder/static/_vendored/shell/scrollbar
 /tools/recorder/static/_vendored/shell/text-size
 /tools/recorder/static/_vendored/surfaces/settings-group
 # END vendored-copies
