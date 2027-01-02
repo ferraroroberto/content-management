@@ -50,6 +50,7 @@ Open `.env` in an editor and type the values for the tools you use. Never print 
 | Key | Unlocks |
 |---|---|
 | `NOTION_API_TOKEN` | every Notion step |
+| `FLEET_DATABASE_URL`, `FLEET_DATABASE_TOKEN` | the podcast style examples, and the book lookup when `books_source` is `table`; they also need the service's client: `& .\.venv\Scripts\python.exe -m pip install <checkout of the service>` |
 | `SUPABASE_KEY` | metrics, engagement and triage records |
 | `RAPIDAPI_KEY` | the daily numbers read through RapidAPI |
 | `SERPAPI_KEY`, `IMGUR_CLIENT_ID`, `IMGUR_ACCESS_TOKEN` | the illustration copyright check |

@@ -121,6 +121,7 @@ settings > Data structure: vendored viewer in a component frame"]
   NSBDRAFT -->|"same grouped articles\n+ article summary property"| NOTION
   NSBDRAFT --> NBOOKS
   NBOOKS -->|"books DB, filtered by\nnewsletter relation"| NOTION
+  NBOOKS -.->|"the same, when books_source is table"| LOCALTABLES[("Local data service\n(common/local_tables.py)")]
   NSBDRAFT -->|"create_draft_from_sections\none-must-read + one-book leads/trails\nprivate draft — never published"| SBAPI
 
   subgraph engagement_mod["tools/engagement/ — anti-AI comment triage"]
@@ -236,7 +237,7 @@ review clips, cost, files"| PODPIPE
   PREVISE -->|"feedback to edits"| LLMHUB
   PPACK -->|"clean + episode copy"| LLMHUB
   PSCORE -->|"hook / self-contained / framing"| LLMHUB
-  PCLIPS -.->|"past titles + intros (read-only)"| NOTION
+  PCLIPS -.->|"past titles + intros (read-only)"| LOCALTABLES
   PPACK --> EPPKG[["<episode>/podcast package/
 (OneDrive, private; a trial folder
 under podcast.trials_root for a re-run)"]]

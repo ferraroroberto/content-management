@@ -56,7 +56,8 @@ flowchart LR
    `author_fallback_name` (e.g. `"(not classified)"`),
    `url_preserve_domains` (youtube / vimeo / twitter / x),
    `books_db_id` (the Notion "books" database, for the `substack-draft`
-   "one book" trailer section — see [Substack draft edition](#substack-draft-edition)).
+   "one book" trailer section — see [Substack draft edition](#substack-draft-edition)),
+   `books_source` (`notion`, the default, or `table`, the local copy).
 4. Make sure a connection named exactly **`(not classified)`** exists in
    the connections DB. It's the fallback used when the author can't be
    identified — required so the pipeline never invents people.
@@ -509,7 +510,9 @@ also trails with a "One book" section — title, author, link — when a book is
 linked to the newsletter via the Notion "books" database's `newsletter`
 relation (`tools/newsletter/books.py`); omitted when no book is linked. The books
 database id is the `books_db_id` key in the `newsletter_archive` config block
-(see [One-time setup](#one-time-setup)).
+(see [One-time setup](#one-time-setup)). `books_source` stays `notion` while
+newsletters are entered there: the local copy follows only when it is imported.
+With `table`, a newsletter the copy does not have stops the draft with an error.
 
 - **It never publishes.** The draft is private and emails no one — publishing
   stays a deliberate action in the Substack editor. There is no `--confirm`

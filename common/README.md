@@ -21,6 +21,9 @@ force_utf8_stdio()   # called once at each entry-point module's top level
 
 All entry points (`*_pipeline.py`, `tools/app/*.py`, `tools/newsletter/*.py`, etc.) call this instead of the inline `for _stream in (sys.stdout, sys.stderr): _stream.reconfigure(...)` loop that was previously hand-copied across ~13 modules.
 
+## `local_tables.py`
+`ask(read)` opens the local data service through its client module and gives the connection to `read`. A missing client, a missing setting, a refusal and a silent service are all `TableNotAvailable`, with the reason.
+
 ## `loader.py`
 Single-source loader for `config/config.json`. Every module that needs the config reads it through here instead of re-implementing its own open/parse helper. A string value that is wholly `${VAR}` is filled from the environment, else from the repo-root `.env`; an unset variable becomes empty and is named in a warning. `read_config(path)` does the same for an explicit `--config` file. The two everyday functions:
 

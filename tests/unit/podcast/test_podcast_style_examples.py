@@ -1,4 +1,4 @@
-"""Style examples come only from the newest N episodes, newest first (issue #354) — fake Notion rows."""
+"""Style examples come only from the newest N episodes, newest first — fake table rows."""
 
 from __future__ import annotations
 
@@ -20,20 +20,13 @@ from tools.podcast.episode import Episode  # noqa: E402
 MARK = "A clip from my conversation"
 
 
-def _text(kind: str, value: str) -> dict:
-    return {"type": kind, kind: [{"plain_text": value}]}
-
-
 def _clip(cid: str, title: str, number: int, intro: str = "") -> dict:
     li = f"{intro}\n\n{MARK} with the inspiring someone" if intro else ""
-    return {"id": cid, "properties": {"clip": _text("title", title), "TextLI": _text("rich_text", li),
-                                      "number": {"type": "number", "number": number}}}
+    return {"id": cid, "values": {"clip": title, "TextLI": li or None, "number": number}}
 
 
 def _episode(date: str, clip_ids: list[str]) -> dict:
-    return {"id": f"ep-{date}", "properties": {
-        "Date": {"type": "date", "date": {"start": date} if date else None},
-        "clips": {"type": "relation", "relation": [{"id": c} for c in clip_ids]}}}
+    return {"id": f"ep-{date}", "values": {"Date": date or None, "clips": clip_ids}}
 
 
 EPISODES = [
@@ -84,10 +77,8 @@ class StyleExamplesTests(unittest.TestCase):
 
     def _run(self) -> dict:
         rows = {"clips-db": CLIPS, "episodes-db": EPISODES}
-        with mock.patch("common.loader.load_full_config", return_value={"notion": {"api_token": "x"}}), \
-                mock.patch("tools.reporting.notion._client.init_notion_client", return_value=object()), \
-                mock.patch("tools.reporting.notion.editorial.query_rows_by_filter",
-                           side_effect=lambda _n, db, _f: rows[db]):
+        database = mock.Mock(table=lambda name: mock.Mock(rows=lambda filter: rows[name]))
+        with mock.patch("common.local_tables.ask", side_effect=lambda read: read(database)):
             return clips.style_examples(self.cfg, self.ep)
 
     def test_n_comes_from_config_and_an_old_all_episodes_cache_is_not_reused(self) -> None:
@@ -98,6 +89,14 @@ class StyleExamplesTests(unittest.TestCase):
         picked = self._run()
         self.assertEqual(picked["titles"], ["newest first clip", "newest second clip"])
         self.assertEqual(picked["linkedin"], ["newest intro"])
+
+    def test_a_silent_service_is_an_error_and_leaves_no_cache(self) -> None:
+        from common.local_tables import TableNotAvailable  # noqa: PLC0415
+        from tools.podcast.episode import work_dir  # noqa: PLC0415
+        with mock.patch("common.local_tables.ask", side_effect=TableNotAvailable("no answer")), \
+                self.assertRaises(TableNotAvailable):
+            clips.style_examples(self.cfg, self.ep)
+        self.assertEqual(list(work_dir(self.cfg, self.ep).glob("style_examples*")), [])
 
 
 if __name__ == "__main__":
