@@ -551,3 +551,9 @@ prefix = "docs/"
 [[e2e.rule]]
 tier   = "none"
 prefix = ".ratchets/"
+
+# The gate holds the colours and fonts this app writes beside its Streamlit theme,
+# in the folders named here, to .ratchets/design-lint.json.
+[design_lint_ratchet]
+enabled   = true
+streamlit = ["tools/app", "tools/engagement"]
