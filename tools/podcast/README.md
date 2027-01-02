@@ -2,8 +2,8 @@
 
 Turns one raw two-track interview recording (Riverside: one video per speaker)
 into the full episode package, locally. Nothing is published, posted,
-scheduled or written to Notion. The only Notion access is a read of the Clips
-table for past titles and LinkedIn intros (style examples).
+scheduled or written to Notion. Past titles and LinkedIn intros (style examples)
+are read from the Clips table of the local data service (`common/local_tables.py`).
 
 This page is the module reference. **To take an episode from recording to
 published, follow [`docs/podcast/podcast-runbook.md`](../../docs/podcast/podcast-runbook.md)**:
@@ -210,6 +210,7 @@ on the subscription, so the cost is a metered-API equivalent),
 `clips_per_episode`, `clip_min_s` / `clip_max_s`, `style_episodes` (default 3: the
 style examples come only from the newest N episodes, newest first), `video_encoder`, `fonts`,
 `host` (name, headshot, brand mark), `linkedin_footer`, and
-`notion.clips_db_id` + `notion.episodes_db_id` for the style examples (the
+`notion.clips_db_id` + `notion.episodes_db_id`, the ids both tables have in the
+local data service, for the style examples (the
 Clips rows of the newest `style_episodes` dated episodes: the style improved
 over time, so older episodes are left out). See `config/config_example.json`.

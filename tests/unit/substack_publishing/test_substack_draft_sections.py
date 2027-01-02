@@ -28,7 +28,7 @@ Run: & .\\.venv\\Scripts\\python.exe -m unittest discover tests -v
 from __future__ import annotations
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools.newsletter.build_newsletter import (
     build_article_summary_map,
@@ -313,6 +313,26 @@ class FindBookForNewsletterTests(unittest.TestCase):
         }), patch("tools.newsletter.books.init_notion_client", return_value=object()), \
              patch("tools.newsletter.books.query_rows_by_filter", return_value=[row]):
             self.assertIsNone(find_book_for_newsletter("page-id"))
+
+    def _from_table(self, database):
+        from tools.newsletter.books import find_book_for_newsletter
+
+        with patch("tools.newsletter.books.load_full_config", return_value={
+            "newsletter_archive": {"books_db_id": "books", "newsletter_db_id": "newsletters", "books_source": "table"},
+        }), patch("tools.newsletter.books.local_tables.ask", side_effect=lambda read: read(database)):
+            return find_book_for_newsletter("page-id")
+
+    def test_the_table_gives_the_same_book(self):
+        values = {"title to copy": "A Book", "author to copy": None, "url": "https://gr/x"}
+        database = Mock(table=lambda name: Mock(rows=lambda filter, sorts: [{"id": "b", "values": values}]))
+        self.assertEqual(self._from_table(database), {"title": "A Book", "author": "", "url": "https://gr/x"})
+
+    def test_a_newsletter_the_table_lacks_is_an_error_not_no_book(self):
+        newsletters = Mock()
+        newsletters.row.side_effect = LookupError("unknown_row")
+        database = Mock(table=lambda name: newsletters if name == "newsletters" else Mock(rows=lambda filter, sorts: []))
+        with self.assertRaises(LookupError):
+            self._from_table(database)
 
 
 if __name__ == "__main__":

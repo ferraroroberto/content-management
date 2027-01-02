@@ -27,7 +27,7 @@ END_PAD_S = 0.35
 MAX_OVERLAP = 0.3
 
 
-# ── style examples (Notion, read-only) ──────────────────────────────────
+# ── style examples (local tables, read-only) ────────────────────────────
 
 STYLE_EPISODES = 3
 MAX_STYLE_TITLES = 40
@@ -38,12 +38,9 @@ INTRO_MARK = "A clip from my conversation"
 def pick_style_examples(episodes: list[dict], clip_rows: list[dict], n: int) -> dict:
     """Titles and LinkedIn intros of the clips of the newest ``n`` dated
     episodes that have clips, newest episode first, then by clip number. The style improved over time, so older episodes are left out.
-    ``episodes`` / ``clip_rows`` are Notion rows of the Episodes / Clips tables."""
-    from tools.reporting.notion._client import extract_property_value  # noqa: PLC0415
-
+    ``episodes`` / ``clip_rows`` are rows of the local Episodes / Clips tables."""
     def prop(row: dict, name: str):
-        props = row.get("properties", {})
-        return extract_property_value(props[name]) if name in props else None
+        return row["values"].get(name)
 
     by_id = {row["id"]: row for row in clip_rows}
     dated = sorted((e for e in episodes if prop(e, "Date")), key=lambda e: prop(e, "Date"), reverse=True)
@@ -51,7 +48,7 @@ def pick_style_examples(episodes: list[dict], clip_rows: list[dict], n: int) -> 
     for episode in dated:
         if picked["episodes"] >= n:
             break
-        rows = [by_id[r["id"]] for r in episode["properties"].get("clips", {}).get("relation", []) if r["id"] in by_id]
+        rows = [by_id[link] for link in prop(episode, "clips") or [] if link in by_id]
         if not rows:
             continue
         picked["episodes"] += 1
@@ -69,7 +66,7 @@ def pick_style_examples(episodes: list[dict], clip_rows: list[dict], n: int) -> 
 
 def style_examples(cfg: dict, ep: Episode) -> dict:
     """Past clip titles and LinkedIn intros from the newest ``podcast.style_episodes``
-    episodes in Notion (read-only), cached locally per N."""
+    episodes in the local tables (read-only), cached locally per N."""
     n = int(cfg.get("style_episodes", STYLE_EPISODES))
     cache = work_dir(cfg, ep) / f"style_examples_last{n}.json"
     if cache.exists():
@@ -80,17 +77,16 @@ def style_examples(cfg: dict, ep: Episode) -> dict:
     if not db_id or not episodes_db_id:
         logger.warning("⚠️ podcast.notion.clips_db_id / episodes_db_id not set — selecting without style examples")
         return examples
-    from common.loader import load_full_config  # noqa: PLC0415
-    from tools.reporting.notion._client import init_notion_client  # noqa: PLC0415
-    from tools.reporting.notion.editorial import query_rows_by_filter  # noqa: PLC0415
+    from common import local_tables  # noqa: PLC0415
 
-    notion = init_notion_client(load_full_config()["notion"]["api_token"])
-    episodes = query_rows_by_filter(notion, episodes_db_id, {"property": "Date", "date": {"is_not_empty": True}})
-    rows = query_rows_by_filter(notion, db_id, {"property": "clip", "title": {"is_not_empty": True}})
+    episodes, rows = local_tables.ask(lambda database: (
+        database.table(episodes_db_id).rows(filter={"property": "Date", "date": {"is_not_empty": True}}),
+        database.table(db_id).rows(filter={"property": "clip", "title": {"is_not_empty": True}}),
+    ))
     picked = pick_style_examples(episodes, rows, n)
     examples = {"titles": picked["titles"], "linkedin": picked["linkedin"]}
     write_text_at(cache, json.dumps(examples, indent=1, ensure_ascii=False), encoding="utf-8")
-    logger.info("ℹ️ style examples: %d titles, %d LinkedIn intros from the newest %d episode(s) (Notion, read-only)",
+    logger.info("ℹ️ style examples: %d titles, %d LinkedIn intros from the newest %d episode(s) (local tables, read-only)",
                 len(examples["titles"]), len(examples["linkedin"]), picked["episodes"])
     return examples
 

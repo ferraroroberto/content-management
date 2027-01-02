@@ -239,7 +239,8 @@ The pipeline stops here. Everything below is the owner's, by hand:
 - [ ] **LinkedIn / Instagram copy:** take each clip's post and caption from
   `clips.md` (already in the clip page if pasted there).
 - [ ] **Notion:** add the episode row and the clip rows (the pipeline only
-  reads the clips table, for past titles and intros as style examples).
+  reads its local copy, for past titles and intros as style examples; a new
+  row is in the copy after the data service's next import).
 - [ ] **Guest:** send the thank-you note from the `.docx` with the links.
 
 ## Re-run an episode already edited by hand (trial)
