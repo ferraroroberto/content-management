@@ -1,6 +1,15 @@
 {
   "version": 1,
   "entries": [
+    {"key": "contract: button-padding @ tools/recorder/static/recorder.css", "items": {"0": 1, "20px": 1, "a": 1, "at": 1, "button": 2, "on": 2, "padding": 1, "px": 1, "raw": 1, "recorder.css": 1, "status FAIL": 1}},
+    {"key": "contract: hardcoded-color", "items": {"total 1": 1}},
+    {"key": "contract: palette-role @ tools/app/data_structure_view/host.css", "items": {"#21262d": 1, "#f6f8fa": 1, "--card-2": 2, "Colors": 1, "at": 2, "colour": 1, "dark": 1, "design.md": 1, "light": 1, "off": 1, "palette": 1, "the": 1, "tools/app/data_structure_view/host.css": 2, "variables": 1}},
+    {"key": "contract: palette-role @ tools/recorder/static/recorder.css", "items": {"#21262d": 2, "#f6f8fa": 1, "--card-2": 2, "--input-bg": 1, "Colors": 1, "at": 3, "colour": 1, "dark": 2, "design.md": 1, "light": 1, "off": 1, "palette": 1, "the": 1, "tools/recorder/static/recorder.css": 3, "variables": 1}},
+    {"key": "contract: radius-role @ tools/recorder/static/recorder.css", "items": {"9999px": 1, "Shapes": 1, "a": 2, "at": 1, "badge": 1, "border-radius": 1, "corner": 1, "corners": 1, "design.md": 1, "is": 1, "not": 1, "off": 1, "radius": 1, "role": 1, "s": 1, "that": 1, "their": 1, "token": 2, "tools/recorder/static/recorder.css": 1}},
+    {"key": "contract: rendered-leg", "items": {"and": 1, "are": 1, "checks": 1, "effective": 1, "hit": 1, "leg": 1, "no": 1, "overflow": 1, "overlap": 1, "project-scaffolding#157": 1, "rectangles": 1, "rendered": 1, "say": 1, "so": 1, "static": 1, "tests/e2e/_geometry.py": 1, "the": 1, "unmeasured": 1, "unproven": 1, "whatever": 1}},
+    {"key": "contract: settings-markup", "items": {"and": 1, "app": 1, "but": 1, "has": 1, "header": 1, "is": 1, "markup": 1, "no": 2, "s": 1, "settings-group": 1, "settings-group-label": 1, "settings-page": 1, "shell": 1, "status FAIL": 1, "the": 1, "vendored": 1}},
+    {"key": "contract: token-values", "items": {"total 1": 2}},
+    {"key": "contract: vendored-tokens", "items": {"--card-2": 3, "--icon-btn-gap": 1, "--state-focus": 1, "--state-hover": 1, "--state-pressed": 1, "16px": 1, "component": 1, "data-structure": 1, "fallback": 1, "row-control": 1, "undefined": 1, "used": 1, "var": 3}},
     {"key": "streamlit-color: tools/app/app.py", "items": {"rgba(128,128,128,0.2)": 1}},
     {"key": "streamlit-color: tools/app/data_structure_view/host.css", "items": {"#010409": 1, "#0550ae": 1, "#0969da": 2, "#0d1117": 1, "#161b22": 1, "#1f2328": 1, "#1f6feb": 1, "#21262d": 2, "#2f81f7": 1, "#30363d": 1, "#58a6ff": 1, "#656d76": 1, "#6e7681": 1, "#7d4e00": 1, "#7d8590": 1, "#818b98": 1, "#a40e26": 1, "#cf222e": 1, "#d1d9e0": 1, "#d8dee4": 1, "#e3b341": 1, "#e6edf3": 1, "#f6f8fa": 2, "#f85149": 1, "#ff7b72": 1, "#ffffff": 3}},
     {"key": "streamlit-copy: tools/app/process_runner.py", "items": {"render_log_panel": 1}}

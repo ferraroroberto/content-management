@@ -76,3 +76,15 @@ After a merge that the running panel should serve, run this from the primary che
 ## Naming
 
 Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`fleet_ratchets.glossary_ratchet`) in the gate fails a new use of a word either lists under _Avoid_.
+
+## UX surface
+
+The static web pages beside the Streamlit app; the design lint judges them.
+
+- design spec applies: yes
+- paths:
+  - tools/app/data_structure_view/**/*.{html,css,js}
+  - tools/recorder/static/**/*.{html,css,js}
+- key views:
+  - data-structure frame
+  - recorder page
