@@ -250,7 +250,7 @@ def main(args: Optional[argparse.Namespace] = None) -> None:
         logger.info("  - ID: %s | Name: %s | Supabase table: %s", db['id'], db.get('name', 'UNKNOWN'), db.get('supabase_table', 'N/A'))
 
     # Initialize Notion client
-    notion = init_notion_client(api_token)
+    notion = init_notion_client(api_token, store="notion")
     if notion is None:
         logger.error("❌ Failed to initialize Notion client")
         return
