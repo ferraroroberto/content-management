@@ -42,6 +42,8 @@ icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = 
 segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "tools/app/data_structure_view/_vendored/controls/segmented" }
 settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "tools/app/data_structure_view/_vendored/surfaces/settings-group" }
 color-scheme = { src = "app/webapp/static/_vendored/shell/color-scheme", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "tools/app/data_structure_view/_vendored/shell/color-scheme" }
+scrollbar = { src = "app/webapp/static/_vendored/shell/scrollbar", sha = "c7f3b791ab3832ca1273c1387d7bf6f1b5005bba", dest = "tools/app/data_structure_view/_vendored/shell/scrollbar" }
+scrollbar-recorder = { src = "app/webapp/static/_vendored/shell/scrollbar", sha = "c7f3b791ab3832ca1273c1387d7bf6f1b5005bba", dest = "tools/recorder/static/_vendored/shell/scrollbar" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "2f4d8ccd3ac3f3cfe2c37ee590c5e72d20a3aefb", dest = "tools/app/data_structure_view/_vendored/shell/icons" }
 # The recorder page's copies; a component the data-structure frame already holds takes a
 # -recorder key, one entry per destination.
