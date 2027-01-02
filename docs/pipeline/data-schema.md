@@ -75,79 +75,11 @@ The system creates individual tables for each platform and data type to store ra
 
 *(* = linkedin, instagram, twitter, substack, threads)
 
-## Notion database integration
+## Two stages
 
-### Two-stage data pipeline
-- **Stage 1 (raw ingestion):** platform-specific tables store raw API responses; Notion sync uses dynamic schema detection with a one-way Notion → Postgres sync and change tracking; complex data types are stored as JSONB.
-- **Stage 2 (consolidation):** SQL aggregation scripts merge platform-specific raw data into the unified `profile` / `posts` tables above, optimized for time-series analysis and cross-platform comparisons.
+- **Raw:** the platform tables above store each source's own answer.
+- **Consolidated:** SQL scripts merge them into the daily `profile` / `posts` tables, joined by `date`.
 
-### Common Notion table structure
-All Notion-synced tables share standardized columns:
+## `notion_*` tables
 
-| Column | Data Type | Description |
-| :--- | :--- | :--- |
-| `notion_id` | `text` | Notion page ID (UUID) - **Primary Key** |
-| `created_time` | `timestamp with time zone` | When page was created in Notion |
-| `last_edited_time` | `timestamp with time zone` | When page was last edited |
-| `archived` | `boolean` | Whether page is archived |
-| `notion_data_jsonb` | `jsonb` | Complex data types and unmapped properties |
-
-### Dynamic schema generation
-Tables are automatically created with columns derived from Notion properties:
-- **Property names** → normalized column names (lowercase, underscores)
-- **Data types** automatically mapped from Notion to PostgreSQL
-- **Complex types** (relations, arrays) stored in JSONB column
-
-### Notion to PostgreSQL type mapping
-
-| Notion Property Type | PostgreSQL Data Type |
-| :--- | :--- |
-| Title, Rich Text, URL, Email, Phone | `text` |
-| Number | `bigint` or `double precision` |
-| Select, Status | `text` |
-| Date | `timestamp with time zone` |
-| Checkbox | `boolean` |
-| Formula (various) | Mapped to appropriate types |
-| Multi-Select, Relation, People, Files | `jsonb` |
-
-### Integrated Notion databases
-
-The system syncs data from **15+ Notion databases** for comprehensive content management:
-
-**Content & Publishing:**
-- `notion_posts` - Social media posts and content
-- `notion_articles` - Blog articles and written content
-- `notion_newsletter` - Newsletter content and campaigns
-
-**Media & Assets:**
-- `notion_clips` - Video/audio clips and media assets
-- `notion_illustrations` - Images and visual content
-- `notion_visual_types` - Media categorization
-
-**Business & Analytics:**
-- `notion_companies` - Company profiles and relationships
-- `notion_connections` - Network and relationship data
-- `notion_interactions` - User engagement and interactions
-
-**Content Strategy:**
-- `notion_editorial` - Editorial calendar and planning
-- `notion_concepts` - Content ideas and brainstorming
-- `notion_books` - Book recommendations and reviews
-- `notion_books_recommendations` - Reading lists and suggestions
-
-**Additional databases:**
-- `notion_episodes` - Podcast episodes and series
-- `notion_comments` - User comments and feedback
-- `notion_wins_and_features` - Success metrics and feature tracking
-
-### Database relationships & constraints
-
-**Social media data:**
-- Raw platform tables feed into consolidated tables
-- Foreign key relationships based on `date` field
-- No traditional foreign keys between Notion tables
-
-**Notion data:**
-- Relationships stored as Notion page ID arrays in JSONB
-- Application-layer joins required for complex queries
-- Preserves Notion's flexible relationship model
+Nothing fills or reads the `notion_*` content tables: they are an old copy of the content databases, left in place. `notion_tracking` is the exception: `notion_update` logs each field it changes there.
