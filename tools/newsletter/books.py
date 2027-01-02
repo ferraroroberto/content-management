@@ -1,11 +1,8 @@
 """One-book lookup for the Substack draft's book-recommendation section.
 
 Finds the book linked to a given newsletter through its "\U0001F4F0 newsletter"
-relation. ``newsletter_archive.books_source`` says where: ``notion`` (the default)
-or ``table``, the local copy of the same database. The newsletter and its book are
-entered in Notion the week the draft is built and the table follows only when it is
-imported, so ``table`` is for when the newsletter pipeline writes there too. A
-newsletter the table does not have is an error, never "no book".
+relation, in the store ``newsletter_archive.source`` names for the whole newsletter.
+A newsletter the table does not have is an error, never "no book".
 """
 
 from __future__ import annotations
@@ -15,6 +12,7 @@ from typing import Any, Optional, TypedDict
 
 from common import local_tables
 from common.loader import load_full_config
+from tools.newsletter.table_store import source_of
 from tools.reporting.notion._client import extract_property_value, init_notion_client
 from tools.reporting.notion.editorial import query_rows_by_filter
 
@@ -69,10 +67,8 @@ def find_book_for_newsletter(newsletter_page_id: str) -> Optional[BookRecommenda
     DB — they already hold plain, copy-ready text.
     """
     cfg = load_full_config()
-    source = cfg["newsletter_archive"].get("books_source", "notion")
-    if source not in ("notion", "table"):
-        raise ValueError(f"newsletter_archive.books_source must be notion or table, not {source!r}")
-    rows = _rows_from_table(cfg, newsletter_page_id) if source == "table" else _rows_from_notion(cfg, newsletter_page_id)
+    in_table = source_of(cfg["newsletter_archive"]) == "table"
+    rows = _rows_from_table(cfg, newsletter_page_id) if in_table else _rows_from_notion(cfg, newsletter_page_id)
     if rows is None:
         return None
     if not rows:
