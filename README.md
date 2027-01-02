@@ -206,6 +206,7 @@ content-management/                   # repo root
 │   ├── doc_capture/                  # deterministic control-panel screenshot engine (README tour)
 │   ├── atomic_write.py               # the one atomic file writer
 │   ├── hub_client.py                 # X-Client-Id header + served-model check for local LLM hub calls
+│   ├── local_pages.py                # Rows of the local data service in Notion's page shape
 │   ├── local_tables.py               # Reads tables of the local data service through its client module
 │   └── runtime_files.py              # writes at a caller-supplied path (episode/demo folders, --out)
 ├── src/                              # shared helpers (pinned package) plus one repo-owned helper
@@ -514,8 +515,7 @@ the RapidAPI subscription are covered in
 ## 📊 Data Schema
 
 The Supabase (PostgreSQL) schema — raw per-platform tables, the consolidated
-daily `profile` / `posts` aggregates, and the Notion sync tables (columns,
-type mapping, the 15+ synced databases) — is documented in
+daily `profile` / `posts` aggregates — is documented in
 [`docs/pipeline/data-schema.md`](docs/pipeline/data-schema.md) rather than here, so this
 orientation map stays short. See that file for column-level detail.
 
@@ -524,9 +524,6 @@ orientation map stays short. See that file for column-level detail.
 ```powershell
 # Test database connection (also verifies RLS/policy posture)
 & .\.venv\Scripts\python.exe -m tools.reporting.process.supabase_policy_script --check
-
-# Analyze Notion database structure
-& .\.venv\Scripts\python.exe -m tools.reporting.notion.notion_database_structure --debug
 
 # Process single platform
 & .\.venv\Scripts\python.exe -m tools.reporting.social_client.social_api_client --platform linkedin_profile --debug
