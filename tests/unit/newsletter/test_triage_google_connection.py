@@ -185,7 +185,11 @@ def _settings_script() -> None:
 
 class SettingsSectionTests(unittest.TestCase):
     def _run(self, report) -> AppTest:
-        with mock.patch("tools.newsletter.triage.google_connection.connection_report", report):
+        # A fresh checkout has no config.json: stub the triage block, and the tab's
+        # data-structure section, which reads its own paths from it.
+        with mock.patch.object(gm, "load_block", return_value={}), \
+                mock.patch("tools.app.data_structure.render"), \
+                mock.patch("tools.newsletter.triage.google_connection.connection_report", report):
             app = AppTest.from_function(_settings_script, default_timeout=30).run()
         self.assertEqual(list(app.exception), [])
         return app

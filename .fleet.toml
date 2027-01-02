@@ -462,11 +462,7 @@ commands     = [
         "--ignore=tests/unit/reporting/test_reporting_date_arg.py", "--ignore=tests/unit/reporting/test_social_api_client_scrape_retry.py",
         "--ignore=tests/unit/reporting/test_threads_outage_reporting.py", "--ignore=tests/unit/reporting/test_undated_posts.py",
         "--ignore=tests/unit/substack_publishing/test_substack_exit_codes.py", "--deselect",
-        "tests/unit/app/test_launcher_exit_codes.py::LauncherExitCodeTests::test_every_launcher_uses_crlf_line_endings", "--deselect",
-        "tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_missing_shows_the_command_and_the_stand_in",
-        "--deselect", "tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_unreadable_report_reads_unknown",
-        "--deselect",
-        "tests/unit/newsletter/test_triage_state_unreadable.py::LessonsTests::test_unparseable_reply_warns_but_empty_reply_does_not",
+        "tests/unit/app/test_launcher_exit_codes.py::LauncherExitCodeTests::test_every_launcher_uses_crlf_line_endings",
         "--deselect", "tests/unit/videos/test_videos_windows_safe_clip_name.py::LoadClipPayloadPathTests",
     ],
     ["bash", "-c", "python -m fleet_ratchets.runtime_write_ratchet --probe $TMPDIR/runtime-write.json"],
@@ -481,8 +477,7 @@ not_run      = [
 [ci.nightly]
 python       = "3.14"
 requirements = ["requirements.txt"]
-# The deselected tests read the gitignored config/config.json, which the Mac has no copy of.
-unit         = ["tests", "--ignore=tests/e2e", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_missing_shows_the_command_and_the_stand_in", "--deselect=tests/unit/newsletter/test_triage_google_connection.py::SettingsSectionTests::test_unreadable_report_reads_unknown", "--deselect=tests/unit/newsletter/test_triage_state_unreadable.py::LessonsTests::test_unparseable_reply_warns_but_empty_reply_does_not"]
+unit         = ["tests", "--ignore=tests/e2e"]
 
 # Diff-proportionate e2e routing (project-scaffolding docs/testing/e2e-routing.md):
 # scripts/classify_e2e.py picks how much of tests/e2e a diff needs. First match wins,
